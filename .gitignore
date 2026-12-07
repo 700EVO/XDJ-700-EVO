@@ -1,0 +1,8 @@
+/firmware/*.UPD
+/firmware/extracted/
+build/
+__pycache__/
+*.pyc
+/Firmware Mods/XDJ-700/lib/bin/lzss_enc
+/Firmware Mods/XDJ-700/lib/bin/c6xdis_raw
+/out/

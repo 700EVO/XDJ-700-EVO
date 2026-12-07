@@ -1,0 +1,6 @@
+backspin-dj lossless-decoders (https://github.com/backspin-dj/lossless-decoders), Apache-2.0 (LICENSE, NOTICE here).
+Upstream commit c4df474e0c436681807683681f0bebb56cdd608f (2026-12-02), copied 2026-12-05 from
+Claude Scratchpad/lossless/repo (include/*.h, src/*.c) and Claude Scratchpad/lossless/variant_gcc.
+lossless_flac.c, lossless_alac.c, lossless_flac.h, lossless_alac.h: upstream, unmodified.
+lossless_platform.h: upstream plus one added branch (`__GNUC__ && __TMS320C6X__`): the TI intrinsics as GCC builtins
+for tic6x-elf-gcc (the DSP build); the SH-4 and host builds use upstream's portable branch unchanged.

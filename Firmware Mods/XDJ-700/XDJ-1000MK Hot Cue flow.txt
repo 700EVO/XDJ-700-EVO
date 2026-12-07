@@ -1,0 +1,32 @@
+How the XDJ-1000MK2's hot cues work (the reference for the XDJ-700's 8 hot cue pads)
+
+Start: the player has booted, the "hot cue auto load" option is on, a track with several hot cues is loaded, and the
+"perform" button in the top right corner has opened the "perform" screen (loops, hot cues, beat jump).
+
+Stored cues
+A track can have up to 8 hot cues stored. For every hot cue that is present, its pad shows it with the coloured bar on
+top lit: a fixed green or the saved colour, depending on whether the utility option "hot cue color" is off or on.
+
+Pressing a pad
+- A present hot cue: pressing the pad jumps straight to the hot cue's location and plays.
+- An empty hot cue: pressing the pad records a new hot cue at the current position and saves it on the USB stick. This
+  does not affect playback. With the "hot cue color" option off the new hot cue is recorded in green, otherwise with a
+  colour. The colour is different for every pad (the XDJ-700 copies the colours for the corresponding letters).
+
+Banks (4 pads + BANK button)
+- The first time the "perform" screen opens, pads A-D are shown. The BANK button switches the row of 4 pads to E-H and
+  back.
+- Leaving the "perform" screen (back to the normal playback screen) and coming back shows the bank that was selected
+  last.
+- Pressing BANK while a track is cued or playing does not affect playback and does not reload the track or the
+  waveform. Only the pad row changes between A-D and E-H.
+
+The DELETE / CALL button (the only button that affects hot cues; there is no shift button)
+- A short press enables the delete mode (the button lights up red). Tapping a recorded pad then empties it, so it can be
+  recorded again. A short press again disables the delete mode.
+- A long press calls all stored hot cues of the loaded track. The track is not reloaded, so playback is not affected.
+  CALL is useful when the "auto load hot cue" option in the utility menu is off.
+
+Recording and storage
+The MK2 records all 8 hot cues with the pads A-D (bank 1) and E-H (bank 2). Which analysis file supplies which cue is
+described in "XDJ700 8 hot cues (stock DSP)/docs/cue_chain_FINDINGS.md".

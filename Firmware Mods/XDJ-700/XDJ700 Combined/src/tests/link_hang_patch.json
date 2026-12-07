@@ -1,0 +1,2 @@
+{"name": "LINK-serving hang: build_2ex's fopen hook at FUN_08c544a4, 12-byte entry patch (mov.l @(+4),r0; jmp @r0; nop; nop; .long 0x091e3000)",
+ "writes": [["0x08c544a4", "01d02b400900090000301e09"]]}

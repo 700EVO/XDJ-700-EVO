@@ -1,0 +1,12807 @@
+{
+"hooks": {
+"dspcpu": {
+"FUN_08000804:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x8f9ca84"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20",
+"s22"
+],
+"tasks": []
+},
+"FUN_08b29708:code": {
+"bytes": 12,
+"callers": 15,
+"kind": "code",
+"refs": [
+"0x8d20bcc",
+"0x8d20ebc",
+"0x8d222f0",
+"0x8d2265c"
+],
+"server": [],
+"stages": [
+"ks19b",
+"s01",
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08b79c5c:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b91500"
+],
+"server": [],
+"stages": [
+"s01"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b7a088:code": {
+"bytes": 13,
+"callers": 2,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s02"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b7a088:pool": {
+"bytes": 3,
+"callers": 2,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s02"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b7a984:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x80763e0"
+],
+"server": [],
+"stages": [
+"s09",
+"s26"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b7c090:pool": {
+"bytes": 2,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b7c628:pool": {
+"bytes": 2,
+"callers": 5,
+"kind": "pool",
+"refs": [
+"0x8b7b5b0",
+"0x8b89d00",
+"0x8b8a5c0",
+"0x8b94648"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b824e0:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b91e2c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b84666:pool": {
+"bytes": 2,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b84880:code": {
+"bytes": 9,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8b9102c"
+],
+"server": [],
+"stages": [
+"ks19b",
+"s18"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b84880:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b9102c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b8a9f0:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b998d0"
+],
+"server": [],
+"stages": [
+"s16"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b90d64:code": {
+"bytes": 12,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8b7ab58"
+],
+"server": [],
+"stages": [
+"s18",
+"s19"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b90d64:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b7ab58"
+],
+"server": [],
+"stages": [
+"s16"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9427e:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b91834"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9528a:code": {
+"bytes": 1,
+"callers": 7,
+"kind": "code",
+"refs": [
+"0x8b880dc",
+"0x8b88ca4",
+"0x8b8a2a8",
+"0x8b8a878"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9528a:pool": {
+"bytes": 3,
+"callers": 7,
+"kind": "pool",
+"refs": [
+"0x8b880dc",
+"0x8b88ca4",
+"0x8b8a2a8",
+"0x8b8a878"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b95f80:code": {
+"bytes": 12,
+"callers": 7,
+"kind": "code",
+"refs": [
+"0x8b7ba60",
+"0x8b7c5f4",
+"0x8b7cfac",
+"0x8b8cabc"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b96ee0:pool": {
+"bytes": 2,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b9569c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9968c:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b9182c"
+],
+"server": [],
+"stages": [
+"s16"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b99b50:pool": {
+"bytes": 12,
+"callers": 3,
+"kind": "pool",
+"refs": [
+"0x8b9b70c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9ba74:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8b9aa5c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9ba74:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b9aa5c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9d8de:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b91290"
+],
+"server": [],
+"stages": [
+"s09"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9dc36:code": {
+"bytes": 10,
+"callers": 24,
+"kind": "code",
+"refs": [
+"0x8b37184",
+"0x8b77090",
+"0x8b7b594",
+"0x8b7ba38"
+],
+"server": [
+"a: 7 server-span ancestors",
+"b: reaches DBSMain_TASK"
+],
+"stages": [
+"s17"
+],
+"tasks": [
+"DBSMain_TASK",
+"DB_Client"
+]
+},
+"FUN_08c2f6b8:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8c35d48"
+],
+"server": [],
+"stages": [
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08c373ae:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d84084"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"UpDtae_TASK",
+"gui_task"
+]
+},
+"FUN_08c3777c:pool": {
+"bytes": 16,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x80009f0"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20",
+"s21",
+"s25"
+],
+"tasks": []
+},
+"FUN_08c55bf4:pool": {
+"bytes": 6,
+"callers": 4,
+"kind": "pool",
+"refs": [
+"0x8baa180",
+"0x8bae970",
+"0x8be806c",
+"0x8c02380"
+],
+"server": [
+"a: 7 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s20"
+],
+"tasks": [
+"DBSA_Task",
+"tsk_DJcontInBufMngSub"
+]
+},
+"FUN_08cb872e:pool": {
+"bytes": 7,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8ced858"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s09",
+"s20"
+],
+"tasks": []
+},
+"FUN_08cb8846:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8ced860"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"FUN_08cf9b20:code": {
+"bytes": 10,
+"callers": 2,
+"kind": "code",
+"refs": [
+"0x8da0640",
+"0x8dc88c0"
+],
+"server": [],
+"stages": [
+"s15b"
+],
+"tasks": [
+"Tot_SentinelTASK",
+"Ui_CycleTask"
+]
+},
+"FUN_08cfa870:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d7b01c"
+],
+"server": [],
+"stages": [
+"s05"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d02738:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8bad130"
+],
+"server": [
+"a: 6 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s09"
+],
+"tasks": [
+"DBSA_Task"
+]
+},
+"FUN_08d02924:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8bad13c"
+],
+"server": [
+"a: 6 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s09"
+],
+"tasks": [
+"DBSA_Task"
+]
+},
+"FUN_08d02e18:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d02a48"
+],
+"server": [
+"a: 6 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s09"
+],
+"tasks": [
+"DBSA_Task"
+]
+},
+"FUN_08d26864:pool": {
+"bytes": 8,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x80b6eb8"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"FUN_08d2e408:code": {
+"bytes": 4,
+"callers": 2,
+"kind": "code",
+"refs": [
+"0x8d319b8",
+"0x8d31c9c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d2eaba:pool": {
+"bytes": 3,
+"callers": 22,
+"kind": "pool",
+"refs": [
+"0x8d2fdc8"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d2eb70:code": {
+"bytes": 12,
+"callers": 2,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d2fb6c:code": {
+"bytes": 12,
+"callers": 10,
+"kind": "code",
+"refs": [
+"0x8d39828",
+"0x8d3e060",
+"0x8d3e2e8",
+"0x8d3e3e4"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d2fdd4:pool": {
+"bytes": 22,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4be68"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d30d22:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d3879c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d31c14:code": {
+"bytes": 10,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d4be70"
+],
+"server": [],
+"stages": [
+"s01"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d31c14:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4be70"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d32aa4:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"FUN_08d32c92:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"FUN_08d32cf2:code": {
+"bytes": 25,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d4c450"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d37930:code": {
+"bytes": 16,
+"callers": 3,
+"kind": "code",
+"refs": [
+"0x8d38780",
+"0x8dc55b4",
+"0x8dc5c74"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK",
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_MainTASK",
+"Ui_CycleTask"
+]
+},
+"FUN_08d37952:code": {
+"bytes": 10,
+"callers": 17,
+"kind": "code",
+"refs": [
+"0x8d32948",
+"0x8d32b7c",
+"0x8d32dd8",
+"0x8d38ed0"
+],
+"server": [
+"a: 7 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s20"
+],
+"tasks": [
+"DBSA_Task",
+"DB_Client",
+"PlayerTASK",
+"Tot_CallSearchTASK",
+"Tot_CloudGateTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_MInfoRenewTASK",
+"Tot_MainTASK",
+"Tot_SentinelTASK",
+"Ui_CycleTask",
+"Ui_EventTask",
+"tsk_DJcontInBufMngSub"
+]
+},
+"FUN_08d37a64:code": {
+"bytes": 6,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d30c44"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3837a:code": {
+"bytes": 10,
+"callers": 2,
+"kind": "code",
+"refs": [
+"0x8d31e78"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d384e0:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d4b2b4",
+"0x8d4be5c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38536:code": {
+"bytes": 10,
+"callers": 4,
+"kind": "code",
+"refs": [
+"0x8d302c8",
+"0x8d31190",
+"0x8d37a60",
+"0x8d4bb44"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK",
+"Tot_MainTASK"
+]
+},
+"FUN_08d385b4:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38744:code": {
+"bytes": 1,
+"callers": 4,
+"kind": "code",
+"refs": [
+"0x8d309e8",
+"0x8d3a844",
+"0x8d4bb50"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d387cc:code": {
+"bytes": 2,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d44354"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3880a:code": {
+"bytes": 2,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38848:code": {
+"bytes": 11,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d388dc:code": {
+"bytes": 2,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d44350"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38962:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d4be80"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38a7c:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d4d210"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"FUN_08d38ab2:code": {
+"bytes": 4,
+"callers": 2,
+"kind": "code",
+"refs": [
+"0x8d44360"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38bae:code": {
+"bytes": 21,
+"callers": 2,
+"kind": "code",
+"refs": [
+"0x8d36ed4"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38bec:code": {
+"bytes": 15,
+"callers": 3,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38e80:code": {
+"bytes": 2,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d4c428"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38f8e:code": {
+"bytes": 1,
+"callers": 2,
+"kind": "code",
+"refs": [
+"0x8d4d1fc"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK",
+"Ui_CycleTask"
+]
+},
+"FUN_08d3974a:code": {
+"bytes": 3,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d39940:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d44368"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3a0ec:code": {
+"bytes": 22,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d31e7c"
+],
+"server": [],
+"stages": [
+"s15c"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3ac6a:code": {
+"bytes": 10,
+"callers": 6,
+"kind": "code",
+"refs": [
+"0x8d31e74",
+"0x8d4b8b0",
+"0x8d4c128",
+"0x8d4c460"
+],
+"server": [],
+"stages": [
+"s15c"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3c2d4:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d39c38"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3c5ae:pool": {
+"bytes": 15,
+"callers": 3,
+"kind": "pool",
+"refs": [
+"0x8d39598"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK",
+"Tot_MainTASK"
+]
+},
+"FUN_08d3d360:pool": {
+"bytes": 20,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d440f4",
+"0x8d479b0"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3d5ac:pool": {
+"bytes": 23,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d440f0",
+"0x8d479ac"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3db54:pool": {
+"bytes": 31,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4658c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3e814:code": {
+"bytes": 2,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d47b38"
+],
+"server": [],
+"stages": [
+"s15b"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3ff84:pool": {
+"bytes": 11,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d49cd8"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d411e4:code": {
+"bytes": 10,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d369b8"
+],
+"server": [],
+"stages": [
+"s15c"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d41db8:pool": {
+"bytes": 49,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d369bc"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d42f80:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4ac28"
+],
+"server": [],
+"stages": [
+"s03b",
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d44186:code": {
+"bytes": 10,
+"callers": 5,
+"kind": "code",
+"refs": [
+"0x8d4aee8",
+"0x8d4b07c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d47ad8:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4ac20"
+],
+"server": [],
+"stages": [
+"s15b"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d4ad54:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4c14c",
+"0x8d4c6d4"
+],
+"server": [],
+"stages": [
+"s15i"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d4ae2e:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4c15c",
+"0x8d4c6bc"
+],
+"server": [],
+"stages": [
+"s15i"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d4af30:pool": {
+"bytes": 8,
+"callers": 2,
+"kind": "pool",
+"refs": [
+"0x8d4c160",
+"0x8d4c478",
+"0x8d4c6c0"
+],
+"server": [],
+"stages": [
+"s15i"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d4b0bc:code": {
+"bytes": 1,
+"callers": 12,
+"kind": "code",
+"refs": [
+"0x8d2f78c",
+"0x8d2fa74",
+"0x8d2fdcc",
+"0x8d37d34"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d4b0d0:code": {
+"bytes": 15,
+"callers": 19,
+"kind": "code",
+"refs": [
+"0x8d38230",
+"0x8d3ea6c",
+"0x8d43d30",
+"0x8d43f40"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK",
+"Ui_CycleTask"
+]
+},
+"FUN_08d4ca34:code": {
+"bytes": 1,
+"callers": 0,
+"kind": "code",
+"refs": [
+"0x8d63328"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"FUN_08d4ca34:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x8d63328"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"FUN_08d4e030:pool": {
+"bytes": 7,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8bec064"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d51a56:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d50ad0"
+],
+"server": [],
+"stages": [
+"s17",
+"s26"
+],
+"tasks": [
+"PnlCom_RcvTASK"
+]
+},
+"FUN_08d531f8:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d50b04"
+],
+"server": [],
+"stages": [
+"s15c"
+],
+"tasks": [
+"PnlCom_RcvTASK"
+]
+},
+"FUN_08d69b92:code": {
+"bytes": 10,
+"callers": 7,
+"kind": "code",
+"refs": [
+"0x8c5f168",
+"0x8d7bd9c",
+"0x8d7c8a4",
+"0x8d981e4"
+],
+"server": [],
+"stages": [
+"s01",
+"s11",
+"s15i"
+],
+"tasks": [
+"Backup_TASK",
+"Tot_MainTASK",
+"Tot_MySettingTASK",
+"Tot_SentinelTASK",
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08d6a230:code": {
+"bytes": 12,
+"callers": 2,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s01",
+"s11",
+"s15i"
+],
+"tasks": [
+"PnlCom_RcvTASK"
+]
+},
+"FUN_08d78afa:code": {
+"bytes": 10,
+"callers": 0,
+"kind": "code",
+"refs": [
+"0x80c8478"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15d"
+],
+"tasks": []
+},
+"FUN_08d78f0e:code": {
+"bytes": 10,
+"callers": 0,
+"kind": "code",
+"refs": [
+"0x80c8458"
+],
+"server": [],
+"stages": [
+"s15d"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08d799fa:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d7aca4:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d79420",
+"0x8d798f4"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d80a6c:code": {
+"bytes": 24,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d7942c",
+"0x8d79900"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d832f6:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d7aa20"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d8c1f2:pool": {
+"bytes": 4,
+"callers": 12,
+"kind": "pool",
+"refs": [
+"0x8d8b278"
+],
+"server": [
+"a: 7 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s20"
+],
+"tasks": [
+"DBSA_Task",
+"Tot_CloudGateTASK",
+"tsk_DJcontInBufMngSub"
+]
+},
+"FUN_08d8dc90:code": {
+"bytes": 18,
+"callers": 0,
+"kind": "code",
+"refs": [
+"0x80d01e8"
+],
+"server": [],
+"stages": [
+"s02",
+"s09"
+],
+"tasks": [
+"Tot_CueWaveGetTASK"
+]
+},
+"FUN_08d8dc90:pool": {
+"bytes": 11,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x80d01e8"
+],
+"server": [],
+"stages": [
+"s09",
+"s20"
+],
+"tasks": [
+"Tot_CueWaveGetTASK"
+]
+},
+"FUN_08d8f506:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d8df2c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CueWaveGetTASK"
+]
+},
+"FUN_08d8f5ee:code": {
+"bytes": 1,
+"callers": 2,
+"kind": "code",
+"refs": [
+"0x8d8df78",
+"0x8da853c"
+],
+"server": [],
+"stages": [
+"s09"
+],
+"tasks": [
+"Tot_CueWaveGetTASK",
+"Tot_WaveWatcherTASK"
+]
+},
+"FUN_08d8fb98:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d8e340",
+"0x8d8e648"
+],
+"server": [],
+"stages": [
+"s02"
+],
+"tasks": [
+"Tot_CueWaveGetTASK"
+]
+},
+"FUN_08d90110:code": {
+"bytes": 2,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d7d768",
+"0x8d7ed80"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d90144:code": {
+"bytes": 9,
+"callers": 3,
+"kind": "code",
+"refs": [
+"0x8d8f66c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_LoadTASK",
+"Tot_MainTASK",
+"Tot_WaveWatcherTASK"
+]
+},
+"FUN_08d90262:code": {
+"bytes": 2,
+"callers": 3,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_LoadTASK",
+"Tot_MainTASK",
+"Tot_WaveWatcherTASK"
+]
+},
+"FUN_08d902f8:code": {
+"bytes": 4,
+"callers": 3,
+"kind": "code",
+"refs": [
+"0x8d8f338"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PnlCom_RcvTASK",
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_LoadTASK",
+"Tot_MainTASK",
+"Tot_SentinelTASK",
+"Tot_WaveWatcherTASK",
+"Ui_CycleTask",
+"gui_task"
+]
+},
+"FUN_08d902f8:pool": {
+"bytes": 4,
+"callers": 3,
+"kind": "pool",
+"refs": [
+"0x8d8f338"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PnlCom_RcvTASK",
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_LoadTASK",
+"Tot_MainTASK",
+"Tot_SentinelTASK",
+"Tot_WaveWatcherTASK",
+"Ui_CycleTask",
+"gui_task"
+]
+},
+"FUN_08d905ae:pool": {
+"bytes": 3,
+"callers": 5,
+"kind": "pool",
+"refs": [
+"0x8d820e0",
+"0x8d828a4",
+"0x8d8e5f0",
+"0x8d91378"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_MainTASK"
+]
+},
+"FUN_08d906b0:code": {
+"bytes": 2,
+"callers": 11,
+"kind": "code",
+"refs": [
+"0x8d80ed0",
+"0x8d811e8",
+"0x8d88674",
+"0x8d8e634"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_LoadTASK",
+"Tot_MainTASK",
+"Ui_CycleTask"
+]
+},
+"FUN_08d907e4:code": {
+"bytes": 10,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d8f034"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CueWaveGetTASK"
+]
+},
+"FUN_08d907e4:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d8f034"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CueWaveGetTASK"
+]
+},
+"FUN_08d90978:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x80d0204"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_HotCueRecTASK"
+]
+},
+"FUN_08d90b6c:code": {
+"bytes": 11,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_HotCueRecTASK"
+]
+},
+"FUN_08d90b6c:pool": {
+"bytes": 15,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s01",
+"s02",
+"s20"
+],
+"tasks": [
+"Tot_HotCueRecTASK"
+]
+},
+"FUN_08d92d04:code": {
+"bytes": 2,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d92b6c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_LoadTASK"
+]
+},
+"FUN_08d93fc6:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d817e8"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d95110:pool": {
+"bytes": 14,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MInfoRenewTASK"
+]
+},
+"FUN_08d95a26:pool": {
+"bytes": 7,
+"callers": 2,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MInfoRenewTASK"
+]
+},
+"FUN_08d962a4:pool": {
+"bytes": 13,
+"callers": 2,
+"kind": "pool",
+"refs": [
+"0x8d9516c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MInfoRenewTASK"
+]
+},
+"FUN_08d96c24:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d8c480"
+],
+"server": [
+"a: 7 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s20"
+],
+"tasks": [
+"DBSA_Task",
+"Tot_CloudGateTASK",
+"tsk_DJcontInBufMngSub"
+]
+},
+"FUN_08d96c44:code": {
+"bytes": 24,
+"callers": 7,
+"kind": "code",
+"refs": [
+"0x8d8c47c",
+"0x8d95624",
+"0x8d95874",
+"0x8d95b90"
+],
+"server": [
+"a: 7 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s20"
+],
+"tasks": [
+"DBSA_Task",
+"Tot_CloudGateTASK",
+"Tot_MInfoRenewTASK",
+"tsk_DJcontInBufMngSub"
+]
+},
+"FUN_08d96c44:pool": {
+"bytes": 4,
+"callers": 7,
+"kind": "pool",
+"refs": [
+"0x8d8c47c",
+"0x8d95624",
+"0x8d95874",
+"0x8d95b90"
+],
+"server": [
+"a: 7 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s20"
+],
+"tasks": [
+"DBSA_Task",
+"Tot_CloudGateTASK",
+"Tot_MInfoRenewTASK",
+"tsk_DJcontInBufMngSub"
+]
+},
+"FUN_08d97370:pool": {
+"bytes": 18,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d94eb0"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MInfoRenewTASK"
+]
+},
+"FUN_08d97ca0:pool": {
+"bytes": 19,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MInfoRenewTASK"
+]
+},
+"FUN_08da4aae:pool": {
+"bytes": 4,
+"callers": 2,
+"kind": "pool",
+"refs": [
+"0x8d9e190",
+"0x8d9e3b4"
+],
+"server": [],
+"stages": [
+"s11"
+],
+"tasks": [
+"Tot_SentinelTASK"
+]
+},
+"FUN_08daaa00:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dc78c0"
+],
+"server": [],
+"stages": [
+"s17",
+"s19"
+],
+"tasks": [
+"Ui_CycleTask"
+]
+},
+"FUN_08dacc04:pool": {
+"bytes": 4,
+"callers": 2,
+"kind": "pool",
+"refs": [
+"0x8dce570",
+"0x8dce80c",
+"0x8dcf3bc"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dacd18:pool": {
+"bytes": 4,
+"callers": 5,
+"kind": "pool",
+"refs": [
+"0x8dae934",
+"0x8dce814"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dad0e0:pool": {
+"bytes": 4,
+"callers": 4,
+"kind": "pool",
+"refs": [
+"0x8db02d4",
+"0x8dce574",
+"0x8dcf3c4"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dad1c8:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcf0ec"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dad77c:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcf404"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dae6de:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcd618"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08db1ba0:code": {
+"bytes": 12,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s17",
+"s19"
+],
+"tasks": [
+"Ui_CycleTask"
+]
+},
+"FUN_08db1ba0:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_CycleTask"
+]
+},
+"FUN_08db36d4:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8db85c8"
+],
+"server": [],
+"stages": [
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08db4eb8:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8db84d8"
+],
+"server": [],
+"stages": [
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08db5e6a:code": {
+"bytes": 4,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d79160"
+],
+"server": [],
+"stages": [
+"s15d",
+"s20"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08db5e6a:pool": {
+"bytes": 51,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d79160"
+],
+"server": [],
+"stages": [
+"ks19b",
+"s20"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbab58:code": {
+"bytes": 12,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8dbd920"
+],
+"server": [],
+"stages": [
+"s14"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbab58:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd920"
+],
+"server": [],
+"stages": [
+"s01"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbb382:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd120",
+"0x8dbd3cc"
+],
+"server": [],
+"stages": [
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbc230:pool": {
+"bytes": 7,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd408"
+],
+"server": [],
+"stages": [
+"s06",
+"s15h"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbced6:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dd2e6c"
+],
+"server": [],
+"stages": [
+"s11",
+"s15b"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbfd24:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8dc1210"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"FUN_08dbfd24:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dc1210"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"FUN_08dc0118:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"FUN_08dc1426:pool": {
+"bytes": 4,
+"callers": 2,
+"kind": "pool",
+"refs": [
+"0x8dc4d18"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"FUN_08dc1a7c:code": {
+"bytes": 22,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s10",
+"s15b"
+],
+"tasks": []
+},
+"FUN_08dc217e:code": {
+"bytes": 5,
+"callers": 0,
+"kind": "code",
+"refs": [
+"0x8e63804"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc217e:pool": {
+"bytes": 8,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x8e63804"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"ks19b",
+"s02"
+],
+"tasks": []
+},
+"FUN_08dc2754:code": {
+"bytes": 135,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s07",
+"s12",
+"s14",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc2754:pool": {
+"bytes": 18,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s07",
+"s15h",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc2e56:code": {
+"bytes": 22,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s14",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc2e56:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc32b4:code": {
+"bytes": 10,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8dc4d24"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15b"
+],
+"tasks": []
+},
+"FUN_08dc39b6:code": {
+"bytes": 146,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8dc4a6c"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s04",
+"s12",
+"s14",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc39b6:pool": {
+"bytes": 40,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dc4a6c"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s04",
+"s15h",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc4136:code": {
+"bytes": 31,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s01",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc4136:pool": {
+"bytes": 16,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc4830:code": {
+"bytes": 8,
+"callers": 0,
+"kind": "code",
+"refs": [
+"0x8e63814"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc4830:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x8e63814"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s10"
+],
+"tasks": []
+},
+"FUN_08dc4d64:code": {
+"bytes": 1,
+"callers": 3,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_MainTASK",
+"USBHIDO_TSK",
+"Ui_CycleTask"
+]
+},
+"FUN_08dc5124:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_MainTASK",
+"Ui_CycleTask"
+]
+},
+"FUN_08dc5124:pool": {
+"bytes": 24,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_MainTASK",
+"Ui_CycleTask"
+]
+},
+"FUN_08dc57d8:pool": {
+"bytes": 12,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_MainTASK",
+"Ui_CycleTask"
+]
+},
+"FUN_08dc6046:pool": {
+"bytes": 12,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dc7c1a:code": {
+"bytes": 2,
+"callers": 3,
+"kind": "code",
+"refs": [
+"0x8cfa2b4",
+"0x8cfa590",
+"0x8db4d14"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PnlCom_RcvTASK",
+"Tot_CueWaveGetTASK",
+"Tot_MainTASK",
+"Tot_SentinelTASK",
+"gui_task"
+]
+},
+"FUN_08dc7f30:pool": {
+"bytes": 7,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcf59c"
+],
+"server": [],
+"stages": [
+"s02",
+"s17"
+],
+"tasks": [
+"Ui_CycleTask"
+]
+},
+"FUN_08dcd09c:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x80d5510"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dcd52c:pool": {
+"bytes": 20,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s17",
+"s18",
+"s19"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dce9dc:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcd3d0"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dcf5c0:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x80d54f4"
+],
+"server": [],
+"stages": [
+"s19"
+],
+"tasks": [
+"Ui_EventTask"
+]
+},
+"FUN_08dd18e0:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x8e637dc"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15f"
+],
+"tasks": []
+},
+"FUN_08dd2212:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcd9a8",
+"0x8dce5b4"
+],
+"server": [],
+"stages": [
+"s11",
+"s15i"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dd257e:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcd9b8"
+],
+"server": [],
+"stages": [
+"s11",
+"s15i"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dd287e:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcd9b0",
+"0x8dcdf78"
+],
+"server": [],
+"stages": [
+"s11",
+"s15i"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dd2a70:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8daca6c"
+],
+"server": [],
+"stages": [
+"s11",
+"s15i"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dd2af0:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dfcb18"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s17",
+"s19"
+],
+"tasks": []
+},
+"FUN_08dd2c0e:code": {
+"bytes": 1,
+"callers": 4,
+"kind": "code",
+"refs": [
+"0x8dc6d30",
+"0x8dfcb24",
+"0x8dfcb34"
+],
+"server": [],
+"stages": [
+"s19"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dd2c0e:pool": {
+"bytes": 4,
+"callers": 4,
+"kind": "pool",
+"refs": [
+"0x8dc6d30",
+"0x8dfcb24",
+"0x8dfcb34"
+],
+"server": [],
+"stages": [
+"s19"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dd2e74:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dfcc8c"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15f"
+],
+"tasks": []
+},
+"FUN_08ddf360:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b3afc8"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"FUN_08de5fca:pool": {
+"bytes": 8,
+"callers": 5,
+"kind": "pool",
+"refs": [
+"0x8ddfa9c",
+"0x8ddfd68",
+"0x8ddfff0",
+"0x8de028c"
+],
+"server": [
+"a: 87 server-span ancestors",
+"b: reaches DBSA_Task/DBSMain_TASK/MNTD/NFSD/PMAP"
+],
+"stages": [
+"s20"
+],
+"tasks": [
+"DBSA_Task",
+"DBSMain_TASK",
+"DB_Client",
+"FilterFileWrite_TASK",
+"MNTD",
+"MON_TSK",
+"NFSD",
+"PMAP",
+"Polling_Export",
+"Tot_MainTASK",
+"Tot_MySettingTASK",
+"Tot_WaveWatcherTASK",
+"UpDtae_TASK",
+"task@8073360",
+"task@807e3a4",
+"tsk_DJcontInBufFile",
+"tsk_DJcontInBufMng",
+"tsk_DJcontInBufMngSub",
+"vfs_device_stop",
+"vfs_mtp_manage",
+"vfs_mtp_polling"
+]
+},
+"blk_08d50868:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"ks19b"
+],
+"tasks": [
+"PnlCom_RcvTASK"
+]
+},
+"blk_08d97f2c:pool": {
+"bytes": 4,
+"callers": 2,
+"kind": "pool",
+"refs": [
+"0x8d994a0"
+],
+"server": [],
+"stages": [
+"s11"
+],
+"tasks": [
+"Tot_MySettingTASK"
+]
+},
+"blk_08d98228:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s11"
+],
+"tasks": [
+"Tot_MySettingTASK"
+]
+},
+"blk_08d994a8:code": {
+"bytes": 10,
+"callers": 2,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s10",
+"s11"
+],
+"tasks": [
+"Tot_MySettingTASK"
+]
+},
+"blk_08d9e198:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s11"
+],
+"tasks": [
+"Tot_SentinelTASK"
+]
+},
+"blk_08d9ea08:code": {
+"bytes": 4,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s15c"
+],
+"tasks": [
+"Tot_SentinelTASK"
+]
+},
+"blk_08da1b74:code": {
+"bytes": 10,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s09"
+],
+"tasks": [
+"Tot_SentinelTASK"
+]
+},
+"class:api": {
+"members": [
+"FUN_08d2e760:pool",
+"FUN_08d2e78a:pool",
+"FUN_08d2e856:pool",
+"FUN_08d2e868:pool",
+"FUN_08d2e876:pool",
+"FUN_08d2e888:pool",
+"FUN_08d2e8a4:pool",
+"FUN_08d2e8d0:pool",
+"FUN_08d2e8fc:pool",
+"FUN_08d2e928:pool",
+"FUN_08d2e954:pool",
+"FUN_08d2e9d0:pool",
+"FUN_08d36a82:pool",
+"FUN_08d39ef8:pool",
+"FUN_08d3a0ec:pool",
+"FUN_08d3aa92:pool",
+"FUN_08d3c4f2:pool",
+"FUN_08d3c690:pool",
+"FUN_08d3f9d4:pool",
+"FUN_08d40056:pool",
+"FUN_08d402a4:pool",
+"FUN_08d42af4:pool",
+"FUN_08d44980:pool",
+"FUN_08d45700:pool",
+"FUN_08d4860c:pool",
+"FUN_08d4b6a6:pool",
+"FUN_08d4bbd4:pool",
+"FUN_08d5838c:pool",
+"FUN_08d592bc:pool",
+"FUN_08d59f20:pool",
+"FUN_08d5b070:pool",
+"FUN_08dcade0:pool",
+"FUN_08dd8b56:pool"
+],
+"n": 33
+},
+"class:list8": {
+"members": [
+"FUN_08db4d30:pool",
+"FUN_08dc4d64:pool"
+],
+"n": 2
+},
+"class:own8": {
+"members": [
+"FUN_08cf39cc:pool",
+"FUN_08d2e214:pool",
+"FUN_08d2e224:pool",
+"FUN_08d2e2ae:pool",
+"FUN_08d2e30c:pool",
+"FUN_08d2e33a:pool",
+"FUN_08d2e376:pool",
+"FUN_08d2e386:pool",
+"FUN_08d2e3ac:pool",
+"FUN_08d2e408:pool",
+"FUN_08d2e59c:pool",
+"FUN_08d2e5c6:pool",
+"FUN_08d2e60a:pool",
+"FUN_08d2e634:pool",
+"FUN_08d2e67a:pool",
+"FUN_08d2e6d6:pool",
+"FUN_08d2e7b4:pool",
+"FUN_08d30d22:pool",
+"FUN_08d30ec6:pool",
+"FUN_08d30f8c:pool",
+"FUN_08d3173e:pool",
+"FUN_08d319bc:pool",
+"FUN_08d32762:pool",
+"FUN_08d32b84:pool",
+"FUN_08d379ac:pool",
+"FUN_08d37a64:pool",
+"FUN_08d37c3a:pool",
+"FUN_08d3837a:pool",
+"FUN_08d384fc:pool",
+"FUN_08d38536:pool",
+"FUN_08d385b4:pool",
+"FUN_08d38696:pool",
+"FUN_08d38744:pool",
+"FUN_08d388dc:pool",
+"FUN_08d38962:pool",
+"FUN_08d38bae:pool",
+"FUN_08d38bec:pool",
+"FUN_08d38e80:pool",
+"FUN_08d38f8e:pool",
+"FUN_08d391e6:pool",
+"FUN_08d3974a:pool",
+"FUN_08d39940:pool",
+"FUN_08d39c0a:pool",
+"FUN_08d3ac8a:pool",
+"FUN_08d3b064:pool",
+"FUN_08d3b9e8:pool",
+"FUN_08d3ba0e:pool",
+"FUN_08d3bafe:pool",
+"FUN_08d3bf18:pool",
+"FUN_08d3c2d4:pool",
+"FUN_08d3c718:pool",
+"FUN_08d3c7a6:pool",
+"FUN_08d3c7e2:pool",
+"FUN_08d3c8c0:pool",
+"FUN_08d3cc72:pool",
+"FUN_08d3ce00:pool",
+"FUN_08d3f2dc:pool",
+"FUN_08d3fcec:pool",
+"FUN_08d46e5e:pool",
+"FUN_08d47354:pool",
+"FUN_08d4d06c:pool",
+"FUN_08d4d084:pool",
+"FUN_08d4d0b8:pool",
+"FUN_08d4d0f2:pool",
+"FUN_08d4d28c:pool",
+"FUN_08d4d5a8:pool",
+"FUN_08d4dd8c:pool",
+"FUN_08d4ddba:pool",
+"FUN_08d4de4c:pool",
+"FUN_08d7c8dc:pool",
+"FUN_08d81b08:pool",
+"FUN_08d81f70:pool",
+"FUN_08d822c2:pool",
+"FUN_08d828c4:pool",
+"FUN_08d82cce:pool",
+"FUN_08d8878a:pool",
+"FUN_08d912e2:pool",
+"FUN_08d91fd2:pool",
+"FUN_08d92d04:pool",
+"FUN_08d95b9c:pool",
+"FUN_08d97054:pool",
+"FUN_08de16c0:pool",
+"blk_08d9f3d0:pool"
+],
+"n": 83
+},
+"class:sync": {
+"members": [
+"FUN_08d3c218:pool"
+],
+"n": 1
+},
+"fn_unknown@08cfac26:code": {
+"bytes": 1,
+"callers": 0,
+"kind": "code",
+"refs": [
+"word@80fc3a4",
+"word@921147c",
+"word@9215984",
+"word@9215e74"
+],
+"region": "08cfac26..08cfadbe",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s05"
+],
+"tasks": []
+},
+"fn_unknown@08d2e164:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@80b74e8"
+],
+"region": "08d2e13e..08d2e144",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08d32b80:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [],
+"region": "08d32a56..08d32aa4",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08d38512:code": {
+"bytes": 1,
+"callers": 0,
+"kind": "code",
+"refs": [],
+"region": "08d38512..08d38524",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08d38524:code": {
+"bytes": 1,
+"callers": 0,
+"kind": "code",
+"refs": [],
+"region": "08d38524..08d38536",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08d387a8:code": {
+"bytes": 1,
+"callers": 0,
+"kind": "code",
+"refs": [
+"word@80632a8"
+],
+"region": "08d387a8..08d387cc",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08d3c39c:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [],
+"region": "08d3c128..08d3c142",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08d9074a:code": {
+"bytes": 4,
+"callers": 0,
+"kind": "code",
+"refs": [],
+"region": "08d9074a..08d907e4",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08dccee8:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [],
+"region": "08dcc950..08dccec2",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"fn_unknown@08ddf464:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@8ddf1d8"
+],
+"region": "08ddf382..08ddf41c",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08ddf470:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@8ddf1d8"
+],
+"region": "08ddf382..08ddf41c",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08ddf474:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@8ddf1d8"
+],
+"region": "08ddf382..08ddf41c",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08ddf478:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@8ddf1d8"
+],
+"region": "08ddf382..08ddf41c",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08ddf47c:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@8ddf1d8"
+],
+"region": "08ddf382..08ddf41c",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08dfc944:code": {
+"bytes": 3,
+"callers": 0,
+"kind": "code",
+"refs": [
+"word@8e6067c"
+],
+"region": "08dfc944..08dfc966",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s19"
+],
+"tasks": []
+},
+"fn_unknown@08dfc96c:code": {
+"bytes": 3,
+"callers": 0,
+"kind": "code",
+"refs": [],
+"region": "08dfc96c..08dfc9ac",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s19"
+],
+"tasks": []
+},
+"fn_unknown@08dfcaf8:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@8e6067c"
+],
+"region": "08dfc944..08dfc966",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s17",
+"s19"
+],
+"tasks": []
+},
+"fn_unknown@08dfcafc:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@8e6067c"
+],
+"region": "08dfc944..08dfc966",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s17",
+"s19"
+],
+"tasks": []
+}
+},
+"dspcpuflac": {
+"FUN_08000804:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x8f9ca84"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20",
+"s22"
+],
+"tasks": []
+},
+"FUN_08b29708:code": {
+"bytes": 12,
+"callers": 15,
+"kind": "code",
+"refs": [
+"0x8d20bcc",
+"0x8d20ebc",
+"0x8d222f0",
+"0x8d2265c"
+],
+"server": [],
+"stages": [
+"ks19b",
+"s01",
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08b79c5c:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b91500"
+],
+"server": [],
+"stages": [
+"s01"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b7a088:code": {
+"bytes": 13,
+"callers": 2,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s02"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b7a088:pool": {
+"bytes": 3,
+"callers": 2,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s02"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b7a984:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x80763e0"
+],
+"server": [],
+"stages": [
+"s09"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b7c090:pool": {
+"bytes": 2,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b7c628:pool": {
+"bytes": 2,
+"callers": 5,
+"kind": "pool",
+"refs": [
+"0x8b7b5b0",
+"0x8b89d00",
+"0x8b8a5c0",
+"0x8b94648"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b824e0:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b91e2c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b84666:pool": {
+"bytes": 2,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b84880:code": {
+"bytes": 9,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8b9102c"
+],
+"server": [],
+"stages": [
+"ks19b",
+"s18"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b84880:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b9102c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b8a9f0:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b998d0"
+],
+"server": [],
+"stages": [
+"s16"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b90d64:code": {
+"bytes": 12,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8b7ab58"
+],
+"server": [],
+"stages": [
+"s18",
+"s19"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b90d64:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b7ab58"
+],
+"server": [],
+"stages": [
+"s16"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9427e:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b91834"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9528a:code": {
+"bytes": 1,
+"callers": 7,
+"kind": "code",
+"refs": [
+"0x8b880dc",
+"0x8b88ca4",
+"0x8b8a2a8",
+"0x8b8a878"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9528a:pool": {
+"bytes": 4,
+"callers": 7,
+"kind": "pool",
+"refs": [
+"0x8b880dc",
+"0x8b88ca4",
+"0x8b8a2a8",
+"0x8b8a878"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b95f80:code": {
+"bytes": 12,
+"callers": 7,
+"kind": "code",
+"refs": [
+"0x8b7ba60",
+"0x8b7c5f4",
+"0x8b7cfac",
+"0x8b8cabc"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b96ee0:pool": {
+"bytes": 2,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b9569c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9968c:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b9182c"
+],
+"server": [],
+"stages": [
+"s16"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b99b50:pool": {
+"bytes": 12,
+"callers": 3,
+"kind": "pool",
+"refs": [
+"0x8b9b70c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9ba74:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8b9aa5c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9ba74:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b9aa5c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9d8de:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b91290"
+],
+"server": [],
+"stages": [
+"s09"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9dc36:code": {
+"bytes": 10,
+"callers": 24,
+"kind": "code",
+"refs": [
+"0x8b37184",
+"0x8b77090",
+"0x8b7b594",
+"0x8b7ba38"
+],
+"server": [
+"a: 7 server-span ancestors",
+"b: reaches DBSMain_TASK"
+],
+"stages": [
+"s17"
+],
+"tasks": [
+"DBSMain_TASK",
+"DB_Client"
+]
+},
+"FUN_08c2f6b8:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8c35d48"
+],
+"server": [],
+"stages": [
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08c373ae:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d84084"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"UpDtae_TASK",
+"gui_task"
+]
+},
+"FUN_08c3777c:pool": {
+"bytes": 12,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x80009f0"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20",
+"s21"
+],
+"tasks": []
+},
+"FUN_08cb872e:pool": {
+"bytes": 7,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8ced858"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s09",
+"s20"
+],
+"tasks": []
+},
+"FUN_08cb8846:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8ced860"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"FUN_08cf9b20:code": {
+"bytes": 10,
+"callers": 2,
+"kind": "code",
+"refs": [
+"0x8da0640",
+"0x8dc88c0"
+],
+"server": [],
+"stages": [
+"s15b"
+],
+"tasks": [
+"Tot_SentinelTASK",
+"Ui_CycleTask"
+]
+},
+"FUN_08cfa870:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d7b01c"
+],
+"server": [],
+"stages": [
+"s05"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d02738:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8bad130"
+],
+"server": [
+"a: 6 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s09"
+],
+"tasks": [
+"DBSA_Task"
+]
+},
+"FUN_08d02924:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8bad13c"
+],
+"server": [
+"a: 6 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s09"
+],
+"tasks": [
+"DBSA_Task"
+]
+},
+"FUN_08d02e18:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d02a48"
+],
+"server": [
+"a: 6 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s09"
+],
+"tasks": [
+"DBSA_Task"
+]
+},
+"FUN_08d26864:pool": {
+"bytes": 8,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x80b6eb8"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"FUN_08d2e408:code": {
+"bytes": 4,
+"callers": 2,
+"kind": "code",
+"refs": [
+"0x8d319b8",
+"0x8d31c9c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d2eaba:pool": {
+"bytes": 3,
+"callers": 22,
+"kind": "pool",
+"refs": [
+"0x8d2fdc8"
+],
+"server": [],
+"stages": [
+"s23"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d2eb70:code": {
+"bytes": 12,
+"callers": 2,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d2fb6c:code": {
+"bytes": 12,
+"callers": 10,
+"kind": "code",
+"refs": [
+"0x8d39828",
+"0x8d3e060",
+"0x8d3e2e8",
+"0x8d3e3e4"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d2fdd4:pool": {
+"bytes": 22,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4be68"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d30d22:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d3879c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d31c14:code": {
+"bytes": 10,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d4be70"
+],
+"server": [],
+"stages": [
+"s01"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d31c14:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4be70"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d32aa4:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"FUN_08d32c92:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"FUN_08d32cf2:code": {
+"bytes": 25,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d4c450"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d37930:code": {
+"bytes": 16,
+"callers": 3,
+"kind": "code",
+"refs": [
+"0x8d38780",
+"0x8dc55b4",
+"0x8dc5c74"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK",
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_MainTASK",
+"Ui_CycleTask"
+]
+},
+"FUN_08d37952:code": {
+"bytes": 10,
+"callers": 17,
+"kind": "code",
+"refs": [
+"0x8d32948",
+"0x8d32b7c",
+"0x8d32dd8",
+"0x8d38ed0"
+],
+"server": [
+"a: 7 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s20"
+],
+"tasks": [
+"DBSA_Task",
+"DB_Client",
+"PlayerTASK",
+"Tot_CallSearchTASK",
+"Tot_CloudGateTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_MInfoRenewTASK",
+"Tot_MainTASK",
+"Tot_SentinelTASK",
+"Ui_CycleTask",
+"Ui_EventTask",
+"tsk_DJcontInBufMngSub"
+]
+},
+"FUN_08d37a64:code": {
+"bytes": 6,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d30c44"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3837a:code": {
+"bytes": 10,
+"callers": 2,
+"kind": "code",
+"refs": [
+"0x8d31e78"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d384e0:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d4b2b4",
+"0x8d4be5c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38536:code": {
+"bytes": 10,
+"callers": 4,
+"kind": "code",
+"refs": [
+"0x8d302c8",
+"0x8d31190",
+"0x8d37a60",
+"0x8d4bb44"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK",
+"Tot_MainTASK"
+]
+},
+"FUN_08d385b4:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38744:code": {
+"bytes": 1,
+"callers": 4,
+"kind": "code",
+"refs": [
+"0x8d309e8",
+"0x8d3a844",
+"0x8d4bb50"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d387cc:code": {
+"bytes": 2,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d44354"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3880a:code": {
+"bytes": 2,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38848:code": {
+"bytes": 11,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d388dc:code": {
+"bytes": 2,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d44350"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38962:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d4be80"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38a7c:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d4d210"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"FUN_08d38ab2:code": {
+"bytes": 4,
+"callers": 2,
+"kind": "code",
+"refs": [
+"0x8d44360"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38bae:code": {
+"bytes": 21,
+"callers": 2,
+"kind": "code",
+"refs": [
+"0x8d36ed4"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38bec:code": {
+"bytes": 15,
+"callers": 3,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38e80:code": {
+"bytes": 2,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d4c428"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d38f8e:code": {
+"bytes": 1,
+"callers": 2,
+"kind": "code",
+"refs": [
+"0x8d4d1fc"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK",
+"Ui_CycleTask"
+]
+},
+"FUN_08d3974a:code": {
+"bytes": 3,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d39940:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d44368"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3a0ec:code": {
+"bytes": 22,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d31e7c"
+],
+"server": [],
+"stages": [
+"s15c"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3ac6a:code": {
+"bytes": 10,
+"callers": 6,
+"kind": "code",
+"refs": [
+"0x8d31e74",
+"0x8d4b8b0",
+"0x8d4c128",
+"0x8d4c460"
+],
+"server": [],
+"stages": [
+"s15c"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3c2d4:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d39c38"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3c5ae:pool": {
+"bytes": 15,
+"callers": 3,
+"kind": "pool",
+"refs": [
+"0x8d39598"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK",
+"Tot_MainTASK"
+]
+},
+"FUN_08d3d360:pool": {
+"bytes": 20,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d440f4",
+"0x8d479b0"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3d5ac:pool": {
+"bytes": 23,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d440f0",
+"0x8d479ac"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3db54:pool": {
+"bytes": 31,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4658c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3e814:code": {
+"bytes": 2,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d47b38"
+],
+"server": [],
+"stages": [
+"s15b"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3ff84:pool": {
+"bytes": 11,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d49cd8"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d411e4:code": {
+"bytes": 10,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d369b8"
+],
+"server": [],
+"stages": [
+"s15c"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d41db8:pool": {
+"bytes": 49,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d369bc"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d42f80:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4ac28"
+],
+"server": [],
+"stages": [
+"s03b",
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d44186:code": {
+"bytes": 10,
+"callers": 5,
+"kind": "code",
+"refs": [
+"0x8d4aee8",
+"0x8d4b07c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d47ad8:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4ac20"
+],
+"server": [],
+"stages": [
+"s15b"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d4ad54:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4c14c",
+"0x8d4c6d4"
+],
+"server": [],
+"stages": [
+"s15i"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d4ae2e:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4c15c",
+"0x8d4c6bc"
+],
+"server": [],
+"stages": [
+"s15i"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d4af30:pool": {
+"bytes": 8,
+"callers": 2,
+"kind": "pool",
+"refs": [
+"0x8d4c160",
+"0x8d4c478",
+"0x8d4c6c0"
+],
+"server": [],
+"stages": [
+"s15i"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d4b0bc:code": {
+"bytes": 1,
+"callers": 12,
+"kind": "code",
+"refs": [
+"0x8d2f78c",
+"0x8d2fa74",
+"0x8d2fdcc",
+"0x8d37d34"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d4b0d0:code": {
+"bytes": 15,
+"callers": 19,
+"kind": "code",
+"refs": [
+"0x8d38230",
+"0x8d3ea6c",
+"0x8d43d30",
+"0x8d43f40"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK",
+"Ui_CycleTask"
+]
+},
+"FUN_08d4ca34:code": {
+"bytes": 1,
+"callers": 0,
+"kind": "code",
+"refs": [
+"0x8d63328"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"FUN_08d4ca34:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x8d63328"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"FUN_08d4e030:pool": {
+"bytes": 7,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8bec064"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d51a56:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d50ad0"
+],
+"server": [],
+"stages": [
+"ks19b",
+"s17"
+],
+"tasks": [
+"PnlCom_RcvTASK"
+]
+},
+"FUN_08d531f8:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d50b04"
+],
+"server": [],
+"stages": [
+"s15c"
+],
+"tasks": [
+"PnlCom_RcvTASK"
+]
+},
+"FUN_08d69b92:code": {
+"bytes": 10,
+"callers": 7,
+"kind": "code",
+"refs": [
+"0x8c5f168",
+"0x8d7bd9c",
+"0x8d7c8a4",
+"0x8d981e4"
+],
+"server": [],
+"stages": [
+"s01",
+"s11",
+"s15i"
+],
+"tasks": [
+"Backup_TASK",
+"Tot_MainTASK",
+"Tot_MySettingTASK",
+"Tot_SentinelTASK",
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08d6a230:code": {
+"bytes": 12,
+"callers": 2,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s01",
+"s11",
+"s15i"
+],
+"tasks": [
+"PnlCom_RcvTASK"
+]
+},
+"FUN_08d78afa:code": {
+"bytes": 10,
+"callers": 0,
+"kind": "code",
+"refs": [
+"0x80c8478"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15d"
+],
+"tasks": []
+},
+"FUN_08d78f0e:code": {
+"bytes": 10,
+"callers": 0,
+"kind": "code",
+"refs": [
+"0x80c8458"
+],
+"server": [],
+"stages": [
+"s15d"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08d799fa:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d7aca4:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d79420",
+"0x8d798f4"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d80a6c:code": {
+"bytes": 24,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d7942c",
+"0x8d79900"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d832f6:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d7aa20"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d8c1f2:pool": {
+"bytes": 4,
+"callers": 12,
+"kind": "pool",
+"refs": [
+"0x8d8b278"
+],
+"server": [
+"a: 7 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s20"
+],
+"tasks": [
+"DBSA_Task",
+"Tot_CloudGateTASK",
+"tsk_DJcontInBufMngSub"
+]
+},
+"FUN_08d8dc90:code": {
+"bytes": 18,
+"callers": 0,
+"kind": "code",
+"refs": [
+"0x80d01e8"
+],
+"server": [],
+"stages": [
+"s02",
+"s09"
+],
+"tasks": [
+"Tot_CueWaveGetTASK"
+]
+},
+"FUN_08d8dc90:pool": {
+"bytes": 11,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x80d01e8"
+],
+"server": [],
+"stages": [
+"s09",
+"s20"
+],
+"tasks": [
+"Tot_CueWaveGetTASK"
+]
+},
+"FUN_08d8f506:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d8df2c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CueWaveGetTASK"
+]
+},
+"FUN_08d8f5ee:code": {
+"bytes": 1,
+"callers": 2,
+"kind": "code",
+"refs": [
+"0x8d8df78",
+"0x8da853c"
+],
+"server": [],
+"stages": [
+"s09"
+],
+"tasks": [
+"Tot_CueWaveGetTASK",
+"Tot_WaveWatcherTASK"
+]
+},
+"FUN_08d8fb98:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d8e340",
+"0x8d8e648"
+],
+"server": [],
+"stages": [
+"s02"
+],
+"tasks": [
+"Tot_CueWaveGetTASK"
+]
+},
+"FUN_08d90110:code": {
+"bytes": 2,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d7d768",
+"0x8d7ed80"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d90144:code": {
+"bytes": 9,
+"callers": 3,
+"kind": "code",
+"refs": [
+"0x8d8f66c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_LoadTASK",
+"Tot_MainTASK",
+"Tot_WaveWatcherTASK"
+]
+},
+"FUN_08d90262:code": {
+"bytes": 2,
+"callers": 3,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_LoadTASK",
+"Tot_MainTASK",
+"Tot_WaveWatcherTASK"
+]
+},
+"FUN_08d902f8:code": {
+"bytes": 4,
+"callers": 3,
+"kind": "code",
+"refs": [
+"0x8d8f338"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PnlCom_RcvTASK",
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_LoadTASK",
+"Tot_MainTASK",
+"Tot_SentinelTASK",
+"Tot_WaveWatcherTASK",
+"Ui_CycleTask",
+"gui_task"
+]
+},
+"FUN_08d902f8:pool": {
+"bytes": 4,
+"callers": 3,
+"kind": "pool",
+"refs": [
+"0x8d8f338"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PnlCom_RcvTASK",
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_LoadTASK",
+"Tot_MainTASK",
+"Tot_SentinelTASK",
+"Tot_WaveWatcherTASK",
+"Ui_CycleTask",
+"gui_task"
+]
+},
+"FUN_08d905ae:pool": {
+"bytes": 3,
+"callers": 5,
+"kind": "pool",
+"refs": [
+"0x8d820e0",
+"0x8d828a4",
+"0x8d8e5f0",
+"0x8d91378"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_MainTASK"
+]
+},
+"FUN_08d906b0:code": {
+"bytes": 2,
+"callers": 11,
+"kind": "code",
+"refs": [
+"0x8d80ed0",
+"0x8d811e8",
+"0x8d88674",
+"0x8d8e634"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_LoadTASK",
+"Tot_MainTASK",
+"Ui_CycleTask"
+]
+},
+"FUN_08d907e4:code": {
+"bytes": 10,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d8f034"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CueWaveGetTASK"
+]
+},
+"FUN_08d907e4:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d8f034"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CueWaveGetTASK"
+]
+},
+"FUN_08d90978:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x80d0204"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_HotCueRecTASK"
+]
+},
+"FUN_08d90b6c:code": {
+"bytes": 11,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_HotCueRecTASK"
+]
+},
+"FUN_08d90b6c:pool": {
+"bytes": 15,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s01",
+"s02",
+"s20"
+],
+"tasks": [
+"Tot_HotCueRecTASK"
+]
+},
+"FUN_08d92d04:code": {
+"bytes": 2,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d92b6c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_LoadTASK"
+]
+},
+"FUN_08d93fc6:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d817e8"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d95110:pool": {
+"bytes": 14,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MInfoRenewTASK"
+]
+},
+"FUN_08d95a26:pool": {
+"bytes": 7,
+"callers": 2,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MInfoRenewTASK"
+]
+},
+"FUN_08d962a4:pool": {
+"bytes": 13,
+"callers": 2,
+"kind": "pool",
+"refs": [
+"0x8d9516c"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MInfoRenewTASK"
+]
+},
+"FUN_08d96c24:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d8c480"
+],
+"server": [
+"a: 7 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s20"
+],
+"tasks": [
+"DBSA_Task",
+"Tot_CloudGateTASK",
+"tsk_DJcontInBufMngSub"
+]
+},
+"FUN_08d96c44:code": {
+"bytes": 24,
+"callers": 7,
+"kind": "code",
+"refs": [
+"0x8d8c47c",
+"0x8d95624",
+"0x8d95874",
+"0x8d95b90"
+],
+"server": [
+"a: 7 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s20"
+],
+"tasks": [
+"DBSA_Task",
+"Tot_CloudGateTASK",
+"Tot_MInfoRenewTASK",
+"tsk_DJcontInBufMngSub"
+]
+},
+"FUN_08d96c44:pool": {
+"bytes": 4,
+"callers": 7,
+"kind": "pool",
+"refs": [
+"0x8d8c47c",
+"0x8d95624",
+"0x8d95874",
+"0x8d95b90"
+],
+"server": [
+"a: 7 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s20"
+],
+"tasks": [
+"DBSA_Task",
+"Tot_CloudGateTASK",
+"Tot_MInfoRenewTASK",
+"tsk_DJcontInBufMngSub"
+]
+},
+"FUN_08d97370:pool": {
+"bytes": 18,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d94eb0"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MInfoRenewTASK"
+]
+},
+"FUN_08d97ca0:pool": {
+"bytes": 19,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_MInfoRenewTASK"
+]
+},
+"FUN_08da4aae:pool": {
+"bytes": 4,
+"callers": 2,
+"kind": "pool",
+"refs": [
+"0x8d9e190",
+"0x8d9e3b4"
+],
+"server": [],
+"stages": [
+"s11"
+],
+"tasks": [
+"Tot_SentinelTASK"
+]
+},
+"FUN_08daaa00:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dc78c0"
+],
+"server": [],
+"stages": [
+"s17",
+"s19"
+],
+"tasks": [
+"Ui_CycleTask"
+]
+},
+"FUN_08dacc04:pool": {
+"bytes": 3,
+"callers": 2,
+"kind": "pool",
+"refs": [
+"0x8dce570",
+"0x8dce80c",
+"0x8dcf3bc"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dacd18:pool": {
+"bytes": 3,
+"callers": 5,
+"kind": "pool",
+"refs": [
+"0x8dae934",
+"0x8dce814"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dad0e0:pool": {
+"bytes": 3,
+"callers": 4,
+"kind": "pool",
+"refs": [
+"0x8db02d4",
+"0x8dce574",
+"0x8dcf3c4"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dad1c8:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcf0ec"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dad77c:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcf404"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dae6de:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcd618"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08db1ba0:code": {
+"bytes": 12,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s17",
+"s19"
+],
+"tasks": [
+"Ui_CycleTask"
+]
+},
+"FUN_08db1ba0:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_CycleTask"
+]
+},
+"FUN_08db36d4:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8db85c8"
+],
+"server": [],
+"stages": [
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08db4eb8:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8db84d8"
+],
+"server": [],
+"stages": [
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08db5e6a:code": {
+"bytes": 4,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d79160"
+],
+"server": [],
+"stages": [
+"s15d",
+"s20"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08db5e6a:pool": {
+"bytes": 51,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d79160"
+],
+"server": [],
+"stages": [
+"ks19b",
+"s20"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbab58:code": {
+"bytes": 12,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8dbd920"
+],
+"server": [],
+"stages": [
+"s14"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbab58:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd920"
+],
+"server": [],
+"stages": [
+"s01"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbb382:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd120",
+"0x8dbd3cc"
+],
+"server": [],
+"stages": [
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbc230:pool": {
+"bytes": 7,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd408"
+],
+"server": [],
+"stages": [
+"s06",
+"s15h"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbced6:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dd2e6c"
+],
+"server": [],
+"stages": [
+"s11",
+"s15b"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbfd24:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8dc1210"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"FUN_08dbfd24:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dc1210"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"FUN_08dc0118:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"FUN_08dc1426:pool": {
+"bytes": 4,
+"callers": 2,
+"kind": "pool",
+"refs": [
+"0x8dc4d18"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"FUN_08dc1a7c:code": {
+"bytes": 22,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s10",
+"s15b"
+],
+"tasks": []
+},
+"FUN_08dc217e:code": {
+"bytes": 5,
+"callers": 0,
+"kind": "code",
+"refs": [
+"0x8e63804"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc217e:pool": {
+"bytes": 8,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x8e63804"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"ks19b",
+"s02"
+],
+"tasks": []
+},
+"FUN_08dc2754:code": {
+"bytes": 135,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s07",
+"s12",
+"s14",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc2754:pool": {
+"bytes": 18,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s07",
+"s15h",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc2e56:code": {
+"bytes": 22,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s14",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc2e56:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc32b4:code": {
+"bytes": 10,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8dc4d24"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15b"
+],
+"tasks": []
+},
+"FUN_08dc39b6:code": {
+"bytes": 146,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8dc4a6c"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s04",
+"s12",
+"s14",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc39b6:pool": {
+"bytes": 40,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dc4a6c"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s04",
+"s15h",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc4136:code": {
+"bytes": 31,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s01",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc4136:pool": {
+"bytes": 16,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc4830:code": {
+"bytes": 8,
+"callers": 0,
+"kind": "code",
+"refs": [
+"0x8e63814"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc4830:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x8e63814"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s10"
+],
+"tasks": []
+},
+"FUN_08dc4d64:code": {
+"bytes": 1,
+"callers": 3,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_MainTASK",
+"USBHIDO_TSK",
+"Ui_CycleTask"
+]
+},
+"FUN_08dc5124:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_MainTASK",
+"Ui_CycleTask"
+]
+},
+"FUN_08dc5124:pool": {
+"bytes": 24,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_MainTASK",
+"Ui_CycleTask"
+]
+},
+"FUN_08dc57d8:pool": {
+"bytes": 12,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"Tot_CallSearchTASK",
+"Tot_CueWaveGetTASK",
+"Tot_HotCueRecTASK",
+"Tot_MainTASK",
+"Ui_CycleTask"
+]
+},
+"FUN_08dc6046:pool": {
+"bytes": 12,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dc7c1a:code": {
+"bytes": 2,
+"callers": 3,
+"kind": "code",
+"refs": [
+"0x8cfa2b4",
+"0x8cfa590",
+"0x8db4d14"
+],
+"server": [],
+"stages": [
+"s20"
+],
+"tasks": [
+"PnlCom_RcvTASK",
+"Tot_CueWaveGetTASK",
+"Tot_MainTASK",
+"Tot_SentinelTASK",
+"gui_task"
+]
+},
+"FUN_08dc7f30:pool": {
+"bytes": 7,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcf59c"
+],
+"server": [],
+"stages": [
+"s02",
+"s17"
+],
+"tasks": [
+"Ui_CycleTask"
+]
+},
+"FUN_08dcd09c:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x80d5510"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dcd52c:pool": {
+"bytes": 20,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s17",
+"s18",
+"s19"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dce9dc:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcd3d0"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dcf5c0:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x80d54f4"
+],
+"server": [],
+"stages": [
+"s19"
+],
+"tasks": [
+"Ui_EventTask"
+]
+},
+"FUN_08dd18e0:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x8e637dc"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15f"
+],
+"tasks": []
+},
+"FUN_08dd2212:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcd9a8",
+"0x8dce5b4"
+],
+"server": [],
+"stages": [
+"s11",
+"s15i"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dd257e:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcd9b8"
+],
+"server": [],
+"stages": [
+"s11",
+"s15i"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dd287e:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcd9b0",
+"0x8dcdf78"
+],
+"server": [],
+"stages": [
+"s11",
+"s15i"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dd2a70:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8daca6c"
+],
+"server": [],
+"stages": [
+"s11",
+"s15i"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dd2af0:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dfcb18"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s17",
+"s19"
+],
+"tasks": []
+},
+"FUN_08dd2c0e:code": {
+"bytes": 1,
+"callers": 4,
+"kind": "code",
+"refs": [
+"0x8dc6d30",
+"0x8dfcb24",
+"0x8dfcb34"
+],
+"server": [],
+"stages": [
+"s19"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dd2c0e:pool": {
+"bytes": 4,
+"callers": 4,
+"kind": "pool",
+"refs": [
+"0x8dc6d30",
+"0x8dfcb24",
+"0x8dfcb34"
+],
+"server": [],
+"stages": [
+"s19"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dd2e74:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dfcc8c"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15f"
+],
+"tasks": []
+},
+"FUN_08ddf360:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b3afc8"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"FUN_08de5fca:pool": {
+"bytes": 8,
+"callers": 5,
+"kind": "pool",
+"refs": [
+"0x8ddfa9c",
+"0x8ddfd68",
+"0x8ddfff0",
+"0x8de028c"
+],
+"server": [
+"a: 87 server-span ancestors",
+"b: reaches DBSA_Task/DBSMain_TASK/MNTD/NFSD/PMAP"
+],
+"stages": [
+"s20"
+],
+"tasks": [
+"DBSA_Task",
+"DBSMain_TASK",
+"DB_Client",
+"FilterFileWrite_TASK",
+"MNTD",
+"MON_TSK",
+"NFSD",
+"PMAP",
+"Polling_Export",
+"Tot_MainTASK",
+"Tot_MySettingTASK",
+"Tot_WaveWatcherTASK",
+"UpDtae_TASK",
+"task@8073360",
+"task@807e3a4",
+"tsk_DJcontInBufFile",
+"tsk_DJcontInBufMng",
+"tsk_DJcontInBufMngSub",
+"vfs_device_stop",
+"vfs_mtp_manage",
+"vfs_mtp_polling"
+]
+},
+"blk_08d50868:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"ks19b"
+],
+"tasks": [
+"PnlCom_RcvTASK"
+]
+},
+"blk_08d97f2c:pool": {
+"bytes": 4,
+"callers": 2,
+"kind": "pool",
+"refs": [
+"0x8d994a0"
+],
+"server": [],
+"stages": [
+"s11"
+],
+"tasks": [
+"Tot_MySettingTASK"
+]
+},
+"blk_08d98228:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s11"
+],
+"tasks": [
+"Tot_MySettingTASK"
+]
+},
+"blk_08d994a8:code": {
+"bytes": 10,
+"callers": 2,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s10",
+"s11"
+],
+"tasks": [
+"Tot_MySettingTASK"
+]
+},
+"blk_08d9e198:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s11"
+],
+"tasks": [
+"Tot_SentinelTASK"
+]
+},
+"blk_08d9ea08:code": {
+"bytes": 4,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s15c"
+],
+"tasks": [
+"Tot_SentinelTASK"
+]
+},
+"blk_08da1b74:code": {
+"bytes": 10,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s09"
+],
+"tasks": [
+"Tot_SentinelTASK"
+]
+},
+"class:api": {
+"members": [
+"FUN_08d2e760:pool",
+"FUN_08d2e78a:pool",
+"FUN_08d2e856:pool",
+"FUN_08d2e868:pool",
+"FUN_08d2e876:pool",
+"FUN_08d2e888:pool",
+"FUN_08d2e8a4:pool",
+"FUN_08d2e8d0:pool",
+"FUN_08d2e8fc:pool",
+"FUN_08d2e928:pool",
+"FUN_08d2e954:pool",
+"FUN_08d2e9d0:pool",
+"FUN_08d36a82:pool",
+"FUN_08d39ef8:pool",
+"FUN_08d3a0ec:pool",
+"FUN_08d3aa92:pool",
+"FUN_08d3c4f2:pool",
+"FUN_08d3c690:pool",
+"FUN_08d3f9d4:pool",
+"FUN_08d40056:pool",
+"FUN_08d402a4:pool",
+"FUN_08d42af4:pool",
+"FUN_08d44980:pool",
+"FUN_08d45700:pool",
+"FUN_08d4860c:pool",
+"FUN_08d4b6a6:pool",
+"FUN_08d4bbd4:pool",
+"FUN_08d5838c:pool",
+"FUN_08d592bc:pool",
+"FUN_08d59f20:pool",
+"FUN_08d5b070:pool",
+"FUN_08dcade0:pool",
+"FUN_08dd8b56:pool"
+],
+"n": 33
+},
+"class:list8": {
+"members": [
+"FUN_08db4d30:pool",
+"FUN_08dc4d64:pool"
+],
+"n": 2
+},
+"class:own8": {
+"members": [
+"FUN_08cf39cc:pool",
+"FUN_08d2e214:pool",
+"FUN_08d2e224:pool",
+"FUN_08d2e2ae:pool",
+"FUN_08d2e30c:pool",
+"FUN_08d2e33a:pool",
+"FUN_08d2e376:pool",
+"FUN_08d2e386:pool",
+"FUN_08d2e3ac:pool",
+"FUN_08d2e408:pool",
+"FUN_08d2e59c:pool",
+"FUN_08d2e5c6:pool",
+"FUN_08d2e60a:pool",
+"FUN_08d2e634:pool",
+"FUN_08d2e67a:pool",
+"FUN_08d2e6d6:pool",
+"FUN_08d2e7b4:pool",
+"FUN_08d30d22:pool",
+"FUN_08d30ec6:pool",
+"FUN_08d30f8c:pool",
+"FUN_08d3173e:pool",
+"FUN_08d319bc:pool",
+"FUN_08d32762:pool",
+"FUN_08d32b84:pool",
+"FUN_08d379ac:pool",
+"FUN_08d37a64:pool",
+"FUN_08d37c3a:pool",
+"FUN_08d3837a:pool",
+"FUN_08d384fc:pool",
+"FUN_08d38536:pool",
+"FUN_08d385b4:pool",
+"FUN_08d38696:pool",
+"FUN_08d38744:pool",
+"FUN_08d388dc:pool",
+"FUN_08d38962:pool",
+"FUN_08d38bae:pool",
+"FUN_08d38bec:pool",
+"FUN_08d38e80:pool",
+"FUN_08d38f8e:pool",
+"FUN_08d391e6:pool",
+"FUN_08d3974a:pool",
+"FUN_08d39940:pool",
+"FUN_08d39c0a:pool",
+"FUN_08d3ac8a:pool",
+"FUN_08d3b064:pool",
+"FUN_08d3b9e8:pool",
+"FUN_08d3ba0e:pool",
+"FUN_08d3bafe:pool",
+"FUN_08d3bf18:pool",
+"FUN_08d3c2d4:pool",
+"FUN_08d3c718:pool",
+"FUN_08d3c7a6:pool",
+"FUN_08d3c7e2:pool",
+"FUN_08d3c8c0:pool",
+"FUN_08d3cc72:pool",
+"FUN_08d3ce00:pool",
+"FUN_08d3f2dc:pool",
+"FUN_08d3fcec:pool",
+"FUN_08d46e5e:pool",
+"FUN_08d47354:pool",
+"FUN_08d4d06c:pool",
+"FUN_08d4d084:pool",
+"FUN_08d4d0b8:pool",
+"FUN_08d4d0f2:pool",
+"FUN_08d4d28c:pool",
+"FUN_08d4d5a8:pool",
+"FUN_08d4dd8c:pool",
+"FUN_08d4ddba:pool",
+"FUN_08d4de4c:pool",
+"FUN_08d7c8dc:pool",
+"FUN_08d81b08:pool",
+"FUN_08d81f70:pool",
+"FUN_08d822c2:pool",
+"FUN_08d828c4:pool",
+"FUN_08d82cce:pool",
+"FUN_08d8878a:pool",
+"FUN_08d912e2:pool",
+"FUN_08d91fd2:pool",
+"FUN_08d92d04:pool",
+"FUN_08d95b9c:pool",
+"FUN_08d97054:pool",
+"FUN_08de16c0:pool",
+"blk_08d9f3d0:pool"
+],
+"n": 83
+},
+"class:sync": {
+"members": [
+"FUN_08d3c218:pool"
+],
+"n": 1
+},
+"fn_unknown@08cfac26:code": {
+"bytes": 1,
+"callers": 0,
+"kind": "code",
+"refs": [
+"word@80fc3a4",
+"word@921147c",
+"word@9215828",
+"word@9215d18"
+],
+"region": "08cfac26..08cfadbe",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s05"
+],
+"tasks": []
+},
+"fn_unknown@08d2e164:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@80b74e8"
+],
+"region": "08d2e13e..08d2e144",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08d32b80:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [],
+"region": "08d32a56..08d32aa4",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08d38512:code": {
+"bytes": 1,
+"callers": 0,
+"kind": "code",
+"refs": [],
+"region": "08d38512..08d38524",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08d38524:code": {
+"bytes": 1,
+"callers": 0,
+"kind": "code",
+"refs": [],
+"region": "08d38524..08d38536",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08d387a8:code": {
+"bytes": 1,
+"callers": 0,
+"kind": "code",
+"refs": [
+"word@805080c"
+],
+"region": "08d387a8..08d387cc",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08d3c39c:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [],
+"region": "08d3c128..08d3c142",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08d9074a:code": {
+"bytes": 4,
+"callers": 0,
+"kind": "code",
+"refs": [],
+"region": "08d9074a..08d907e4",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08dccee8:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [],
+"region": "08dcc950..08dccec2",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"fn_unknown@08ddf464:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@8ddf1d8"
+],
+"region": "08ddf382..08ddf41c",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08ddf470:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@8ddf1d8"
+],
+"region": "08ddf382..08ddf41c",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08ddf474:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@8ddf1d8"
+],
+"region": "08ddf382..08ddf41c",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08ddf478:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@8ddf1d8"
+],
+"region": "08ddf382..08ddf41c",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08ddf47c:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@8ddf1d8"
+],
+"region": "08ddf382..08ddf41c",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s20"
+],
+"tasks": []
+},
+"fn_unknown@08dfc944:code": {
+"bytes": 3,
+"callers": 0,
+"kind": "code",
+"refs": [
+"word@8e6067c"
+],
+"region": "08dfc944..08dfc966",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s19"
+],
+"tasks": []
+},
+"fn_unknown@08dfc96c:code": {
+"bytes": 3,
+"callers": 0,
+"kind": "code",
+"refs": [],
+"region": "08dfc96c..08dfc9ac",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s19"
+],
+"tasks": []
+},
+"fn_unknown@08dfcaf8:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@8e6067c"
+],
+"region": "08dfc944..08dfc966",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s17",
+"s19"
+],
+"tasks": []
+},
+"fn_unknown@08dfcafc:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@8e6067c"
+],
+"region": "08dfc944..08dfc966",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s17",
+"s19"
+],
+"tasks": []
+}
+},
+"full": {
+"FUN_08b29708:code": {
+"bytes": 12,
+"callers": 15,
+"kind": "code",
+"refs": [
+"0x8d20bcc",
+"0x8d20ebc",
+"0x8d222f0",
+"0x8d2265c"
+],
+"server": [],
+"stages": [
+"ks19b",
+"s01",
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08b79c5c:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b91500"
+],
+"server": [],
+"stages": [
+"s01"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b7a088:code": {
+"bytes": 13,
+"callers": 2,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s02"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b7a088:pool": {
+"bytes": 3,
+"callers": 2,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s02"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b7a984:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x80763e0"
+],
+"server": [],
+"stages": [
+"s09",
+"s26"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b7c090:pool": {
+"bytes": 2,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b7c628:pool": {
+"bytes": 2,
+"callers": 5,
+"kind": "pool",
+"refs": [
+"0x8b7b5b0",
+"0x8b89d00",
+"0x8b8a5c0",
+"0x8b94648"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b824e0:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b91e2c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b84666:pool": {
+"bytes": 2,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b84880:code": {
+"bytes": 9,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8b9102c"
+],
+"server": [],
+"stages": [
+"ks19b",
+"s18"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b84880:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b9102c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b8a9f0:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b998d0"
+],
+"server": [],
+"stages": [
+"s16"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b90d64:code": {
+"bytes": 12,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8b7ab58"
+],
+"server": [],
+"stages": [
+"s18",
+"s19"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b90d64:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b7ab58"
+],
+"server": [],
+"stages": [
+"s16"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9427e:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b91834"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9528a:code": {
+"bytes": 1,
+"callers": 7,
+"kind": "code",
+"refs": [
+"0x8b880dc",
+"0x8b88ca4",
+"0x8b8a2a8",
+"0x8b8a878"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9528a:pool": {
+"bytes": 3,
+"callers": 7,
+"kind": "pool",
+"refs": [
+"0x8b880dc",
+"0x8b88ca4",
+"0x8b8a2a8",
+"0x8b8a878"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b95f80:code": {
+"bytes": 12,
+"callers": 7,
+"kind": "code",
+"refs": [
+"0x8b7ba60",
+"0x8b7c5f4",
+"0x8b7cfac",
+"0x8b8cabc"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b96ee0:pool": {
+"bytes": 2,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b9569c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9968c:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b9182c"
+],
+"server": [],
+"stages": [
+"s16"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b99b50:pool": {
+"bytes": 12,
+"callers": 3,
+"kind": "pool",
+"refs": [
+"0x8b9b70c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9ba74:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8b9aa5c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9ba74:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b9aa5c"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9d8de:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8b91290"
+],
+"server": [],
+"stages": [
+"s09"
+],
+"tasks": [
+"DB_Client"
+]
+},
+"FUN_08b9dc36:code": {
+"bytes": 10,
+"callers": 24,
+"kind": "code",
+"refs": [
+"0x8b37184",
+"0x8b77090",
+"0x8b7b594",
+"0x8b7ba38"
+],
+"server": [
+"a: 7 server-span ancestors",
+"b: reaches DBSMain_TASK"
+],
+"stages": [
+"s17"
+],
+"tasks": [
+"DBSMain_TASK",
+"DB_Client"
+]
+},
+"FUN_08bebbe6:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s19c"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08c09c78:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8c065bc"
+],
+"server": [],
+"stages": [
+"s11"
+],
+"tasks": [
+"tsk_DJcontMidManager"
+]
+},
+"FUN_08c0aaa4:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8c06804"
+],
+"server": [],
+"stages": [
+"s11"
+],
+"tasks": [
+"tsk_DJcontMidManager"
+]
+},
+"FUN_08c0d920:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8c065c4"
+],
+"server": [],
+"stages": [
+"s11"
+],
+"tasks": [
+"tsk_DJcontMidManager"
+]
+},
+"FUN_08c0ee50:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8c06818"
+],
+"server": [],
+"stages": [
+"s11"
+],
+"tasks": [
+"tsk_DJcontMidManager"
+]
+},
+"FUN_08c2f6b8:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8c35d48"
+],
+"server": [],
+"stages": [
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08cb872e:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8ced858"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s09"
+],
+"tasks": []
+},
+"FUN_08cf9b20:code": {
+"bytes": 10,
+"callers": 2,
+"kind": "code",
+"refs": [
+"0x8da0640",
+"0x8dc88c0"
+],
+"server": [],
+"stages": [
+"s15b"
+],
+"tasks": [
+"Tot_SentinelTASK",
+"Ui_CycleTask"
+]
+},
+"FUN_08cfa870:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d7b01c"
+],
+"server": [],
+"stages": [
+"s05"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d02738:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8bad130"
+],
+"server": [
+"a: 6 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s09"
+],
+"tasks": [
+"DBSA_Task"
+]
+},
+"FUN_08d02924:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8bad13c"
+],
+"server": [
+"a: 6 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s09"
+],
+"tasks": [
+"DBSA_Task"
+]
+},
+"FUN_08d02e18:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d02a48"
+],
+"server": [
+"a: 6 server-span ancestors",
+"b: reaches DBSA_Task"
+],
+"stages": [
+"s09"
+],
+"tasks": [
+"DBSA_Task"
+]
+},
+"FUN_08d26864:pool": {
+"bytes": 8,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x80b6eb8"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"FUN_08d2eaba:code": {
+"bytes": 10,
+"callers": 22,
+"kind": "code",
+"refs": [
+"0x8d2fdc8"
+],
+"server": [],
+"stages": [
+"s02"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d2fdd4:pool": {
+"bytes": 9,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4be68"
+],
+"server": [],
+"stages": [
+"s02"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d31c14:code": {
+"bytes": 10,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d4be70"
+],
+"server": [],
+"stages": [
+"s01"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3a0ec:code": {
+"bytes": 22,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d31e7c"
+],
+"server": [],
+"stages": [
+"s15c"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3ac6a:code": {
+"bytes": 10,
+"callers": 6,
+"kind": "code",
+"refs": [
+"0x8d31e74",
+"0x8d4b8b0",
+"0x8d4c128",
+"0x8d4c460"
+],
+"server": [],
+"stages": [
+"s15c"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d3e814:code": {
+"bytes": 2,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d47b38"
+],
+"server": [],
+"stages": [
+"s15b"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d411e4:code": {
+"bytes": 10,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d369b8"
+],
+"server": [],
+"stages": [
+"s15c"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d42f80:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4ac28"
+],
+"server": [],
+"stages": [
+"s03b"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d47ad8:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4ac20"
+],
+"server": [],
+"stages": [
+"s15b"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d4ad54:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4c14c",
+"0x8d4c6d4"
+],
+"server": [],
+"stages": [
+"s15i"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d4ae2e:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d4c15c",
+"0x8d4c6bc"
+],
+"server": [],
+"stages": [
+"s15i"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d4af30:pool": {
+"bytes": 8,
+"callers": 2,
+"kind": "pool",
+"refs": [
+"0x8d4c160",
+"0x8d4c478",
+"0x8d4c6c0"
+],
+"server": [],
+"stages": [
+"s15i"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
+"FUN_08d51a56:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d50ad0"
+],
+"server": [],
+"stages": [
+"s17",
+"s26"
+],
+"tasks": [
+"PnlCom_RcvTASK"
+]
+},
+"FUN_08d531f8:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d50b04"
+],
+"server": [],
+"stages": [
+"s15c"
+],
+"tasks": [
+"PnlCom_RcvTASK"
+]
+},
+"FUN_08d69b92:code": {
+"bytes": 10,
+"callers": 7,
+"kind": "code",
+"refs": [
+"0x8c5f168",
+"0x8d7bd9c",
+"0x8d7c8a4",
+"0x8d981e4"
+],
+"server": [],
+"stages": [
+"s01",
+"s11",
+"s15i"
+],
+"tasks": [
+"Backup_TASK",
+"Tot_MainTASK",
+"Tot_MySettingTASK",
+"Tot_SentinelTASK",
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08d6a230:code": {
+"bytes": 12,
+"callers": 2,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s01",
+"s11",
+"s15i"
+],
+"tasks": [
+"PnlCom_RcvTASK"
+]
+},
+"FUN_08d78afa:code": {
+"bytes": 10,
+"callers": 0,
+"kind": "code",
+"refs": [
+"0x80c8478"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15d"
+],
+"tasks": []
+},
+"FUN_08d78f0e:code": {
+"bytes": 10,
+"callers": 0,
+"kind": "code",
+"refs": [
+"0x80c8458"
+],
+"server": [],
+"stages": [
+"s15d"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08d799fa:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d7aca4:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d79420",
+"0x8d798f4"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d80a6c:pool": {
+"bytes": 6,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d7942c",
+"0x8d79900"
+],
+"server": [],
+"stages": [
+"s02"
+],
+"tasks": [
+"Tot_MainTASK"
+]
+},
+"FUN_08d8dc90:code": {
+"bytes": 18,
+"callers": 0,
+"kind": "code",
+"refs": [
+"0x80d01e8"
+],
+"server": [],
+"stages": [
+"s02",
+"s09"
+],
+"tasks": [
+"Tot_CueWaveGetTASK"
+]
+},
+"FUN_08d8dc90:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x80d01e8"
+],
+"server": [],
+"stages": [
+"s09"
+],
+"tasks": [
+"Tot_CueWaveGetTASK"
+]
+},
+"FUN_08d8f5ee:code": {
+"bytes": 1,
+"callers": 2,
+"kind": "code",
+"refs": [
+"0x8d8df78",
+"0x8da853c"
+],
+"server": [],
+"stages": [
+"s09"
+],
+"tasks": [
+"Tot_CueWaveGetTASK",
+"Tot_WaveWatcherTASK"
+]
+},
+"FUN_08d8fb98:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d8e340",
+"0x8d8e648"
+],
+"server": [],
+"stages": [
+"s02"
+],
+"tasks": [
+"Tot_CueWaveGetTASK"
+]
+},
+"FUN_08d90b6c:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s01",
+"s02"
+],
+"tasks": [
+"Tot_HotCueRecTASK"
+]
+},
+"FUN_08da4aae:pool": {
+"bytes": 4,
+"callers": 2,
+"kind": "pool",
+"refs": [
+"0x8d9e190",
+"0x8d9e3b4"
+],
+"server": [],
+"stages": [
+"s11"
+],
+"tasks": [
+"Tot_SentinelTASK"
+]
+},
+"FUN_08daaa00:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dc78c0"
+],
+"server": [],
+"stages": [
+"s17",
+"s19"
+],
+"tasks": [
+"Ui_CycleTask"
+]
+},
+"FUN_08dacc04:pool": {
+"bytes": 4,
+"callers": 2,
+"kind": "pool",
+"refs": [
+"0x8dce570",
+"0x8dce80c",
+"0x8dcf3bc"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dacd18:pool": {
+"bytes": 4,
+"callers": 5,
+"kind": "pool",
+"refs": [
+"0x8dae934",
+"0x8dce814"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dad0e0:pool": {
+"bytes": 4,
+"callers": 4,
+"kind": "pool",
+"refs": [
+"0x8db02d4",
+"0x8dce574",
+"0x8dcf3c4"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dad1c8:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcf0ec"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dad77c:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcf404"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dae6de:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcd618"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08db1ba0:code": {
+"bytes": 12,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s17",
+"s19"
+],
+"tasks": [
+"Ui_CycleTask"
+]
+},
+"FUN_08db1ba0:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_CycleTask"
+]
+},
+"FUN_08db36d4:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8db85c8"
+],
+"server": [],
+"stages": [
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08db4eb8:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8db84d8"
+],
+"server": [],
+"stages": [
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08db5e6a:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d79160"
+],
+"server": [],
+"stages": [
+"s15d"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08db5e6a:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8d79160"
+],
+"server": [],
+"stages": [
+"ks19b"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbab58:code": {
+"bytes": 12,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8dbd920"
+],
+"server": [],
+"stages": [
+"s14"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbab58:pool": {
+"bytes": 3,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd920"
+],
+"server": [],
+"stages": [
+"s01"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbb382:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd120",
+"0x8dbd3cc"
+],
+"server": [],
+"stages": [
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbc230:pool": {
+"bytes": 7,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd408"
+],
+"server": [],
+"stages": [
+"s06",
+"s15h"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbced6:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dd2e6c"
+],
+"server": [],
+"stages": [
+"s11",
+"s15b"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbfd24:code": {
+"bytes": 1,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8dc1210"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"FUN_08dbfd24:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dc1210"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"FUN_08dc0118:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"FUN_08dc1426:pool": {
+"bytes": 4,
+"callers": 2,
+"kind": "pool",
+"refs": [
+"0x8dc4d18"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"FUN_08dc1a7c:code": {
+"bytes": 22,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s10",
+"s15b"
+],
+"tasks": []
+},
+"FUN_08dc217e:code": {
+"bytes": 5,
+"callers": 0,
+"kind": "code",
+"refs": [
+"0x8e63804"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc217e:pool": {
+"bytes": 8,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x8e63804"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"ks19b",
+"s02"
+],
+"tasks": []
+},
+"FUN_08dc2754:code": {
+"bytes": 135,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s07",
+"s12",
+"s14",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc2754:pool": {
+"bytes": 18,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s07",
+"s15h",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc2e56:code": {
+"bytes": 22,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s14",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc2e56:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc32b4:code": {
+"bytes": 10,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8dc4d24"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15b"
+],
+"tasks": []
+},
+"FUN_08dc39b6:code": {
+"bytes": 146,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8dc4a6c"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s04",
+"s12",
+"s14",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc39b6:pool": {
+"bytes": 40,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dc4a6c"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s04",
+"s15h",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc4136:code": {
+"bytes": 31,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s01",
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc4136:pool": {
+"bytes": 16,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc4830:code": {
+"bytes": 8,
+"callers": 0,
+"kind": "code",
+"refs": [
+"0x8e63814"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"wd19"
+],
+"tasks": []
+},
+"FUN_08dc4830:pool": {
+"bytes": 3,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x8e63814"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s10"
+],
+"tasks": []
+},
+"FUN_08dc6046:pool": {
+"bytes": 12,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s15"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dc7f30:pool": {
+"bytes": 7,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcf59c"
+],
+"server": [],
+"stages": [
+"s02",
+"s17"
+],
+"tasks": [
+"Ui_CycleTask"
+]
+},
+"FUN_08dcd09c:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x80d5510"
+],
+"server": [],
+"stages": [
+"s18"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dcd52c:pool": {
+"bytes": 20,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s17",
+"s18",
+"s19"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dce9dc:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcd3d0"
+],
+"server": [],
+"stages": [
+"s17"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dcf5c0:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x80d54f4"
+],
+"server": [],
+"stages": [
+"s19"
+],
+"tasks": [
+"Ui_EventTask"
+]
+},
+"FUN_08dd18e0:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"0x8e637dc"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15f"
+],
+"tasks": []
+},
+"FUN_08dd2212:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcd9a8",
+"0x8dce5b4"
+],
+"server": [],
+"stages": [
+"s11",
+"s15i"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dd257e:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcd9b8"
+],
+"server": [],
+"stages": [
+"s11",
+"s15i"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dd287e:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dcd9b0",
+"0x8dcdf78"
+],
+"server": [],
+"stages": [
+"s11",
+"s15i"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dd2a70:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8daca6c"
+],
+"server": [],
+"stages": [
+"s11",
+"s15i"
+],
+"tasks": [
+"Ui_BrowseCommTask"
+]
+},
+"FUN_08dd2af0:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dfcb18"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s17",
+"s19"
+],
+"tasks": []
+},
+"FUN_08dd2c0e:code": {
+"bytes": 1,
+"callers": 4,
+"kind": "code",
+"refs": [
+"0x8dc6d30",
+"0x8dfcb24",
+"0x8dfcb34"
+],
+"server": [],
+"stages": [
+"s19"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dd2c0e:pool": {
+"bytes": 4,
+"callers": 4,
+"kind": "pool",
+"refs": [
+"0x8dc6d30",
+"0x8dfcb24",
+"0x8dfcb34"
+],
+"server": [],
+"stages": [
+"s19"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dd2e74:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dfcc8c"
+],
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15f"
+],
+"tasks": []
+},
+"blk_08d50868:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"ks19b"
+],
+"tasks": [
+"PnlCom_RcvTASK"
+]
+},
+"blk_08d97f2c:pool": {
+"bytes": 4,
+"callers": 2,
+"kind": "pool",
+"refs": [
+"0x8d994a0"
+],
+"server": [],
+"stages": [
+"s11"
+],
+"tasks": [
+"Tot_MySettingTASK"
+]
+},
+"blk_08d98228:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s11"
+],
+"tasks": [
+"Tot_MySettingTASK"
+]
+},
+"blk_08d994a8:code": {
+"bytes": 10,
+"callers": 2,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s10",
+"s11"
+],
+"tasks": [
+"Tot_MySettingTASK"
+]
+},
+"blk_08d9e198:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [],
+"server": [],
+"stages": [
+"s11"
+],
+"tasks": [
+"Tot_SentinelTASK"
+]
+},
+"blk_08d9ea08:code": {
+"bytes": 4,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s15c"
+],
+"tasks": [
+"Tot_SentinelTASK"
+]
+},
+"blk_08da1b74:code": {
+"bytes": 10,
+"callers": 1,
+"kind": "code",
+"refs": [],
+"server": [],
+"stages": [
+"s09"
+],
+"tasks": [
+"Tot_SentinelTASK"
+]
+},
+"fn_unknown@08cfac26:code": {
+"bytes": 1,
+"callers": 0,
+"kind": "code",
+"refs": [
+"word@80fc3a4",
+"word@921147c",
+"word@9215984",
+"word@9215e74"
+],
+"region": "08cfac26..08cfadbe",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s05"
+],
+"tasks": []
+},
+"fn_unknown@08dccee8:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [],
+"region": "08dcc950..08dccec2",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s15"
+],
+"tasks": []
+},
+"fn_unknown@08dfc944:code": {
+"bytes": 3,
+"callers": 0,
+"kind": "code",
+"refs": [
+"word@8e6067c"
+],
+"region": "08dfc944..08dfc966",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s19"
+],
+"tasks": []
+},
+"fn_unknown@08dfc96c:code": {
+"bytes": 3,
+"callers": 0,
+"kind": "code",
+"refs": [],
+"region": "08dfc96c..08dfc9ac",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s19"
+],
+"tasks": []
+},
+"fn_unknown@08dfcaf8:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@8e6067c"
+],
+"region": "08dfc944..08dfc966",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s17",
+"s19"
+],
+"tasks": []
+},
+"fn_unknown@08dfcafc:pool": {
+"bytes": 4,
+"callers": 0,
+"kind": "pool",
+"refs": [
+"word@8e6067c"
+],
+"region": "08dfc944..08dfc966",
+"server": [
+"c: unresolved (no task through direct calls)"
+],
+"stages": [
+"s17",
+"s19"
+],
+"tasks": []
+}
+}
+},
+"meta": {
+"sites_from": [
+"full",
+"dspcpu",
+"full"
+],
+"what": "sites = stock (non-padding) bytes each stage changes, field granularity (instruction / pool word / halfword), from `check_owners.py <variant> --snapshot`; hooks = hook_census.py --emit per variant (server rows justified in owners.SERVER_OK / OPEN). Reviewed by hand. The MY SETTINGS pool words 0x08b8afe8 / 0x08b91828 / 0x08b998d0 are s16 SITES (one engine, no chain); FUN_08cfac26 has the engine's literal word@920e388 (PEER WAVEFORM COLOR pick, GUI task)."
+},
+"sites": {
+"ks19b": [
+[
+148179664,
+148179668,
+"image data"
+],
+[
+148594760,
+148594764,
+"pool FUN_08db5e6a"
+],
+[
+148645888,
+148645892,
+"pool FUN_08dc217e"
+],
+[
+149138984,
+149138986,
+"data ROM"
+],
+[
+149303444,
+149303446,
+"data ROM"
+],
+[
+149303448,
+149303450,
+"data ROM"
+],
+[
+149303452,
+149303454,
+"data ROM"
+],
+[
+149303456,
+149303458,
+"data ROM"
+]
+],
+"s01": [
+[
+145921800,
+145921808,
+"code FUN_08b29708"
+],
+[
+146251884,
+146251888,
+"pool FUN_08b79c5c"
+],
+[
+148053418,
+148053428,
+"code FUN_08d31c14"
+],
+[
+148282258,
+148282264,
+"code FUN_08d69b92"
+],
+[
+148283952,
+148283960,
+"code FUN_08d6a230"
+],
+[
+148614804,
+148614808,
+"pool FUN_08dbab58"
+],
+[
+148652342,
+148652352,
+"code FUN_08dc4136"
+]
+],
+"s02": [
+[
+135093904,
+135093906,
+"image data"
+],
+[
+135093964,
+135093966,
+"image data"
+],
+[
+146252076,
+146252078,
+"code FUN_08b7a088"
+],
+[
+146252700,
+146252704,
+"pool FUN_08b7a088"
+],
+[
+146253120,
+146253132,
+"code FUN_08b7a088"
+],
+[
+148040378,
+148040388,
+"code FUN_08d2eaba"
+],
+[
+148046532,
+148046536,
+"pool FUN_08d2fdd4"
+],
+[
+148047856,
+148047860,
+"pool FUN_08d2fdd4"
+],
+[
+148048328,
+148048332,
+"pool FUN_08d2fdd4"
+],
+[
+148379624,
+148379628,
+"pool FUN_08d80a6c"
+],
+[
+148380380,
+148380384,
+"pool FUN_08d80a6c"
+],
+[
+148430938,
+148430948,
+"code FUN_08d8dc90"
+],
+[
+148438512,
+148438516,
+"pool FUN_08d8fb98"
+],
+[
+148645212,
+148645216,
+"pool FUN_08dc217e"
+],
+[
+148671900,
+148671904,
+"pool FUN_08dc7f30"
+],
+[
+149133746,
+149133748,
+"data ROM"
+],
+[
+149133770,
+149133772,
+"data ROM"
+],
+[
+149133806,
+149133808,
+"data ROM"
+],
+[
+149133830,
+149133832,
+"data ROM"
+],
+[
+149133854,
+149133856,
+"data ROM"
+],
+[
+149133878,
+149133880,
+"data ROM"
+],
+[
+149134312,
+149134314,
+"data ROM"
+],
+[
+149134412,
+149134418,
+"data ROM"
+],
+[
+149134436,
+149134442,
+"data ROM"
+],
+[
+149134460,
+149134466,
+"data ROM"
+],
+[
+149134616,
+149134618,
+"data ROM"
+],
+[
+149134620,
+149134622,
+"data ROM"
+],
+[
+149134652,
+149134654,
+"data ROM"
+],
+[
+149134656,
+149134658,
+"data ROM"
+],
+[
+149134676,
+149134678,
+"data ROM"
+],
+[
+149134680,
+149134682,
+"data ROM"
+],
+[
+149134700,
+149134702,
+"data ROM"
+],
+[
+149134704,
+149134706,
+"data ROM"
+],
+[
+149134724,
+149134726,
+"data ROM"
+],
+[
+149134728,
+149134730,
+"data ROM"
+],
+[
+149134748,
+149134750,
+"data ROM"
+],
+[
+149134752,
+149134754,
+"data ROM"
+],
+[
+149134772,
+149134774,
+"data ROM"
+],
+[
+149134776,
+149134778,
+"data ROM"
+],
+[
+149135120,
+149135122,
+"data ROM"
+],
+[
+149135124,
+149135126,
+"data ROM"
+],
+[
+149135144,
+149135146,
+"data ROM"
+],
+[
+149135148,
+149135150,
+"data ROM"
+],
+[
+149135168,
+149135170,
+"data ROM"
+],
+[
+149135172,
+149135174,
+"data ROM"
+],
+[
+149135192,
+149135194,
+"data ROM"
+],
+[
+149135196,
+149135198,
+"data ROM"
+],
+[
+149135216,
+149135218,
+"data ROM"
+],
+[
+149135220,
+149135222,
+"data ROM"
+],
+[
+149135240,
+149135242,
+"data ROM"
+],
+[
+149135244,
+149135246,
+"data ROM"
+],
+[
+149135552,
+149135558,
+"data ROM"
+],
+[
+149135592,
+149135594,
+"data ROM"
+],
+[
+149135616,
+149135618,
+"data ROM"
+],
+[
+149135640,
+149135642,
+"data ROM"
+],
+[
+149135664,
+149135666,
+"data ROM"
+],
+[
+149135688,
+149135690,
+"data ROM"
+],
+[
+149135712,
+149135714,
+"data ROM"
+]
+],
+"s03": [
+[
+149136024,
+149136026,
+"data ROM"
+],
+[
+149136132,
+149136138,
+"data ROM"
+],
+[
+149136156,
+149136162,
+"data ROM"
+],
+[
+149136180,
+149136186,
+"data ROM"
+],
+[
+149136204,
+149136210,
+"data ROM"
+],
+[
+149136228,
+149136234,
+"data ROM"
+],
+[
+149136252,
+149136258,
+"data ROM"
+],
+[
+149136288,
+149136294,
+"data ROM"
+],
+[
+149136312,
+149136318,
+"data ROM"
+],
+[
+149136336,
+149136342,
+"data ROM"
+],
+[
+149136360,
+149136366,
+"data ROM"
+],
+[
+149136384,
+149136390,
+"data ROM"
+],
+[
+149136408,
+149136414,
+"data ROM"
+],
+[
+149136444,
+149136450,
+"data ROM"
+],
+[
+149136468,
+149136474,
+"data ROM"
+],
+[
+149136492,
+149136498,
+"data ROM"
+],
+[
+149136516,
+149136522,
+"data ROM"
+],
+[
+149136540,
+149136546,
+"data ROM"
+],
+[
+149136564,
+149136570,
+"data ROM"
+],
+[
+149136600,
+149136606,
+"data ROM"
+],
+[
+149136624,
+149136630,
+"data ROM"
+],
+[
+149136648,
+149136654,
+"data ROM"
+],
+[
+149136672,
+149136678,
+"data ROM"
+],
+[
+149136696,
+149136702,
+"data ROM"
+],
+[
+149136720,
+149136726,
+"data ROM"
+],
+[
+149136756,
+149136762,
+"data ROM"
+],
+[
+149136780,
+149136786,
+"data ROM"
+],
+[
+149136804,
+149136810,
+"data ROM"
+],
+[
+149136828,
+149136834,
+"data ROM"
+],
+[
+149136852,
+149136858,
+"data ROM"
+],
+[
+149136876,
+149136882,
+"data ROM"
+],
+[
+149136912,
+149136918,
+"data ROM"
+],
+[
+149136936,
+149136942,
+"data ROM"
+],
+[
+149136960,
+149136966,
+"data ROM"
+],
+[
+149136984,
+149136990,
+"data ROM"
+],
+[
+149137008,
+149137014,
+"data ROM"
+],
+[
+149137032,
+149137038,
+"data ROM"
+]
+],
+"s03b": [
+[
+148124732,
+148124736,
+"pool FUN_08d42f80"
+]
+],
+"s03c": [
+[
+149141356,
+149141362,
+"data ROM"
+],
+[
+149305364,
+149305368,
+"data ROM"
+]
+],
+"s04": [
+[
+148650880,
+148650884,
+"code FUN_08dc39b6"
+],
+[
+148650974,
+148650978,
+"code FUN_08dc39b6"
+],
+[
+148650978,
+148650992,
+"code FUN_08dc39b6"
+],
+[
+148651412,
+148651416,
+"pool FUN_08dc39b6"
+]
+],
+"s05": [
+[
+147826888,
+147826890,
+"code FUN_08cfa870"
+],
+[
+147827862,
+147827864,
+"image data"
+]
+],
+"s06": [
+[
+148620744,
+148620748,
+"pool FUN_08dbc230"
+]
+],
+"s07": [
+[
+148646146,
+148646148,
+"code FUN_08dc2754"
+],
+[
+148646158,
+148646160,
+"code FUN_08dc2754"
+],
+[
+148646180,
+148646182,
+"code FUN_08dc2754"
+],
+[
+148646278,
+148646282,
+"code FUN_08dc2754"
+],
+[
+148646282,
+148646296,
+"code FUN_08dc2754"
+],
+[
+148646424,
+148646428,
+"pool FUN_08dc2754"
+],
+[
+148646668,
+148646670,
+"code FUN_08dc2754"
+],
+[
+148646710,
+148646712,
+"code FUN_08dc2754"
+]
+],
+"s09": [
+[
+146254680,
+146254684,
+"pool FUN_08b7a984"
+],
+[
+146397764,
+146397768,
+"pool FUN_08b9d8de"
+],
+[
+147556720,
+147556724,
+"pool FUN_08cb872e"
+],
+[
+147860028,
+147860032,
+"pool FUN_08d02738"
+],
+[
+147860036,
+147860040,
+"pool FUN_08d02924"
+],
+[
+147862488,
+147862492,
+"pool FUN_08d02e18"
+],
+[
+148434250,
+148434254,
+"code FUN_08d8dc90"
+],
+[
+148434256,
+148434260,
+"code FUN_08d8dc90"
+],
+[
+148434980,
+148434984,
+"pool FUN_08d8dc90"
+],
+[
+148436898,
+148436900,
+"code FUN_08d8f5ee"
+],
+[
+148511968,
+148511980,
+"image data"
+]
+],
+"s10": [
+[
+148477350,
+148477356,
+"image data"
+],
+[
+148642428,
+148642440,
+"code FUN_08dc1a7c"
+],
+[
+148655396,
+148655400,
+"pool FUN_08dc4830"
+]
+],
+"s11": [
+[
+146841964,
+146841968,
+"pool FUN_08c09c78"
+],
+[
+146845944,
+146845948,
+"pool FUN_08c0aaa4"
+],
+[
+146859548,
+146859552,
+"pool FUN_08c0d920"
+],
+[
+146862108,
+146862112,
+"pool FUN_08c0ee50"
+],
+[
+146862872,
+146862876,
+"pool FUN_08c0ee50"
+],
+[
+148524496,
+148524500,
+"pool FUN_08da4aae"
+],
+[
+148623600,
+148623604,
+"pool FUN_08dbced6"
+]
+],
+"s12": [
+[
+148645844,
+148645884,
+"code FUN_08dc2754"
+],
+[
+148647282,
+148647286,
+"code FUN_08dc2754"
+],
+[
+148647290,
+148647294,
+"code FUN_08dc2754"
+],
+[
+148647298,
+148647300,
+"code FUN_08dc2754"
+],
+[
+148650568,
+148650612,
+"code FUN_08dc39b6"
+],
+[
+148652080,
+148652112,
+"code FUN_08dc39b6"
+]
+],
+"s14": [
+[
+148613976,
+148613988,
+"code FUN_08dbab58"
+],
+[
+148647124,
+148647136,
+"code FUN_08dc2754"
+],
+[
+148647510,
+148647520,
+"code FUN_08dc2e56"
+],
+[
+148651850,
+148651860,
+"code FUN_08dc39b6"
+]
+],
+"s15": [
+[
+134722644,
+134722652,
+"image data"
+],
+[
+146995500,
+146995504,
+"pool FUN_08c2f6b8"
+],
+[
+148009672,
+148009676,
+"pool FUN_08d26864"
+],
+[
+148010540,
+148010544,
+"pool FUN_08d26864"
+],
+[
+148586256,
+148586260,
+"pool FUN_08db36d4"
+],
+[
+148592512,
+148592516,
+"pool FUN_08db4eb8"
+],
+[
+148617404,
+148617408,
+"pool FUN_08dbb382"
+],
+[
+148635350,
+148635352,
+"code FUN_08dbfd24"
+],
+[
+148635820,
+148635824,
+"pool FUN_08dbfd24"
+],
+[
+148636640,
+148636644,
+"pool FUN_08dc0118"
+],
+[
+148641068,
+148641072,
+"pool FUN_08dc1426"
+],
+[
+148661900,
+148661904,
+"pool FUN_08dc6046"
+],
+[
+148662844,
+148662848,
+"pool FUN_08dc6046"
+],
+[
+148663544,
+148663548,
+"pool FUN_08dc6046"
+],
+[
+148688616,
+148688620,
+"image data"
+],
+[
+149130150,
+149130152,
+"data ROM"
+],
+[
+149130154,
+149130156,
+"data ROM"
+],
+[
+149130182,
+149130184,
+"data ROM"
+],
+[
+149130238,
+149130240,
+"data ROM"
+],
+[
+149130262,
+149130264,
+"data ROM"
+],
+[
+149130286,
+149130288,
+"data ROM"
+],
+[
+149130326,
+149130328,
+"data ROM"
+],
+[
+149130350,
+149130352,
+"data ROM"
+],
+[
+149130354,
+149130356,
+"data ROM"
+],
+[
+149130394,
+149130396,
+"data ROM"
+],
+[
+149130398,
+149130400,
+"data ROM"
+],
+[
+149130446,
+149130448,
+"data ROM"
+],
+[
+149130470,
+149130472,
+"data ROM"
+],
+[
+149130474,
+149130476,
+"data ROM"
+],
+[
+149130514,
+149130516,
+"data ROM"
+],
+[
+149130518,
+149130520,
+"data ROM"
+],
+[
+149130566,
+149130568,
+"data ROM"
+],
+[
+149130590,
+149130592,
+"data ROM"
+],
+[
+149130594,
+149130596,
+"data ROM"
+],
+[
+149130634,
+149130636,
+"data ROM"
+],
+[
+149130638,
+149130640,
+"data ROM"
+],
+[
+149130686,
+149130688,
+"data ROM"
+],
+[
+149130710,
+149130712,
+"data ROM"
+],
+[
+149130714,
+149130716,
+"data ROM"
+],
+[
+149130754,
+149130756,
+"data ROM"
+],
+[
+149130758,
+149130760,
+"data ROM"
+],
+[
+149130806,
+149130808,
+"data ROM"
+],
+[
+149130830,
+149130832,
+"data ROM"
+],
+[
+149130834,
+149130836,
+"data ROM"
+],
+[
+149130874,
+149130876,
+"data ROM"
+],
+[
+149130878,
+149130880,
+"data ROM"
+],
+[
+149130926,
+149130928,
+"data ROM"
+],
+[
+149130950,
+149130952,
+"data ROM"
+],
+[
+149130954,
+149130956,
+"data ROM"
+],
+[
+149130994,
+149130996,
+"data ROM"
+],
+[
+149130998,
+149131000,
+"data ROM"
+],
+[
+149131046,
+149131048,
+"data ROM"
+],
+[
+149131070,
+149131072,
+"data ROM"
+],
+[
+149131074,
+149131076,
+"data ROM"
+],
+[
+149131114,
+149131116,
+"data ROM"
+],
+[
+149131118,
+149131120,
+"data ROM"
+],
+[
+149131174,
+149131176,
+"data ROM"
+],
+[
+149131198,
+149131200,
+"data ROM"
+],
+[
+149131202,
+149131204,
+"data ROM"
+],
+[
+149131250,
+149131252,
+"data ROM"
+],
+[
+149131274,
+149131276,
+"data ROM"
+],
+[
+149131278,
+149131280,
+"data ROM"
+],
+[
+149131326,
+149131328,
+"data ROM"
+],
+[
+149131350,
+149131352,
+"data ROM"
+],
+[
+149131354,
+149131356,
+"data ROM"
+],
+[
+149131402,
+149131404,
+"data ROM"
+],
+[
+149131426,
+149131428,
+"data ROM"
+],
+[
+149131430,
+149131432,
+"data ROM"
+],
+[
+149131478,
+149131480,
+"data ROM"
+],
+[
+149131502,
+149131504,
+"data ROM"
+],
+[
+149131506,
+149131508,
+"data ROM"
+],
+[
+149131546,
+149131548,
+"data ROM"
+],
+[
+149131550,
+149131552,
+"data ROM"
+],
+[
+149131598,
+149131600,
+"data ROM"
+],
+[
+149131622,
+149131624,
+"data ROM"
+],
+[
+149131626,
+149131628,
+"data ROM"
+],
+[
+149131674,
+149131676,
+"data ROM"
+],
+[
+149131698,
+149131700,
+"data ROM"
+],
+[
+149131702,
+149131704,
+"data ROM"
+],
+[
+149131750,
+149131752,
+"data ROM"
+],
+[
+149131782,
+149131784,
+"data ROM"
+],
+[
+149131806,
+149131808,
+"data ROM"
+],
+[
+149131836,
+149131838,
+"data ROM"
+],
+[
+149131862,
+149131864,
+"data ROM"
+],
+[
+149131866,
+149131868,
+"data ROM"
+],
+[
+149131906,
+149131908,
+"data ROM"
+],
+[
+149131910,
+149131912,
+"data ROM"
+],
+[
+149131950,
+149131952,
+"data ROM"
+],
+[
+149131974,
+149131976,
+"data ROM"
+],
+[
+149132446,
+149132448,
+"data ROM"
+],
+[
+149132494,
+149132496,
+"data ROM"
+],
+[
+149132498,
+149132500,
+"data ROM"
+],
+[
+149132550,
+149132552,
+"data ROM"
+],
+[
+149132590,
+149132592,
+"data ROM"
+],
+[
+149132614,
+149132616,
+"data ROM"
+],
+[
+149132638,
+149132640,
+"data ROM"
+],
+[
+149132642,
+149132644,
+"data ROM"
+],
+[
+149132690,
+149132692,
+"data ROM"
+],
+[
+149132714,
+149132716,
+"data ROM"
+],
+[
+149132738,
+149132740,
+"data ROM"
+],
+[
+149132742,
+149132744,
+"data ROM"
+],
+[
+149132790,
+149132792,
+"data ROM"
+],
+[
+149132814,
+149132816,
+"data ROM"
+],
+[
+149132838,
+149132840,
+"data ROM"
+],
+[
+149132842,
+149132844,
+"data ROM"
+],
+[
+149132890,
+149132892,
+"data ROM"
+],
+[
+149132914,
+149132916,
+"data ROM"
+],
+[
+149132938,
+149132940,
+"data ROM"
+],
+[
+149132942,
+149132944,
+"data ROM"
+],
+[
+149132990,
+149132992,
+"data ROM"
+],
+[
+149133014,
+149133016,
+"data ROM"
+],
+[
+149133038,
+149133040,
+"data ROM"
+],
+[
+149133042,
+149133044,
+"data ROM"
+],
+[
+149133090,
+149133092,
+"data ROM"
+],
+[
+149133114,
+149133116,
+"data ROM"
+],
+[
+149133138,
+149133140,
+"data ROM"
+],
+[
+149133142,
+149133144,
+"data ROM"
+],
+[
+149133190,
+149133192,
+"data ROM"
+],
+[
+149133214,
+149133216,
+"data ROM"
+],
+[
+149133238,
+149133240,
+"data ROM"
+],
+[
+149133242,
+149133244,
+"data ROM"
+],
+[
+149133282,
+149133284,
+"data ROM"
+],
+[
+149133286,
+149133288,
+"data ROM"
+],
+[
+149133550,
+149133552,
+"data ROM"
+],
+[
+149140778,
+149140780,
+"data ROM"
+],
+[
+149140782,
+149140784,
+"data ROM"
+],
+[
+149140822,
+149140824,
+"data ROM"
+],
+[
+149140846,
+149140848,
+"data ROM"
+],
+[
+149140890,
+149140892,
+"data ROM"
+],
+[
+149140914,
+149140916,
+"data ROM"
+],
+[
+149140950,
+149140952,
+"data ROM"
+],
+[
+149140974,
+149140976,
+"data ROM"
+],
+[
+149140998,
+149141000,
+"data ROM"
+],
+[
+149141022,
+149141024,
+"data ROM"
+],
+[
+149141058,
+149141060,
+"data ROM"
+],
+[
+149141082,
+149141084,
+"data ROM"
+],
+[
+149141106,
+149141108,
+"data ROM"
+],
+[
+149141130,
+149141132,
+"data ROM"
+],
+[
+149141154,
+149141156,
+"data ROM"
+],
+[
+149141178,
+149141180,
+"data ROM"
+],
+[
+149141214,
+149141216,
+"data ROM"
+],
+[
+149141238,
+149141240,
+"data ROM"
+],
+[
+149141262,
+149141264,
+"data ROM"
+],
+[
+149141286,
+149141288,
+"data ROM"
+],
+[
+149141310,
+149141312,
+"data ROM"
+],
+[
+149141334,
+149141336,
+"data ROM"
+],
+[
+149141394,
+149141396,
+"data ROM"
+],
+[
+149141418,
+149141420,
+"data ROM"
+],
+[
+149141470,
+149141472,
+"data ROM"
+],
+[
+149141494,
+149141496,
+"data ROM"
+],
+[
+149141518,
+149141520,
+"data ROM"
+],
+[
+149141542,
+149141544,
+"data ROM"
+],
+[
+149141566,
+149141568,
+"data ROM"
+],
+[
+149141602,
+149141604,
+"data ROM"
+],
+[
+149141626,
+149141628,
+"data ROM"
+],
+[
+149141650,
+149141652,
+"data ROM"
+],
+[
+149141674,
+149141676,
+"data ROM"
+],
+[
+149141698,
+149141700,
+"data ROM"
+],
+[
+149141734,
+149141736,
+"data ROM"
+],
+[
+149141758,
+149141760,
+"data ROM"
+],
+[
+149141782,
+149141784,
+"data ROM"
+],
+[
+149141806,
+149141808,
+"data ROM"
+],
+[
+149141830,
+149141832,
+"data ROM"
+],
+[
+149141862,
+149141864,
+"data ROM"
+],
+[
+149141886,
+149141888,
+"data ROM"
+],
+[
+149141910,
+149141912,
+"data ROM"
+],
+[
+149141934,
+149141936,
+"data ROM"
+],
+[
+149141958,
+149141960,
+"data ROM"
+],
+[
+149141990,
+149141992,
+"data ROM"
+],
+[
+149142014,
+149142016,
+"data ROM"
+],
+[
+149142038,
+149142040,
+"data ROM"
+],
+[
+149142062,
+149142064,
+"data ROM"
+],
+[
+149142086,
+149142088,
+"data ROM"
+],
+[
+149142110,
+149142112,
+"data ROM"
+],
+[
+149142146,
+149142148,
+"data ROM"
+],
+[
+149142170,
+149142172,
+"data ROM"
+],
+[
+149142194,
+149142196,
+"data ROM"
+],
+[
+149142218,
+149142220,
+"data ROM"
+],
+[
+149142242,
+149142244,
+"data ROM"
+],
+[
+149142266,
+149142268,
+"data ROM"
+],
+[
+149142302,
+149142304,
+"data ROM"
+],
+[
+149142326,
+149142328,
+"data ROM"
+],
+[
+149142350,
+149142352,
+"data ROM"
+],
+[
+149142374,
+149142376,
+"data ROM"
+],
+[
+149142398,
+149142400,
+"data ROM"
+],
+[
+149142502,
+149142504,
+"data ROM"
+],
+[
+149142506,
+149142508,
+"data ROM"
+],
+[
+149142546,
+149142548,
+"data ROM"
+],
+[
+149142550,
+149142552,
+"data ROM"
+],
+[
+149142590,
+149142592,
+"data ROM"
+],
+[
+149143146,
+149143148,
+"data ROM"
+],
+[
+149292804,
+149292812,
+"data ROM"
+],
+[
+149292816,
+149292818,
+"data ROM"
+],
+[
+149292822,
+149292824,
+"data ROM"
+],
+[
+149292828,
+149292830,
+"data ROM"
+],
+[
+149292848,
+149292850,
+"data ROM"
+],
+[
+149292854,
+149292856,
+"data ROM"
+],
+[
+149292860,
+149292862,
+"data ROM"
+],
+[
+149292864,
+149292866,
+"data ROM"
+],
+[
+149292870,
+149292872,
+"data ROM"
+],
+[
+149292876,
+149292878,
+"data ROM"
+],
+[
+149292880,
+149292882,
+"data ROM"
+],
+[
+149292886,
+149292888,
+"data ROM"
+],
+[
+149292892,
+149292894,
+"data ROM"
+],
+[
+149292896,
+149292898,
+"data ROM"
+],
+[
+149292902,
+149292904,
+"data ROM"
+],
+[
+149292908,
+149292910,
+"data ROM"
+],
+[
+149292912,
+149292914,
+"data ROM"
+],
+[
+149292918,
+149292920,
+"data ROM"
+],
+[
+149292924,
+149292926,
+"data ROM"
+],
+[
+149292928,
+149292930,
+"data ROM"
+],
+[
+149292934,
+149292936,
+"data ROM"
+],
+[
+149292940,
+149292942,
+"data ROM"
+],
+[
+149292944,
+149292946,
+"data ROM"
+],
+[
+149292950,
+149292952,
+"data ROM"
+],
+[
+149292956,
+149292958,
+"data ROM"
+],
+[
+149293008,
+149293010,
+"data ROM"
+],
+[
+149293014,
+149293016,
+"data ROM"
+],
+[
+149293020,
+149293022,
+"data ROM"
+],
+[
+149293024,
+149293026,
+"data ROM"
+],
+[
+149293030,
+149293032,
+"data ROM"
+],
+[
+149293036,
+149293038,
+"data ROM"
+],
+[
+149293040,
+149293042,
+"data ROM"
+],
+[
+149293046,
+149293048,
+"data ROM"
+],
+[
+149293052,
+149293054,
+"data ROM"
+],
+[
+149293056,
+149293058,
+"data ROM"
+],
+[
+149293062,
+149293064,
+"data ROM"
+],
+[
+149293068,
+149293070,
+"data ROM"
+],
+[
+149293072,
+149293074,
+"data ROM"
+],
+[
+149293078,
+149293080,
+"data ROM"
+],
+[
+149293084,
+149293086,
+"data ROM"
+],
+[
+149293088,
+149293090,
+"data ROM"
+],
+[
+149293094,
+149293096,
+"data ROM"
+],
+[
+149293100,
+149293102,
+"data ROM"
+],
+[
+149298696,
+149298698,
+"data ROM"
+],
+[
+149298708,
+149298710,
+"data ROM"
+],
+[
+149298720,
+149298722,
+"data ROM"
+],
+[
+149298732,
+149298734,
+"data ROM"
+],
+[
+149298744,
+149298746,
+"data ROM"
+],
+[
+149298756,
+149298758,
+"data ROM"
+],
+[
+149298768,
+149298770,
+"data ROM"
+],
+[
+149298780,
+149298782,
+"data ROM"
+],
+[
+149298792,
+149298794,
+"data ROM"
+],
+[
+149298804,
+149298806,
+"data ROM"
+],
+[
+149301688,
+149301702,
+"data ROM"
+],
+[
+149303358,
+149303372,
+"data ROM"
+],
+[
+149399866,
+149399868,
+"data ROM"
+],
+[
+149399906,
+149399908,
+"data ROM"
+],
+[
+149399926,
+149399928,
+"data ROM"
+]
+],
+"s15b": [
+[
+147823698,
+147823708,
+"code FUN_08cf9b20"
+],
+[
+148105334,
+148105336,
+"code FUN_08d3e814"
+],
+[
+148142904,
+148142908,
+"pool FUN_08d47ad8"
+],
+[
+148625664,
+148625668,
+"pool FUN_08dbced6"
+],
+[
+148643014,
+148643024,
+"code FUN_08dc1a7c"
+],
+[
+148649214,
+148649224,
+"code FUN_08dc32b4"
+]
+],
+"s15c": [
+[
+148087248,
+148087250,
+"code FUN_08d3a0ec"
+],
+[
+148087290,
+148087300,
+"code FUN_08d3a0ec"
+],
+[
+148087630,
+148087640,
+"code FUN_08d3a0ec"
+],
+[
+148089962,
+148089972,
+"code FUN_08d3ac6a"
+],
+[
+148116100,
+148116104,
+"code FUN_08d411e4"
+],
+[
+148116106,
+148116112,
+"code FUN_08d411e4"
+],
+[
+148189740,
+148189742,
+"code FUN_08d531f8"
+],
+[
+148499026,
+148499030,
+"image data"
+]
+],
+"s15d": [
+[
+148343586,
+148343596,
+"code FUN_08d78afa"
+],
+[
+148345002,
+148345012,
+"code FUN_08d78f0e"
+],
+[
+148597118,
+148597119,
+"code FUN_08db5e6a"
+]
+],
+"s15f": [
+[
+148707972,
+148707976,
+"pool FUN_08dd18e0"
+],
+[
+148713452,
+148713456,
+"pool FUN_08dd2e74"
+]
+],
+"s15h": [
+[
+148620284,
+148620288,
+"pool FUN_08dbc230"
+],
+[
+148645896,
+148645900,
+"pool FUN_08dc2754"
+],
+[
+148650820,
+148650824,
+"pool FUN_08dc39b6"
+]
+],
+"s15i": [
+[
+148156156,
+148156160,
+"pool FUN_08d4ad54"
+],
+[
+148156196,
+148156200,
+"pool FUN_08d4ae2e"
+],
+[
+148156508,
+148156516,
+"pool FUN_08d4af30"
+]
+],
+"s16": [
+[
+146321384,
+146321388,
+"pool FUN_08b8a9f0"
+],
+[
+146348072,
+146348076,
+"pool FUN_08b90d64"
+],
+[
+146381008,
+146381012,
+"pool FUN_08b9968c"
+]
+],
+"s17": [
+[
+146260780,
+146260784,
+"pool FUN_08b7c090"
+],
+[
+146260792,
+146260796,
+"pool FUN_08b7c090"
+],
+[
+146262084,
+146262088,
+"pool FUN_08b7c628"
+],
+[
+146262100,
+146262104,
+"pool FUN_08b7c628"
+],
+[
+146286924,
+146286928,
+"pool FUN_08b824e0"
+],
+[
+146294680,
+146294684,
+"pool FUN_08b84666"
+],
+[
+146294692,
+146294696,
+"pool FUN_08b84666"
+],
+[
+146296184,
+146296188,
+"pool FUN_08b84880"
+],
+[
+146359204,
+146359208,
+"pool FUN_08b9427e"
+],
+[
+146359880,
+146359884,
+"pool FUN_08b9427e"
+],
+[
+146364012,
+146364014,
+"code FUN_08b9528a"
+],
+[
+146365556,
+146365560,
+"image data"
+],
+[
+146366336,
+146366348,
+"code FUN_08b95f80"
+],
+[
+146370936,
+146370940,
+"pool FUN_08b96ee0"
+],
+[
+146370952,
+146370956,
+"pool FUN_08b96ee0"
+],
+[
+146387300,
+146387304,
+"pool FUN_08b99b50"
+],
+[
+146387312,
+146387316,
+"pool FUN_08b99b50"
+],
+[
+146388000,
+146388004,
+"pool FUN_08b99b50"
+],
+[
+146389936,
+146389938,
+"code FUN_08b9ba74"
+],
+[
+146390540,
+146390544,
+"pool FUN_08b9ba74"
+],
+[
+146398262,
+146398272,
+"code FUN_08b9dc36"
+],
+[
+148349516,
+148349520,
+"pool FUN_08d799fa"
+],
+[
+148351516,
+148351520,
+"pool FUN_08d799fa"
+],
+[
+148354548,
+148354552,
+"pool FUN_08d7aca4"
+],
+[
+148355832,
+148355836,
+"pool FUN_08d7aca4"
+],
+[
+148577184,
+148577192,
+"code FUN_08db1ba0"
+],
+[
+148671880,
+148671884,
+"pool FUN_08dc7f30"
+],
+[
+148693676,
+148693680,
+"pool FUN_08dcd52c"
+],
+[
+148694460,
+148694464,
+"pool FUN_08dcd52c"
+],
+[
+148698120,
+148698124,
+"pool FUN_08dce9dc"
+]
+],
+"s18": [
+[
+135093568,
+135093570,
+"image data"
+],
+[
+135093580,
+135093582,
+"image data"
+],
+[
+135093588,
+135093590,
+"image data"
+],
+[
+135093600,
+135093602,
+"image data"
+],
+[
+135093608,
+135093610,
+"image data"
+],
+[
+135093620,
+135093622,
+"image data"
+],
+[
+135093628,
+135093630,
+"image data"
+],
+[
+146296302,
+146296308,
+"code FUN_08b84880"
+],
+[
+146345316,
+146345324,
+"code FUN_08b90d64"
+],
+[
+148557060,
+148557064,
+"pool FUN_08dacc04"
+],
+[
+148557636,
+148557640,
+"pool FUN_08dacd18"
+],
+[
+148558228,
+148558232,
+"pool FUN_08dad0e0"
+],
+[
+148559736,
+148559740,
+"pool FUN_08dad1c8"
+],
+[
+148560360,
+148560364,
+"pool FUN_08dad77c"
+],
+[
+148564268,
+148564272,
+"pool FUN_08dae6de"
+],
+[
+148577676,
+148577680,
+"pool FUN_08db1ba0"
+],
+[
+148689872,
+148689876,
+"pool FUN_08dcd09c"
+],
+[
+148695128,
+148695132,
+"pool FUN_08dcd52c"
+],
+[
+148695912,
+148695916,
+"pool FUN_08dcd52c"
+],
+[
+149125736,
+149125738,
+"data ROM"
+],
+[
+149125760,
+149125762,
+"data ROM"
+],
+[
+149125784,
+149125786,
+"data ROM"
+],
+[
+149125808,
+149125810,
+"data ROM"
+],
+[
+149131904,
+149131906,
+"data ROM"
+],
+[
+149131908,
+149131910,
+"data ROM"
+]
+],
+"s19": [
+[
+148713068,
+148713072,
+"pool FUN_08dd2c0e"
+]
+],
+"s20": [
+[
+134220272,
+134220276,
+"pool FUN_08000804"
+],
+[
+147027460,
+147027464,
+"pool FUN_08c373ae"
+],
+[
+147028216,
+147028220,
+"pool FUN_08c3777c"
+],
+[
+147028228,
+147028232,
+"pool FUN_08c3777c"
+],
+[
+147028236,
+147028240,
+"pool FUN_08c3777c"
+],
+[
+147028248,
+147028252,
+"pool FUN_08c3777c"
+],
+[
+147153544,
+147153548,
+"pool FUN_08c55bf4"
+],
+[
+147154168,
+147154172,
+"pool FUN_08c55bf4"
+],
+[
+148037988,
+148037992,
+"pool IRQ0 thunk 0x08d2e13e (the DSP HINT ISR word -> hint_ack)"
+],
+[
+148040560,
+148040572,
+"code FUN_08d2eb70"
+],
+[
+148040904,
+148040908,
+"pool FUN_08d2eaba"
+],
+[
+148044652,
+148044664,
+"code FUN_08d2fb6c"
+],
+[
+148049214,
+148049216,
+"code FUN_08d30d22"
+],
+[
+148053628,
+148053632,
+"pool FUN_08d31c14"
+],
+[
+148057374,
+148057392,
+"code FUN_08d32cf2"
+],
+[
+148076850,
+148076866,
+"code FUN_08d37930"
+],
+[
+148076882,
+148076892,
+"code FUN_08d37952"
+],
+[
+148077184,
+148077190,
+"code FUN_08d37a64"
+],
+[
+148079482,
+148079492,
+"code FUN_08d3837a"
+],
+[
+148079848,
+148079850,
+"code FUN_08d384e0"
+],
+[
+148079890,
+148079892,
+"image data"
+],
+[
+148079908,
+148079910,
+"image data"
+],
+[
+148079926,
+148079936,
+"code FUN_08d38536"
+],
+[
+148080080,
+148080082,
+"code FUN_08d385b4"
+],
+[
+148080452,
+148080454,
+"code FUN_08d38744"
+],
+[
+148080552,
+148080554,
+"image data"
+],
+[
+148080590,
+148080592,
+"code FUN_08d387cc"
+],
+[
+148080620,
+148080622,
+"code FUN_08d387cc"
+],
+[
+148080660,
+148080662,
+"code FUN_08d3880a"
+],
+[
+148080666,
+148080668,
+"code FUN_08d3880a"
+],
+[
+148080712,
+148080724,
+"code FUN_08d38848"
+],
+[
+148080930,
+148080932,
+"code FUN_08d388dc"
+],
+[
+148080960,
+148080962,
+"code FUN_08d388dc"
+],
+[
+148081048,
+148081050,
+"code FUN_08d38962"
+],
+[
+148081288,
+148081290,
+"code FUN_08d38a7c"
+],
+[
+148081388,
+148081390,
+"code FUN_08d38ab2"
+],
+[
+148081422,
+148081424,
+"code FUN_08d38ab2"
+],
+[
+148081464,
+148081466,
+"code FUN_08d38ab2"
+],
+[
+148081592,
+148081614,
+"code FUN_08d38bae"
+],
+[
+148081656,
+148081672,
+"code FUN_08d38bec"
+],
+[
+148082332,
+148082334,
+"code FUN_08d38e80"
+],
+[
+148082468,
+148082470,
+"code FUN_08d38e80"
+],
+[
+148082588,
+148082590,
+"code FUN_08d38f8e"
+],
+[
+148084704,
+148084706,
+"code FUN_08d3974a"
+],
+[
+148084710,
+148084712,
+"code FUN_08d3974a"
+],
+[
+148084904,
+148084906,
+"code FUN_08d3974a"
+],
+[
+148085134,
+148085136,
+"code FUN_08d39940"
+],
+[
+148095710,
+148095712,
+"code FUN_08d3c2d4"
+],
+[
+148128134,
+148128144,
+"code FUN_08d44186"
+],
+[
+148156604,
+148156606,
+"code FUN_08d4b0bc"
+],
+[
+148156672,
+148156688,
+"code FUN_08d4b0d0"
+],
+[
+148163208,
+148163210,
+"code FUN_08d4ca34"
+],
+[
+148343492,
+148343496,
+"pool FUN_08d78ab8"
+],
+[
+148343496,
+148343500,
+"pool FUN_08d78abe"
+],
+[
+148376900,
+148376904,
+"code FUN_08d80a6c"
+],
+[
+148377026,
+148377036,
+"code FUN_08d80a6c"
+],
+[
+148377094,
+148377104,
+"code FUN_08d80a6c"
+],
+[
+148386578,
+148386580,
+"code FUN_08d832f6"
+],
+[
+148436588,
+148436592,
+"pool FUN_08d8f506"
+],
+[
+148439322,
+148439324,
+"code FUN_08d90110"
+],
+[
+148439330,
+148439332,
+"code FUN_08d90110"
+],
+[
+148439388,
+148439390,
+"code FUN_08d90144"
+],
+[
+148439468,
+148439470,
+"code FUN_08d90144"
+],
+[
+148439474,
+148439476,
+"code FUN_08d90144"
+],
+[
+148439494,
+148439496,
+"code FUN_08d90144"
+],
+[
+148439502,
+148439504,
+"code FUN_08d90144"
+],
+[
+148439512,
+148439514,
+"code FUN_08d90144"
+],
+[
+148439518,
+148439520,
+"code FUN_08d90144"
+],
+[
+148439522,
+148439524,
+"code FUN_08d90144"
+],
+[
+148439528,
+148439530,
+"code FUN_08d90144"
+],
+[
+148439692,
+148439694,
+"code FUN_08d90262"
+],
+[
+148439704,
+148439706,
+"code FUN_08d90262"
+],
+[
+148439860,
+148439862,
+"code FUN_08d902f8"
+],
+[
+148439864,
+148439866,
+"code FUN_08d902f8"
+],
+[
+148439876,
+148439878,
+"code FUN_08d902f8"
+],
+[
+148439880,
+148439882,
+"code FUN_08d902f8"
+],
+[
+148439980,
+148439984,
+"pool FUN_08d902f8"
+],
+[
+148440748,
+148440752,
+"pool FUN_08d905ae"
+],
+[
+148440776,
+148440778,
+"code FUN_08d906b0"
+],
+[
+148440788,
+148440790,
+"code FUN_08d906b0"
+],
+[
+148440966,
+148440968,
+"image data"
+],
+[
+148440970,
+148440972,
+"image data"
+],
+[
+148440982,
+148440984,
+"image data"
+],
+[
+148440988,
+148440990,
+"image data"
+],
+[
+148441084,
+148441086,
+"code FUN_08d907e4"
+],
+[
+148441094,
+148441096,
+"code FUN_08d907e4"
+],
+[
+148441216,
+148441218,
+"code FUN_08d907e4"
+],
+[
+148441222,
+148441224,
+"code FUN_08d907e4"
+],
+[
+148441246,
+148441248,
+"code FUN_08d907e4"
+],
+[
+148441252,
+148441254,
+"code FUN_08d907e4"
+],
+[
+148441280,
+148441282,
+"code FUN_08d907e4"
+],
+[
+148441286,
+148441288,
+"code FUN_08d907e4"
+],
+[
+148441342,
+148441344,
+"code FUN_08d907e4"
+],
+[
+148441354,
+148441356,
+"code FUN_08d907e4"
+],
+[
+148441404,
+148441408,
+"pool FUN_08d907e4"
+],
+[
+148442064,
+148442068,
+"pool FUN_08d90978"
+],
+[
+148442468,
+148442480,
+"code FUN_08d90b6c"
+],
+[
+148452022,
+148452024,
+"code FUN_08d92d04"
+],
+[
+148452182,
+148452184,
+"code FUN_08d92d04"
+],
+[
+148455422,
+148455424,
+"code FUN_08d93fc6"
+],
+[
+148466764,
+148466794,
+"code FUN_08d96c44 (slot9 gate 1..3 -> 1..8)"
+],
+[
+148590472,
+148590476,
+"pool FUN_08db4d30 (list8: 0xba6d0f0 -> F+0x10)"
+],
+[
+148594712,
+148594714,
+"code FUN_08db5e6a (list8: 0xe610 -> 0xe670)"
+],
+[
+148594828,
+148594832,
+"pool FUN_08db5e6a (list8: 0xba6d0e0 -> F+0x0)"
+],
+[
+148594832,
+148594836,
+"pool FUN_08db5e6a (list8: 0xc0cca38 -> G+0x0)"
+],
+[
+148594846,
+148594848,
+"code FUN_08db5e6a (list8: 0xe630 -> 0xe620)"
+],
+[
+148595504,
+148595508,
+"pool FUN_08db5e6a (list8: 0xc0cca48 -> G+0x70)"
+],
+[
+148595508,
+148595512,
+"pool FUN_08db5e6a (list8: 0xba6d0f0 -> F+0x70)"
+],
+[
+148595516,
+148595520,
+"pool FUN_08db5e6a (list8: 0xba6d120 -> F+0x90)"
+],
+[
+148595524,
+148595528,
+"pool FUN_08db5e6a (list8: 0xba6d1c0 -> F+0x130)"
+],
+[
+148595572,
+148595576,
+"pool FUN_08db5e6a (list8: the frame builder's deck-slot pass FUN_08db4d30 -> list8 l8_pass)"
+],
+[
+148595576,
+148595580,
+"pool FUN_08db5e6a (list8: 0xba6d128 -> F+0x98)"
+],
+[
+148596256,
+148596260,
+"pool FUN_08db5e6a (list8: 0xba6d120 -> F+0x90)"
+],
+[
+148596876,
+148596880,
+"pool FUN_08db5e6a (list8: 0xba6d1c8 -> F+0x138)"
+],
+[
+148596880,
+148596884,
+"pool FUN_08db5e6a (list8: 0xba6d1c0 -> F+0x130)"
+],
+[
+148596936,
+148596938,
+"code FUN_08db5e6a (list8: 0xe644 -> 0xe658)"
+],
+[
+148597552,
+148597556,
+"pool FUN_08db5e6a (list8: 0xba6d0e0 -> F+0x0)"
+],
+[
+148655468,
+148655470,
+"code FUN_08dc4d64 (list8: 0xe401 -> 0xe404)"
+],
+[
+148655992,
+148655996,
+"pool FUN_08dc4dda (list8: 0xc0cca38 -> G+0x0)"
+],
+[
+148655996,
+148656000,
+"pool FUN_08dc4dda (list8: 0xc0cca48 -> G+0x10)"
+],
+[
+148656988,
+148656992,
+"pool FUN_08dc5124 (list8: 0xc0cca38 -> G+0x0)"
+],
+[
+148657054,
+148657056,
+"code FUN_08dc5124 (list8: 0xeb03 -> 0xeb08)"
+],
+[
+148657632,
+148657636,
+"pool FUN_08dc5124 (list8: 0xc0cca48 -> G+0x10)"
+],
+[
+148658112,
+148658116,
+"pool FUN_08dc5124 (list8: 0xc0cca38 -> G+0x0)"
+],
+[
+148659308,
+148659312,
+"pool FUN_08dc57d8 (list8: 0xc0cca38 -> G+0x0)"
+],
+[
+148659312,
+148659316,
+"pool FUN_08dc57d8 (list8: 0xc0cca48 -> G+0x10)"
+],
+[
+148667560,
+148667562,
+"code FUN_08dc7c1a"
+],
+[
+148667564,
+148667566,
+"code FUN_08dc7c1a"
+],
+[
+148763748,
+148763752,
+"pool FUN_08ddf382 (the USB audio pipe-1 callback's flag read -> the copied MK2 accessor)"
+],
+[
+148763760,
+148763776,
+"pool FUN_08ddf382 (+0x2c / +4 / +8 / flag = 1 -> the copied MK2 accessors)"
+]
+],
+"s25": [
+[
+147028240,
+147028244,
+"pool FUN_08c3777c"
+]
+],
+"wd19": [
+[
+148645302,
+148645304,
+"code FUN_08dc217e"
+],
+[
+148645314,
+148645318,
+"code FUN_08dc217e"
+],
+[
+148645756,
+148645758,
+"code FUN_08dc2754"
+],
+[
+148645766,
+148645768,
+"code FUN_08dc2754"
+],
+[
+148645818,
+148645820,
+"code FUN_08dc2754"
+],
+[
+148645822,
+148645824,
+"code FUN_08dc2754"
+],
+[
+148645936,
+148645940,
+"pool FUN_08dc2754"
+],
+[
+148645944,
+148645948,
+"pool FUN_08dc2754"
+],
+[
+148645984,
+148645986,
+"code FUN_08dc2754"
+],
+[
+148646302,
+148646304,
+"code FUN_08dc2754"
+],
+[
+148646594,
+148646596,
+"code FUN_08dc2754"
+],
+[
+148646794,
+148646796,
+"code FUN_08dc2754"
+],
+[
+148646808,
+148646810,
+"code FUN_08dc2754"
+],
+[
+148646818,
+148646820,
+"code FUN_08dc2754"
+],
+[
+148646896,
+148646898,
+"code FUN_08dc2754"
+],
+[
+148646910,
+148646912,
+"code FUN_08dc2754"
+],
+[
+148646920,
+148646922,
+"code FUN_08dc2754"
+],
+[
+148646950,
+148646952,
+"code FUN_08dc2754"
+],
+[
+148646962,
+148646964,
+"code FUN_08dc2754"
+],
+[
+148646972,
+148646974,
+"code FUN_08dc2754"
+],
+[
+148647034,
+148647036,
+"code FUN_08dc2754"
+],
+[
+148647048,
+148647050,
+"code FUN_08dc2754"
+],
+[
+148647060,
+148647062,
+"code FUN_08dc2754"
+],
+[
+148647136,
+148647138,
+"code FUN_08dc2754"
+],
+[
+148647352,
+148647364,
+"code FUN_08dc2754"
+],
+[
+148647596,
+148647600,
+"pool FUN_08dc2754"
+],
+[
+148647604,
+148647608,
+"pool FUN_08dc2754"
+],
+[
+148647698,
+148647700,
+"code FUN_08dc2e56"
+],
+[
+148647750,
+148647752,
+"code FUN_08dc2e56"
+],
+[
+148647878,
+148647880,
+"code FUN_08dc2e56"
+],
+[
+148647916,
+148647918,
+"code FUN_08dc2e56"
+],
+[
+148647958,
+148647960,
+"code FUN_08dc2e56"
+],
+[
+148648084,
+148648086,
+"code FUN_08dc2e56"
+],
+[
+148648122,
+148648124,
+"code FUN_08dc2e56"
+],
+[
+148648164,
+148648166,
+"code FUN_08dc2e56"
+],
+[
+148648290,
+148648292,
+"code FUN_08dc2e56"
+],
+[
+148648340,
+148648344,
+"pool FUN_08dc2e56"
+],
+[
+148648402,
+148648404,
+"code FUN_08dc2e56"
+],
+[
+148648446,
+148648448,
+"code FUN_08dc2e56"
+],
+[
+148648566,
+148648568,
+"code FUN_08dc2e56"
+],
+[
+148648620,
+148648624,
+"pool FUN_08dc2e56"
+],
+[
+148650464,
+148650466,
+"code FUN_08dc39b6"
+],
+[
+148650472,
+148650474,
+"code FUN_08dc39b6"
+],
+[
+148650486,
+148650488,
+"code FUN_08dc39b6"
+],
+[
+148650492,
+148650494,
+"code FUN_08dc39b6"
+],
+[
+148650560,
+148650562,
+"code FUN_08dc39b6"
+],
+[
+148650564,
+148650566,
+"code FUN_08dc39b6"
+],
+[
+148650632,
+148650634,
+"code FUN_08dc39b6"
+],
+[
+148650824,
+148650832,
+"pool FUN_08dc39b6"
+],
+[
+148650836,
+148650840,
+"pool FUN_08dc39b6"
+],
+[
+148650848,
+148650852,
+"pool FUN_08dc39b6"
+],
+[
+148650998,
+148651000,
+"code FUN_08dc39b6"
+],
+[
+148651250,
+148651252,
+"code FUN_08dc39b6"
+],
+[
+148651416,
+148651420,
+"pool FUN_08dc39b6"
+],
+[
+148651490,
+148651492,
+"code FUN_08dc39b6"
+],
+[
+148651504,
+148651506,
+"code FUN_08dc39b6"
+],
+[
+148651514,
+148651516,
+"code FUN_08dc39b6"
+],
+[
+148651592,
+148651594,
+"code FUN_08dc39b6"
+],
+[
+148651606,
+148651608,
+"code FUN_08dc39b6"
+],
+[
+148651616,
+148651618,
+"code FUN_08dc39b6"
+],
+[
+148651646,
+148651648,
+"code FUN_08dc39b6"
+],
+[
+148651658,
+148651660,
+"code FUN_08dc39b6"
+],
+[
+148651668,
+148651670,
+"code FUN_08dc39b6"
+],
+[
+148651702,
+148651704,
+"code FUN_08dc39b6"
+],
+[
+148651716,
+148651718,
+"code FUN_08dc39b6"
+],
+[
+148651728,
+148651730,
+"code FUN_08dc39b6"
+],
+[
+148651816,
+148651818,
+"code FUN_08dc39b6"
+],
+[
+148651820,
+148651822,
+"code FUN_08dc39b6"
+],
+[
+148651840,
+148651842,
+"code FUN_08dc39b6"
+],
+[
+148651862,
+148651864,
+"code FUN_08dc39b6"
+],
+[
+148651866,
+148651868,
+"code FUN_08dc39b6"
+],
+[
+148652032,
+148652040,
+"pool FUN_08dc39b6"
+],
+[
+148652044,
+148652060,
+"pool FUN_08dc39b6"
+],
+[
+148652174,
+148652184,
+"code FUN_08dc39b6"
+],
+[
+148652432,
+148652436,
+"pool FUN_08dc39b6"
+],
+[
+148652518,
+148652520,
+"code FUN_08dc4136"
+],
+[
+148652568,
+148652570,
+"code FUN_08dc4136"
+],
+[
+148652696,
+148652698,
+"code FUN_08dc4136"
+],
+[
+148652734,
+148652736,
+"code FUN_08dc4136"
+],
+[
+148652776,
+148652778,
+"code FUN_08dc4136"
+],
+[
+148652900,
+148652902,
+"code FUN_08dc4136"
+],
+[
+148652938,
+148652940,
+"code FUN_08dc4136"
+],
+[
+148652980,
+148652982,
+"code FUN_08dc4136"
+],
+[
+148653104,
+148653106,
+"code FUN_08dc4136"
+],
+[
+148653160,
+148653164,
+"pool FUN_08dc4136"
+],
+[
+148653174,
+148653176,
+"code FUN_08dc4136"
+],
+[
+148653216,
+148653218,
+"code FUN_08dc4136"
+],
+[
+148653346,
+148653348,
+"code FUN_08dc4136"
+],
+[
+148653386,
+148653388,
+"code FUN_08dc4136"
+],
+[
+148653428,
+148653430,
+"code FUN_08dc4136"
+],
+[
+148653564,
+148653566,
+"code FUN_08dc4136"
+],
+[
+148653672,
+148653674,
+"code FUN_08dc4136"
+],
+[
+148653712,
+148653714,
+"code FUN_08dc4136"
+],
+[
+148653840,
+148653842,
+"code FUN_08dc4136"
+],
+[
+148653882,
+148653884,
+"code FUN_08dc4136"
+],
+[
+148653908,
+148653912,
+"pool FUN_08dc4136"
+],
+[
+148653924,
+148653928,
+"pool FUN_08dc4136"
+],
+[
+148653954,
+148653956,
+"code FUN_08dc4136"
+],
+[
+148654082,
+148654084,
+"code FUN_08dc4136"
+],
+[
+148654322,
+148654326,
+"code FUN_08dc4830"
+],
+[
+148654328,
+148654330,
+"code FUN_08dc4830"
+],
+[
+148654332,
+148654334,
+"code FUN_08dc4830"
+],
+[
+148654614,
+148654616,
+"code FUN_08dc4830"
+],
+[
+148654624,
+148654628,
+"pool FUN_08dc4136"
+]
+]
+}
+}

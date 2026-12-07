@@ -1,0 +1,20 @@
+XDJ-700 2.0 EVO - firmware mods
+
+This folder holds the sources of the XDJ-700 2.0 EVO firmware: one project per mod (waveform colours, Beat Jump, 8 hot
+cues, Tweaks, SHORTCUT screen + MATCHING, TRACK FILTER, Key Shift, the DSP mod) and "XDJ700 Combined", which chains them
+into one firmware. The feature list is in "XDJ-700 Modding scope.txt". The build, its stages and its checks are
+described in "XDJ700 Combined/README.md".
+
+The mods change the main CPU's firmware. In the 8 Hot Cue Preload builds the DSP program is the 700's own, enlarged to
+9 hot cue slots. Every build is a main-only update, XDJ700M.UPD: it never writes the button panel (M16C) controller.
+
+Install as usual:
+- Turn off your XDJ/CDJ
+- Insert your USB drive (FAT32) with the XDJ700M.UPD file in its root (no compressed files like .zip!)
+- Simultaneously hold [Loop in] + [reloop/exit] + [USB Stop] button
+- Turn on, updating should start automatically
+- Wait until it finishes and power-cycle your XDJ/CDJ
+
+To revert to stock firmware: put Pioneer's official 1.15 file (XDJ700.UPD) on the USB drive and follow the same steps.
+The file carries the same version number as Pioneer's 1.15, so a normal update would skip it: the button combination
+above forces the update.

@@ -1,0 +1,164 @@
+# dsp_port8_sites.txt - N-dependent immediates (4 slots -> 9 slots, 2N+2 streams 10 -> 20), one per line:
+#   <700 addr>  sha:<first 16 hex of sha256 of the stock instruction text (c6x.norm)>  =>  <new text>     [# comment]
+#   (the stock text is not stored; port8.py disassembles it from the stock app and checks the hash)
+# Section A: pairs taken from the 700/MK2 alignment (tools/align_700_mk2.py); the MK2 value is adopted verbatim.
+c00322d4  sha:7c25f6ad3fa0fc08                 =>  [!a0] add .L1X 9,b4,a14              # MK2 c0032a54
+c00322ec  sha:815db4a6e0a41dd9                      =>  addk .S2 432,b4                      # MK2 c0032a6c
+c0032520  sha:2954d85791e82ce4                 =>  [b0] add .L1 -10,a14,a4              # MK2 c0032ce4
+c00325b4  sha:70daad26b41d1f68                 =>  [b0] addk .S2 -160,b5                # MK2 c0032d78
+c0032c88  sha:dfa118c9c05e7f87                 =>  cmpgtu .L1 23,a10,a0                 # MK2 c0033448
+c0032cec  sha:6001c1819c7e4901                 =>  cmpgtu .L1 20,a12,a0                 # MK2 c00334ac
+c0032da8  sha:a908aac5f66578af                       =>  mvk .S1 960,a6                       # MK2 c003356c
+c0032e64  sha:4611a952568afb77                         =>  mvk .L2 8,b8                         # MK2 c0033644
+c0034020  sha:f76a26aae9511496                    =>  cmpeq .L1 9,a4,a4                    # MK2 c0034930
+c00342a0  sha:a1e094fcdbb9b55b                  =>  cmpgtu .L2 10,b10,b0                 # MK2 c0034ba8
+c00342c8  sha:9e4364cc69e57aeb                 =>  [b0] add .L2 -10,b10,b5              # MK2 c0034bd8
+c00343e4  sha:66ee76d2296e4366                     =>  add .L2 10,b10,b4                    # MK2 c0034cf4
+c00346f0  sha:c2a7ce637539df2d                 =>  cmpgtu .L2X 9,a13,b4                 # MK2 c0034ffc
+c00347c8  sha:c2a7ce637539df2d                 =>  cmpgtu .L2X 9,a13,b4                 # MK2 c00350c8
+c0034e70  sha:b840ec444f845a75                  =>  cmpgtu .L1 20,a3,a0                  # MK2 c0035790
+c0034fb4  sha:11cc148576d6b6bb                   =>  add .L2X 10,a11,b10                  # MK2 c00358d4
+c0034fe0  sha:34bc45491d70bd58                    =>  add .L1 10,a10,a12                   # MK2 c0035900
+c00352f8  sha:9f9eae27da5d38eb                 =>  cmpgtu .L1X 9,b10,a0                 # MK2 c0035c30
+c0035304  sha:de1766d9503b5ada                 =>  [!a0] addk .S2 -144,b4               # MK2 c0035c3c
+c0035354  sha:a1e094fcdbb9b55b                  =>  cmpgtu .L2 10,b10,b0                 # MK2 c0035c8c
+c0035364  sha:76b3b91d9becc507                    =>  add .L2 -10,b10,b4                   # MK2 c0035c98
+c00355e0  sha:c9a26c74783ceef7                  =>  cmpgtu .L1 10,a10,a0                 # MK2 c0035f20
+c0035620  sha:200d18e40ac5602c                    =>  add .L1 -10,a10,a3                   # MK2 c0035f60
+c0035680  sha:200d18e40ac5602c                    =>  add .L1 -10,a10,a3                   # MK2 c0035fc0
+c0035878  sha:fa50a4ff2522ba20                 =>  cmpgtu .L2X 9,a10,b0                 # MK2 c00361c0
+c0035884  sha:c5fb336d7d3d11c8                 =>  [!b0] addk .S2 -144,b4               # MK2 c00361c8
+c0035d08  sha:22cc99c28c952d8e                   =>  cmpltu .L1 9,a4,a0                   # MK2 c003664c
+c0035d24  sha:1a0573caa27d4b78                     =>  add .S1 -10,a4,a4                    # MK2 c0036668
+c0036180  sha:811eefbd44d16c66                  =>  cmpgtu .L1 20,a4,a0                  # MK2 c0036ac0
+c0036210  sha:811eefbd44d16c66                  =>  cmpgtu .L1 20,a4,a0                  # MK2 c0036b50
+c003622c  sha:d2abec9a4bd76a20                      =>  addk .S2 480,b4                      # MK2 c0036b6c
+c00364c0  sha:65638c72919a058f                     =>  add .L1 10,a12,a3                    # MK2 c0036e00
+c0036544  sha:f9070bced08b2d90                  =>  cmpgtu .L1 9,a12,a0                  # MK2 c0036e84
+c0037338  sha:465fec866b986044                 =>  cmpgtu .L1 20,a14,a0                 # MK2 c0037c74
+c0037350  sha:f89466a16ebebf0d                      =>  addk .S1 360,a3                      # MK2 c0037c8c
+c0037358  sha:64b515ca802e4d48                  =>  cmpgtu .L1 10,a10,a1                 # MK2 c0037c94
+c0037974  sha:0adf494dc2c570d4                        =>  mvk .S2 20,b1                        # MK2 c00382f4
+c003a848  sha:c9a26c74783ceef7                  =>  cmpgtu .L1 10,a10,a0                 # MK2 c003b398
+c003a880  sha:77764465a2e8ce50                       =>  mvk .S2 1320,b6                      # MK2 c003b3d4
+c003aa00  sha:dfacd1b6a4a912d5                   =>  cmpeq .L1 9,a10,a0                   # MK2 c003b558
+c003b3d8  sha:0ced5492aeee28a1                       =>  mvk .S1 720,a6                       # MK2 c003bf58
+c003b3ec  sha:b725e30460aacaaf                        =>  mvk .S1 160,a6                       # MK2 c003bf6c
+c003b5c8  sha:9cd10994f6a32ee4                 =>  [!b0] addk .S1 -1320,a3              # MK2 c003c14c
+c0046ee0  sha:16f95f5af9e8b636                   =>  cmpgtu .L1 9,a4,a0                   # MK2 c0047f98
+c0046ee4  sha:1f422adf55fda6bc                      =>  addk .S2 -144,b4                     # MK2 c0047fa0
+c0047098  sha:0c47dc40c9dabf6e                      =>  mpy .M2 10,b4,b5                     # MK2 c004884c
+c00470a4  sha:e40cb93a32e42ce6                     =>  mpy .M1X 10,b4,a4                    # MK2 c0048858
+c0047278  sha:b171792ba145f89e                      =>  mpy .M1 10,a4,a4                     # MK2 c0048a28
+c00472e0  sha:07a832a5d63cea37                     =>  add .L2 9,b4,b12                     # MK2 c0048a8c
+c0047300  sha:f5e009dea03214d0                 =>  [!a0] add .L1 -10,a10,a10            # MK2 c0048aac
+c00475d8  sha:73a199f329e79f06                 =>  [!b0] add .L2 10,b12,b4              # MK2 c0048d90
+c00477e8  sha:12225c1016367872                       =>  mvk .S1 360,a3                       # MK2 c0048fa0
+c0047804  sha:7372a7769abafa67                    =>  add .L1 10,a13,a14                   # MK2 c0048fc0
+c0047808  sha:1684d40045fcbc0b                     =>  add .S1 10,a13,a4                    # MK2 c0048fc4
+c004784c  sha:37debd0cb3464f39                   =>  cmpgt .L1 9,a13,a0                   # MK2 c0049008
+c00478c4  sha:12ce22e0d71f9461                   =>  cmpgt .L1 9,a10,a0                   # MK2 c0049080
+c00487f4  sha:1daa4d1024089f0d                     =>  add .L1 10,a10,a4                    # MK2 c0049ac4
+# Section B: sites the MK2 compiler restructured (found with tools/nsites.py); values follow the MK2 sequence.
+c003558c  sha:937ee064dd55c93b                  =>  cmpgtu .L1 9,a10,a0                  # activate: a4 < N selects bank 2 (op 1) (MK2 c0035ec0)
+c0035594  sha:de1766d9503b5ada                 =>  [!a0] addk .S2 -144,b4               # activate: (a4-N)*16 for bank 1 (MK2 c0035ec8)
+c0035870  sha:3fe15d08c9001639                   =>  cmpeq .L1 9,a10,a3                   # slot == N special (MK2 c00361b0)
+c0034158  sha:4aaf568107c16d8b                   =>  cmpeq .L2 9,b10,b4                   # slot == N special (MK2 c0034a68)
+# (H5 in port8.py: compact pair) c0034bd0  sha:0a1ebdc1e55e8cb1                    =>  cmpeq .L1 9,a3,a0                    # slot == N special (MK2 c00354d0)
+c00351e8  sha:4aaf568107c16d8b                   =>  cmpeq .L2 9,b10,b4                   # slot == N special (MK2 c0035b14)
+c003b5d4  sha:14127ef5bf375cdd                 =>  [a0] cmpeq .L1 9,a4,a1               # status block helper: slot == N (MK2 c003c158)
+c00342c0  sha:6cd6164bf66382e6                 =>  cmpgtu .L2 20,b10,b0                 # stream index bound 2N+2 (MK2 c0034bcc mvk 20)
+c0035f70  sha:0a21c737ae606d59                 =>  cmpgtu .L1 20,a11,a0                 # stream loop bound 2N+2 (MK2 c00368a0)
+c003383c  sha:1491f9c0306b8ded                    =>  add .L1 10,a10,a10                   # bank-2 stream = slot + N+1 (MK2 c00340b8)
+c0035138  sha:1dfbb62846e690e9                   =>  cmpltu .L1 19,a5,a0                  # table scan: index < 2N+2 (MK2 c0035a54 mvk 19)
+c0036810  sha:33b0c832f65e876c                         =>  mvk .L1 9,a4                         # special slot N passed to the stream init (MK2: same call pair with 9 / 19)
+c003681c  sha:a6014bc90cd185b9                         =>  mvk .S1 19,a4                        # special slot 2N+1 passed to the stream init
+c0047a40  sha:0991d410b51da757                      =>  mpy .M2 10,b4,b4                     # (N+1) multiplier like the aligned mpy sites
+c0045a54  sha:02a7844250902288                      =>  addk .S1 480,a4                      # S6 bank-2 entry = (N+1)*48 (MK2 c0047c34)
+c0045aa4  sha:68c3fad8a405c739                      =>  addk .S2 480,b5                      # S6 bank-2 entry (MK2 c0047c84)
+c0045ad0  sha:65296069bcf27235                      =>  addk .S1 480,a3                      # S6 bank-2 entry (MK2 c0047cb0)
+c00475e0  sha:f3c6c5280b7be4ad                   =>  [!a0] mvk .S2 19,b4                  # dispatcher: special stream 2N+1 (MK2 c0048d98 mvk .S2 19)
+c00488cc  sha:f48ea009573e3714                  =>  [!b1] addk .S2 480,b19                # S6 bank-2 entry (N+1)*48 in the stream scan loop (MK2 c0049b68)
+c0046ec8  sha:a5a5aae1cac151fd                    =>  cmpeq .L1 9,a4,a3                    # activate dispatcher: slot == N rejected (MK2 c0047f88)
+c00488f8  sha:79299978fae13dee                  =>  [!b0] addk .S2 528,b21                # S6 bank-2 entry N+2 (odd entry of the activate param-pair loop; even = c00488cc)
+c003bfa4  sha:87acc78a3f4d5840                  =>  cmpgtu .L1 23,a10,a0                 # close-other-streams loop bound 2N+5 (MK2 c003cb2c mvk 23 + cmpgt; a10 >= 0)
+# Section C: "index == 2N+1" checks: 19 does not fit the 5-bit field, "index > 2N" is equivalent (indices are bounded).
+c0034154  sha:812e5d7f5fd6dda5                  =>  cmpltu .L1X 18,b10,a3                # == 2N+1 -> > 2N
+c0034bd8  sha:9f1d812570141db3                   =>  cmpltu .L1 18,a10,a0                 # == 2N+1 -> > 2N
+c0034c50  sha:243989e06809d85c                  =>  cmpltu .L1 18,a10,a15                # == 2N+1 -> > 2N
+c00351e4  sha:812e5d7f5fd6dda5                  =>  cmpltu .L1X 18,b10,a3                # == 2N+1 -> > 2N
+c0035580  sha:d9e1c420a8e48f55                  =>  cmpltu .L2X 18,a10,b4                # == 2N+1 -> > 2N
+c003586c  sha:d9e1c420a8e48f55                  =>  cmpltu .L2X 18,a10,b4                # == 2N+1 -> > 2N
+c0035db0  sha:0e883de5095aff15                   =>  cmpltu .L1 18,a11,a0                 # == 2N+1 -> > 2N
+c003a850  sha:9f1d812570141db3                   =>  cmpltu .L1 18,a10,a0                 # == 2N+1 -> > 2N
+c003b5b0  sha:33a4ec055f04652d                 =>  [!a0] cmpltu .L2X 18,a4,b0           # == 2N+1 -> > 2N
+c0046ecc  sha:705a88cc2d197724                   =>  cmpltu .L2X 18,a4,b4                 # == 2N+1 -> > 2N
+c003892c  sha:47d28e58fbb40e56                   =>  cmpltu .L2 19,b4,b0                  # loop end index == 2N+2 -> > 2N+1 (MK2 c00392c8/c0039528 mvk 20 + cmpeq)
+c0038b8c  sha:47d28e58fbb40e56                   =>  cmpltu .L2 19,b4,b0                  # loop end index == 2N+2 -> > 2N+1 (MK2 c00392c8/c0039528 mvk 20 + cmpeq)
+# Section D: compact 5-bit `mvk .L` counts re-encoded as compact 8-bit `mvk .S` (the MK2 encoding); "split" = the S unit
+#            of the packet is taken by the table-address mvk, so that one gets its own cycle first (MK2 order, +1 cycle).
+c0037c2a  sha:0fa32a00b2e2ade8                        =>  mvk .S2 20,b2                        # stream loop count 2N+2
+c0037e8a  sha:0fa32a00b2e2ade8                        =>  mvk .S2 20,b2                        # stream loop count 2N+2
+c0037eb2  sha:0fa32a00b2e2ade8                        =>  mvk .S2 20,b2 split # stream loop count 2N+2
+c003831a  sha:0fa32a00b2e2ade8                        =>  mvk .S2 20,b2                        # stream loop count 2N+2
+c00388ac  sha:4bb7696fc714e299                        =>  mvk .S2 20,b1                        # stream loop count 2N+2
+c0038b0c  sha:4bb7696fc714e299                        =>  mvk .S2 20,b1                        # stream loop count 2N+2
+c003a014  sha:4bb7696fc714e299                        =>  mvk .S2 20,b1                        # stream loop count 2N+2
+c00377ec  sha:2a39faaea48f54a2                        =>  mvk .S2 20,b6 split # stream loop count 2N+2
+c0037860  sha:2a39faaea48f54a2                        =>  mvk .S2 20,b6 split # stream loop count 2N+2
+c00380f8  sha:5fee598533a219e7                         =>  mvk .S2 19,b9                        # special stream 2N+1 (MK2 c0038a78)
+c0035130  sha:14ae96128b2b81d6                   =>  [a0] mvk .S1 20,a5                   # table scan start 2N+2 (MK2 c0035a64)
+c003b700  sha:ace92c3b3106c23b                        =>  mvk .S1 23,a7                        # byte loop count 2N+5 (MK2 c003c298)
+c0039238  sha:657dd863480b46c4                         =>  mvk .S2 18,b4                        # sploop ILC over 2N decode-table entries (MK2 mvk 20; add -2)
+c00393d0  sha:657dd863480b46c4                         =>  mvk .S2 18,b4                        # sploop ILC over 2N decode-table entries (MK2 mvk 20; add -2)
+c003b66c  sha:2a56c6069ea5afa0                         =>  mvk .S2 18,b6                        # sploop ILC over 2N entries (MK2 c003c1f6 mvk 20; add -2)
+c003a204  sha:5537f21b93cd614a                         =>  mvk .S2 18,b7                        # sploop ILC 2N (MK2 c003ad24)
+c00394f0  sha:5537f21b93cd614a                         =>  mvk .S2 18,b7                        split # sploop ILC 2N; S2 holds the table address in this packet (MK2 c0039fb0/c003a100/c003aec4)
+c0039644  sha:5537f21b93cd614a                         =>  mvk .S2 18,b7                        split # sploop ILC 2N; S2 holds the table address in this packet (MK2 c0039fb0/c003a100/c003aec4)
+c003a396  sha:5537f21b93cd614a                         =>  mvk .S2 18,b7                        split # sploop ILC 2N; S2 holds the table address in this packet (MK2 c0039fb0/c003a100/c003aec4)
+# Section E: the audio-engine core (0xc0000000..) and the L2-resident code (0xc0058000.., copied to L2 at boot), from the
+#            alignment of those regions (tools/align_700_mk2.py on dsp700_extra/mk2_extra listings).
+c0000218  sha:b492219f684ffebc                    =>  cmpgt .L1 10,a4,a0                   # stream index bound N+1 (MK2 c0000218)
+# (hard site in port8.py) c0000ef6  sha:66a988df77800432                      =>  add .L1 10,a3,a4                     # bank-2 stream = slot + N+1
+c0000fe8  sha:66a988df77800432                      =>  add .L1 10,a3,a4                     # bank-2 stream = slot + N+1
+c0001550  sha:66a988df77800432                      =>  add .L1 10,a3,a4                     # bank-2 stream = slot + N+1
+# (hard site in port8.py) c00014c0  sha:66a988df77800432                      =>  add .L1 10,a3,a4                     # bank-2 stream = slot + N+1
+c000506c  sha:a82dbfbf447cd0e7                     =>  add .L1 10,a3,a10                    # bank-2 stream = slot + N+1
+c00059b0  sha:66a988df77800432                      =>  add .L1 10,a3,a4                     # bank-2 stream = slot + N+1
+c0005ac0  sha:66a988df77800432                      =>  add .L1 10,a3,a4                     # bank-2 stream = slot + N+1
+c0001708  sha:3d462251c3b42c19                    =>  add .L1X 10,b12,a3                   # bank-2 stream = slot + N+1
+# (hard site in port8.py) c000189a  sha:ebd2bee74ede49c6                      =>  add .L2 10,b6,b4                     # bank-2 stream = slot + N+1
+# (hard site in port8.py) c0001b06  sha:ebd2bee74ede49c6                      =>  add .L2 10,b6,b4                     # bank-2 stream = slot + N+1
+c00018ec  sha:fd9f509dbdb11fd3                     =>  add .L1X 10,b6,a4                    # bank-2 stream = slot + N+1
+c0001bd4  sha:fd9f509dbdb11fd3                     =>  add .L1X 10,b6,a4                    # bank-2 stream = slot + N+1
+c0005980  sha:271dd6b303474fe6                     =>  add .L1 10,a11,a4                    # bank-2 stream = slot + N+1
+c0005aa4  sha:271dd6b303474fe6                     =>  add .L1 10,a11,a4                    # bank-2 stream = slot + N+1
+c0007c78  sha:33b0c832f65e876c                         =>  mvk .L1 9,a4                         # special stream N (cue point) (MK2 c0008120/c0008748/c0008754)
+c0008138  sha:33b0c832f65e876c                         =>  mvk .L1 9,a4                         # special stream N (cue point) (MK2 c0008120/c0008748/c0008754)
+c0008144  sha:33b0c832f65e876c                         =>  mvk .L1 9,a4                         # special stream N (cue point) (MK2 c0008120/c0008748/c0008754)
+c000817c  sha:18bb7e617b9aeb49                   =>  [!a0] mvk .L2 9,b4                   # special stream N (MK2 c0008790)
+c00081b8  sha:5b95a790297c9f2e                   =>  [!b0] mvk .S2 19,b4                  # special stream 2N+1 (MK2 c00087cc mvk .S2 19)
+c0008368  sha:62e7fd1844181907                      =>  addk .S1 360,a6                      # S8 bank-2 entry (N+1)*36 (MK2 c0008970)
+c0008398  sha:84ae16d4a628e224                 =>  [!a0] add .L1 10,a4,a4               # bank-2 stream = slot + N+1 (MK2 c00089a4)
+# (hard site in port8.py) c00083a6  sha:70bb2843ed15ca12                      =>  add .L1 10,a3,a3                     # bank-2 stream = slot + N+1 (MK2 c00089b0)
+c005954c  sha:67e1aa097f5c758f                     =>  add .L1 10,a3,a12                    # bank-2 stream = slot + N+1 (MK2 c005c528)
+c0059aac  sha:d9e1c420a8e48f55                  =>  cmpltu .L2X 18,a10,b4                # L2-resident activate: == 2N+1 -> > 2N
+c0059d88  sha:d9e1c420a8e48f55                  =>  cmpltu .L2X 18,a10,b4                # L2-resident activate: == 2N+1 -> > 2N
+c0059ab0  sha:3fe15d08c9001639                   =>  cmpeq .L1 9,a10,a3                   # L2-resident activate: slot == N (MK2 c005ca90/c005cd70)
+c0059d8c  sha:3fe15d08c9001639                   =>  cmpeq .L1 9,a10,a3                   # L2-resident activate: slot == N (MK2 c005ca90/c005cd70)
+c0059abc  sha:937ee064dd55c93b                  =>  cmpgtu .L1 9,a10,a0                  # L2-resident activate: a4 < N selects bank 2 (MK2 c005caa0/c005cd80)
+c0059d94  sha:937ee064dd55c93b                  =>  cmpgtu .L1 9,a10,a0                  # L2-resident activate: a4 < N selects bank 2 (MK2 c005caa0/c005cd80)
+c0059ac4  sha:50319d05b9d68b4e                 =>  [!a0] addk .S1 -144,a3               # L2-resident activate: (a4-N)*16 (MK2 c005caa8/c005cd88)
+c0059da0  sha:50319d05b9d68b4e                 =>  [!a0] addk .S1 -144,a3               # L2-resident activate: (a4-N)*16 (MK2 c005caa8/c005cd88)
+c0059b18  sha:c9a26c74783ceef7                  =>  cmpgtu .L1 10,a10,a0                 # L2-resident: slot < N+1 (MK2 c005cb00)
+c0059b58  sha:46e5142df4aa59e5                    =>  add .L1 -10,a10,a4                   # L2-resident: bank-2 index = slot - (N+1) (MK2 c005cb40/c005cb9c)
+c0059bb8  sha:200d18e40ac5602c                    =>  add .L1 -10,a10,a3                   # L2-resident: bank-2 index = slot - (N+1) (MK2 c005cb40/c005cb9c)
+# Section F: sites the alignment could not pair because the MK2 compiler unrolled or rescheduled the code (found from
+#            the emulator L2 dumps: entries past the stock count stayed uninitialised).  sploop trip count = ILC + ceil(4/ii).
+c003b5ac  sha:01a6f4edf4c879b6                   =>  cmpgtu .L1 10,a4,a0                  # status block helper: slot < N+1 -> bank 1 (MK2 c003c12c)
+c0032e34  sha:880b2ab427b33bce                         =>  mvk .L2 6,b7                         # S5 init sploopd 1: ILC+4 = N+1 entries (MK2 c003360e)
+c00397f0  sha:c5ebb22c19bd7ea4                        =>  mvk .S1 20,a6                        # decode-table search: ILC = a6-1 -> 2N+2 entries (MK2 c003a2ac, unrolled x2)
+c003557c  sha:3fe15d08c9001639                   =>  cmpeq .L1 9,a10,a3                   # stream == N (next to the ported == 2N+1 / < N tests; MK2 c0035eac)
+c004774c  sha:f477bc19863e43f1                 =>  [!b0] add .L1 10,a10,a10             # op-5 command: bank-2 stream = slot + N+1 (MK2 c0048f04)
+# (hard site H12 in port8.py) c0038ff0  sha:a791e32bfbdddc98  =>  mvk .S2 19,b4    # decode-table init sploopd 5: 2N+2 entries (MK2 c0039a54, unrolled x2)
+# (hard site H13 in port8.py) c0038f64  sha:e9f2cd46ac26de05 =>  b20 = 22         # S10 init sploopd 7: 2N+5 entries (MK2 unrolled)

@@ -1,0 +1,71 @@
+General:
+This is a full rework of the stock XDJ-700 firmware, using the XDJ-1000MK2 as the main reference, since it uses the same touch-screen and runs on the same CPU. The core functionality has remained, but many features of its bigger brothers have been ported, along with a few extras found in other models like the CDJ-3000 and in some of the other awesome custom firmwares out there already. Not having used Claude or any other AI for coding before I started on this endeavour just a few weeks ago, this was quite the adventure and a challenge at first, but I feel very confident about what I'm able to share with you guys in the end. 
+
+I bricked one of my personal XDJ's in the process, but with some help of the amazing DeckReverse community on Discord and after the most precise soldering job I ever did, managed to get it back up and running again. Obviously this delayed things a bit, but I used that time to do a full sweep and cleanup of the firmware, getting rid of all the little workarounds and side-paths and basically ported the entire XDJ-1000MK2's playback engine, including its 8 hot cue system. The DSP code has been reworked as well so all 8 hot cues are truly buffered at DSP level, for instant jumps. Furthermore I've tested the firmware against stock CDJ-2000NXS2's and CDJ-3000's and made sure all new settings and functions are fully compatible and work correctly over link, from the USB's saved settings or with Rekordbox.
+
+Here's the full list of new features:
+- Beat Jump
+	- Single-beat jump arrows on the main playback screen
+	- BEAT JUMP pads in the PERFORM screen, on two pages: 1, 2 and 4 beats, or 8, 16 and 32 beats
+
+- Waveform colours: MONO, RGB and 3Band (as on the XDJ-1000MK2 and the CDJ-3000)
+	- The stock BLUE waveform becomes MONO, with a choice of colours
+	- Pick a fixed colour from the list, or follow the background colour of the USB stick
+	- The setting loads correctly from a rekordbox USB stick (DEVSETTING.DAT), over LINK and so on
+
+- Key Shift
+	- Shift the key up or down in semitones from the PERFORM screen
+	- Works independently of MASTER TEMPO
+	- The title bar of the main playback screen shows the current key, including the shift
+	- Hold the MASTER TEMPO button to open the Key Shift view directly
+
+- 8 instant hot cues
+	- Hot cues A to H on 2 banks of 4 pads (A-D and E-H), with the XDJ-1000MK2 workflow: one combined DELETE/CALL button (long press to delete)
+	- Gated hot cues (GATE CUE)
+	- A full port of the XDJ-1000MK2's playback engine, including its 8 hot cue system
+	- Hot cue colours and XDJ-1000MK2-style hot cue flags on the overview waveform
+	- The DSP memory has been reworked so all 8 hot cues are truly preloaded, for instant jumps
+
+- TRACK FILTER
+	- The TRACK FILTER edit screen and the MY TAG screen, fully ported
+	- A new FILTER button in the top menu bar: short press to switch the filter on or off, long press to edit it
+
+- SHORTCUT screen (long press the rekordbox source button)
+	- PHASE METER type (TYPE 1 / TYPE 2)
+	- HOT CUE AUTO LOAD
+	- QUANTIZE beat value
+	- MY SETTINGS load
+	- Waveform colour
+	- Playhead position
+
+- FLAC playback
+	- FLAC files are decoded by the main CPU and fed to the DSP as a regular 16-bit AIFF stream
+	- This puts some extra load on the main CPU, which can cause small drops in the screen's frame rate. Audio has the highest priority and is not affected
+	- ALAC is not supported
+
+- Tweaks
+	- PHASE METER: 2 types
+	- QUANTIZE beat value: 1/8, 1/4, 1/2 or 1 beat
+	- Waveform playhead position: LEFT or CENTER
+	- Adjustable vinyl brake length
+	- The XDJ-1000MK2's anti-aliased font throughout the system
+	- Needle countdown on the overview waveform
+	- Instant doubles: long press SYNC
+	- Screen refresh rate raised to 30 fps
+	- A new MATCHING browse category: shows the tracks you matched manually in rekordbox
+
+Work in progress:
+- Stacked waveforms: a third option next to the two PHASE METER types
+- FLAC and ALAC decoding on the DSP
+
+On the roadmap:
+- exFAT support
+- Multiple TAG LISTs
+- An extended grid edit mode: change the BPM and more, and save it to the USB stick?
+- Memory cue comments?
+- Hot cue comments?
+- A GUI revamp (kept optional in the builds)
+
+If you like what you see and if you want to support further development of this firmware, consider buying me a coffee (or some Tokens): https://ko-fi.com/700evo
+
+Download & installation instructions:
