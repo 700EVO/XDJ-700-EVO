@@ -29,7 +29,7 @@
 ],
 "server": [],
 "stages": [
-"ks19b",
+"bp19",
 "s01",
 "s15"
 ],
@@ -1332,6 +1332,22 @@
 "PlayerTASK"
 ]
 },
+"FUN_08d49e68:code": {
+"bytes": 155,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d4c18c"
+],
+"server": [],
+"stages": [
+"bp19",
+"s15j"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
 "FUN_08d4ad54:pool": {
 "bytes": 4,
 "callers": 1,
@@ -1506,9 +1522,9 @@
 ],
 "server": [],
 "stages": [
+"bp19",
 "s01",
-"s11",
-"s15i"
+"s11"
 ],
 "tasks": [
 "Backup_TASK",
@@ -1525,9 +1541,9 @@
 "refs": [],
 "server": [],
 "stages": [
+"bp19",
 "s01",
-"s11",
-"s15i"
+"s11"
 ],
 "tasks": [
 "PnlCom_RcvTASK"
@@ -2324,6 +2340,36 @@
 "gui_task"
 ]
 },
+"FUN_08dba6d4:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd718"
+],
+"server": [],
+"stages": [
+"bp19"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dba8ba:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd730"
+],
+"server": [],
+"stages": [
+"bp19"
+],
+"tasks": [
+"gui_task"
+]
+},
 "FUN_08dbab58:code": {
 "bytes": 12,
 "callers": 1,
@@ -2370,6 +2416,38 @@
 "gui_task"
 ]
 },
+"FUN_08dbb8cc:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd3d0",
+"0x8dbd714"
+],
+"server": [],
+"stages": [
+"bp19"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbbf4a:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd3d4",
+"0x8dbd900"
+],
+"server": [],
+"stages": [
+"bp19"
+],
+"tasks": [
+"gui_task"
+]
+},
 "FUN_08dbc230:pool": {
 "bytes": 7,
 "callers": 1,
@@ -2387,7 +2465,7 @@
 ]
 },
 "FUN_08dbced6:pool": {
-"bytes": 8,
+"bytes": 24,
 "callers": 1,
 "kind": "pool",
 "refs": [
@@ -2395,6 +2473,7 @@
 ],
 "server": [],
 "stages": [
+"bp19",
 "s11",
 "s15b"
 ],
@@ -2506,7 +2585,7 @@
 "tasks": []
 },
 "FUN_08dc2754:code": {
-"bytes": 135,
+"bytes": 227,
 "callers": 1,
 "kind": "code",
 "refs": [],
@@ -2537,7 +2616,7 @@
 "tasks": []
 },
 "FUN_08dc2e56:code": {
-"bytes": 22,
+"bytes": 12,
 "callers": 1,
 "kind": "code",
 "refs": [],
@@ -2545,7 +2624,6 @@
 "c: unresolved (no task through direct calls)"
 ],
 "stages": [
-"s14",
 "wd19"
 ],
 "tasks": []
@@ -2579,7 +2657,7 @@
 "tasks": []
 },
 "FUN_08dc39b6:code": {
-"bytes": 146,
+"bytes": 239,
 "callers": 1,
 "kind": "code",
 "refs": [
@@ -3593,6 +3671,7 @@
 ],
 "server": [],
 "stages": [
+"bp19",
 "ks19b",
 "s01",
 "s15"
@@ -4872,6 +4951,22 @@
 "PlayerTASK"
 ]
 },
+"FUN_08d49e68:code": {
+"bytes": 155,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d4c18c"
+],
+"server": [],
+"stages": [
+"bp19",
+"s15j"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
 "FUN_08d4ad54:pool": {
 "bytes": 4,
 "callers": 1,
@@ -5012,6 +5107,7 @@
 ],
 "server": [],
 "stages": [
+"bp19",
 "ks19b",
 "s17"
 ],
@@ -5046,9 +5142,9 @@
 ],
 "server": [],
 "stages": [
+"bp19",
 "s01",
-"s11",
-"s15i"
+"s11"
 ],
 "tasks": [
 "Backup_TASK",
@@ -5065,9 +5161,9 @@
 "refs": [],
 "server": [],
 "stages": [
+"bp19",
 "s01",
-"s11",
-"s15i"
+"s11"
 ],
 "tasks": [
 "PnlCom_RcvTASK"
@@ -5864,6 +5960,36 @@
 "gui_task"
 ]
 },
+"FUN_08dba6d4:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd718"
+],
+"server": [],
+"stages": [
+"bp19"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dba8ba:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd730"
+],
+"server": [],
+"stages": [
+"bp19"
+],
+"tasks": [
+"gui_task"
+]
+},
 "FUN_08dbab58:code": {
 "bytes": 12,
 "callers": 1,
@@ -5910,6 +6036,38 @@
 "gui_task"
 ]
 },
+"FUN_08dbb8cc:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd3d0",
+"0x8dbd714"
+],
+"server": [],
+"stages": [
+"bp19"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbbf4a:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd3d4",
+"0x8dbd900"
+],
+"server": [],
+"stages": [
+"bp19"
+],
+"tasks": [
+"gui_task"
+]
+},
 "FUN_08dbc230:pool": {
 "bytes": 7,
 "callers": 1,
@@ -5927,7 +6085,7 @@
 ]
 },
 "FUN_08dbced6:pool": {
-"bytes": 8,
+"bytes": 24,
 "callers": 1,
 "kind": "pool",
 "refs": [
@@ -5935,6 +6093,7 @@
 ],
 "server": [],
 "stages": [
+"bp19",
 "s11",
 "s15b"
 ],
@@ -6046,7 +6205,7 @@
 "tasks": []
 },
 "FUN_08dc2754:code": {
-"bytes": 135,
+"bytes": 227,
 "callers": 1,
 "kind": "code",
 "refs": [],
@@ -6077,7 +6236,7 @@
 "tasks": []
 },
 "FUN_08dc2e56:code": {
-"bytes": 22,
+"bytes": 12,
 "callers": 1,
 "kind": "code",
 "refs": [],
@@ -6085,7 +6244,6 @@
 "c: unresolved (no task through direct calls)"
 ],
 "stages": [
-"s14",
 "wd19"
 ],
 "tasks": []
@@ -6119,7 +6277,7 @@
 "tasks": []
 },
 "FUN_08dc39b6:code": {
-"bytes": 146,
+"bytes": 239,
 "callers": 1,
 "kind": "code",
 "refs": [
@@ -7117,7 +7275,7 @@
 ],
 "server": [],
 "stages": [
-"ks19b",
+"bp19",
 "s01",
 "s15"
 ],
@@ -7841,6 +7999,22 @@
 "PlayerTASK"
 ]
 },
+"FUN_08d49e68:code": {
+"bytes": 155,
+"callers": 1,
+"kind": "code",
+"refs": [
+"0x8d4c18c"
+],
+"server": [],
+"stages": [
+"bp19",
+"s15j"
+],
+"tasks": [
+"PlayerTASK"
+]
+},
 "FUN_08d4ad54:pool": {
 "bytes": 4,
 "callers": 1,
@@ -7933,9 +8107,9 @@
 ],
 "server": [],
 "stages": [
+"bp19",
 "s01",
-"s11",
-"s15i"
+"s11"
 ],
 "tasks": [
 "Backup_TASK",
@@ -7952,9 +8126,9 @@
 "refs": [],
 "server": [],
 "stages": [
+"bp19",
 "s01",
-"s11",
-"s15i"
+"s11"
 ],
 "tasks": [
 "PnlCom_RcvTASK"
@@ -8327,6 +8501,36 @@
 "gui_task"
 ]
 },
+"FUN_08dba6d4:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd718"
+],
+"server": [],
+"stages": [
+"bp19"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dba8ba:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd730"
+],
+"server": [],
+"stages": [
+"bp19"
+],
+"tasks": [
+"gui_task"
+]
+},
 "FUN_08dbab58:code": {
 "bytes": 12,
 "callers": 1,
@@ -8373,6 +8577,38 @@
 "gui_task"
 ]
 },
+"FUN_08dbb8cc:pool": {
+"bytes": 8,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd3d0",
+"0x8dbd714"
+],
+"server": [],
+"stages": [
+"bp19"
+],
+"tasks": [
+"gui_task"
+]
+},
+"FUN_08dbbf4a:pool": {
+"bytes": 4,
+"callers": 1,
+"kind": "pool",
+"refs": [
+"0x8dbd3d4",
+"0x8dbd900"
+],
+"server": [],
+"stages": [
+"bp19"
+],
+"tasks": [
+"gui_task"
+]
+},
 "FUN_08dbc230:pool": {
 "bytes": 7,
 "callers": 1,
@@ -8390,7 +8626,7 @@
 ]
 },
 "FUN_08dbced6:pool": {
-"bytes": 8,
+"bytes": 24,
 "callers": 1,
 "kind": "pool",
 "refs": [
@@ -8398,6 +8634,7 @@
 ],
 "server": [],
 "stages": [
+"bp19",
 "s11",
 "s15b"
 ],
@@ -8509,7 +8746,7 @@
 "tasks": []
 },
 "FUN_08dc2754:code": {
-"bytes": 135,
+"bytes": 227,
 "callers": 1,
 "kind": "code",
 "refs": [],
@@ -8540,7 +8777,7 @@
 "tasks": []
 },
 "FUN_08dc2e56:code": {
-"bytes": 22,
+"bytes": 12,
 "callers": 1,
 "kind": "code",
 "refs": [],
@@ -8548,7 +8785,6 @@
 "c: unresolved (no task through direct calls)"
 ],
 "stages": [
-"s14",
 "wd19"
 ],
 "tasks": []
@@ -8582,7 +8818,7 @@
 "tasks": []
 },
 "FUN_08dc39b6:code": {
-"bytes": 146,
+"bytes": 239,
 "callers": 1,
 "kind": "code",
 "refs": [
@@ -9110,6 +9346,108 @@
 "what": "sites = stock (non-padding) bytes each stage changes, field granularity (instruction / pool word / halfword), from `check_owners.py <variant> --snapshot`; hooks = hook_census.py --emit per variant (server rows justified in owners.SERVER_OK / OPEN). Reviewed by hand. The MY SETTINGS pool words 0x08b8afe8 / 0x08b91828 / 0x08b998d0 are s16 SITES (one engine, no chain); FUN_08cfac26 has the engine's literal word@920e388 (PEER WAVEFORM COLOR pick, GUI task)."
 },
 "sites": {
+"bp19": [
+[
+137661424,
+137670752,
+"image data: BPM frame image 375's narrow art zero-filled (stored 16 / 8 px wider in the stage) (image data)"
+],
+[
+137670752,
+137680080,
+"image data: BPM frame image 376's narrow art zero-filled (stored 16 / 8 px wider in the stage) (image data)"
+],
+[
+137680080,
+137689408,
+"image data: BPM frame image 377's narrow art zero-filled (stored 16 / 8 px wider in the stage) (image data)"
+],
+[
+143017952,
+143025584,
+"image data: MASTER image 890's narrow art zero-filled (stored 16 / 8 px wider in the stage) (image data)"
+],
+[
+143025584,
+143033216,
+"image data: MASTER image 891's narrow art zero-filled (stored 16 / 8 px wider in the stage) (image data)"
+],
+[
+143033216,
+143040848,
+"image data: MASTER image 892's narrow art zero-filled (stored 16 / 8 px wider in the stage) (image data)"
+],
+[
+143040848,
+143048480,
+"image data: MASTER image 893's narrow art zero-filled (stored 16 / 8 px wider in the stage) (image data)"
+],
+[
+143079008,
+143086640,
+"image data: SYNC image 898's narrow art zero-filled (stored 16 / 8 px wider in the stage) (image data)"
+],
+[
+143086640,
+143094272,
+"image data: SYNC image 899's narrow art zero-filled (stored 16 / 8 px wider in the stage) (image data)"
+],
+[
+143094272,
+143101904,
+"image data: SYNC image 900's narrow art zero-filled (stored 16 / 8 px wider in the stage) (image data)"
+],
+[
+143101904,
+143109536,
+"image data: SYNC image 901's narrow art zero-filled (stored 16 / 8 px wider in the stage) (image data)"
+],
+[
+148613060,
+148613064,
+"pool FUN_08dba6d4"
+],
+[
+148613796,
+148613800,
+"pool FUN_08dba8ba"
+],
+[
+148618192,
+148618196,
+"pool FUN_08dbb8cc"
+],
+[
+148618796,
+148618800,
+"pool FUN_08dbb8cc"
+],
+[
+148619496,
+148619500,
+"pool FUN_08dbbf4a"
+],
+[
+148623656,
+148623660,
+"pool FUN_08dbced6"
+],
+[
+148624388,
+148624392,
+"pool FUN_08dbced6"
+],
+[
+148625184,
+148625188,
+"pool FUN_08dbced6"
+],
+[
+148625680,
+148625684,
+"pool FUN_08dbced6"
+]
+],
 "ks19b": [
 [
 148179664,
@@ -9920,14 +10258,19 @@
 "code FUN_08dbab58"
 ],
 [
+148647084,
+148647088,
+"code FUN_08dc2754"
+],
+[
 148647124,
 148647136,
 "code FUN_08dc2754"
 ],
 [
-148647510,
-148647520,
-"code FUN_08dc2e56"
+148651752,
+148651756,
+"code FUN_08dc39b6"
 ],
 [
 148651850,
@@ -11319,6 +11662,38 @@
 "pool FUN_08d4af30"
 ]
 ],
+"s15j": [
+[
+134970704,
+134970706,
+"image data"
+],
+[
+134970708,
+134970710,
+"image data"
+],
+[
+134970712,
+134970714,
+"image data"
+],
+[
+134970716,
+134970718,
+"image data"
+],
+[
+148152378,
+148152458,
+"code FUN_08d49e68"
+],
+[
+148153318,
+148153396,
+"code FUN_08d49e68"
+]
+],
 "s16": [
 [
 146321384,
@@ -11486,6 +11861,48 @@
 148698120,
 148698124,
 "pool FUN_08dce9dc"
+]
+],
+"s17b": [
+[
+135093664,
+135093666,
+"image data"
+],
+[
+135093672,
+135093674,
+"image data"
+],
+[
+135093684,
+135093686,
+"image data"
+],
+[
+135093692,
+135093694,
+"image data"
+],
+[
+135093704,
+135093706,
+"image data"
+],
+[
+135093712,
+135093714,
+"image data"
+],
+[
+149125882,
+149125884,
+"data ROM"
+],
+[
+149125906,
+149125908,
+"data ROM"
 ]
 ],
 "s18": [
@@ -12333,8 +12750,28 @@
 "code FUN_08dc2754"
 ],
 [
+148646336,
+148646348,
+"code FUN_08dc2754"
+],
+[
 148646594,
 148646596,
+"code FUN_08dc2754"
+],
+[
+148646690,
+148646702,
+"code FUN_08dc2754"
+],
+[
+148646736,
+148646748,
+"code FUN_08dc2754"
+],
+[
+148646776,
+148646788,
 "code FUN_08dc2754"
 ],
 [
@@ -12353,6 +12790,11 @@
 "code FUN_08dc2754"
 ],
 [
+148646832,
+148646844,
+"code FUN_08dc2754"
+],
+[
 148646896,
 148646898,
 "code FUN_08dc2754"
@@ -12365,6 +12807,11 @@
 [
 148646920,
 148646922,
+"code FUN_08dc2754"
+],
+[
+148646932,
+148646944,
 "code FUN_08dc2754"
 ],
 [
@@ -12383,6 +12830,11 @@
 "code FUN_08dc2754"
 ],
 [
+148646988,
+148647000,
+"code FUN_08dc2754"
+],
+[
 148647034,
 148647036,
 "code FUN_08dc2754"
@@ -12395,6 +12847,11 @@
 [
 148647060,
 148647062,
+"code FUN_08dc2754"
+],
+[
+148647072,
+148647084,
 "code FUN_08dc2754"
 ],
 [
@@ -12543,14 +13000,34 @@
 "code FUN_08dc39b6"
 ],
 [
+148651028,
+148651040,
+"code FUN_08dc39b6"
+],
+[
 148651250,
 148651252,
+"code FUN_08dc39b6"
+],
+[
+148651350,
+148651362,
+"code FUN_08dc39b6"
+],
+[
+148651396,
+148651408,
 "code FUN_08dc39b6"
 ],
 [
 148651416,
 148651420,
 "pool FUN_08dc39b6"
+],
+[
+148651472,
+148651484,
+"code FUN_08dc39b6"
 ],
 [
 148651490,
@@ -12565,6 +13042,11 @@
 [
 148651514,
 148651516,
+"code FUN_08dc39b6"
+],
+[
+148651528,
+148651540,
 "code FUN_08dc39b6"
 ],
 [
@@ -12583,6 +13065,11 @@
 "code FUN_08dc39b6"
 ],
 [
+148651628,
+148651640,
+"code FUN_08dc39b6"
+],
+[
 148651646,
 148651648,
 "code FUN_08dc39b6"
@@ -12598,6 +13085,11 @@
 "code FUN_08dc39b6"
 ],
 [
+148651684,
+148651696,
+"code FUN_08dc39b6"
+],
+[
 148651702,
 148651704,
 "code FUN_08dc39b6"
@@ -12610,6 +13102,11 @@
 [
 148651728,
 148651730,
+"code FUN_08dc39b6"
+],
+[
+148651740,
+148651752,
 "code FUN_08dc39b6"
 ],
 [

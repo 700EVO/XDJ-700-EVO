@@ -1,6 +1,6 @@
 #!/bin/zsh
 # web/make_web.sh : the offline builder page from a finished build (run after ../build.sh):
-#   find_streams.js (jsc) -> make_payload.py -> make_html.py -> test_jsc.js (must print RESULT OK 6262bcf1..)
+#   find_streams.js (jsc) -> make_payload.py -> make_html.py -> test_jsc.js (must print RESULT OK 4fec7656..)
 # needs: PY (python3), JSC (default macOS JavaScriptCore), the build's app + the extracted stock apps + the two UPDs.
 set -e
 set -o pipefail
@@ -15,5 +15,5 @@ T=$(mktemp -d)
 "$PY" -I "$W/make_payload.py" "$APP" "$A" "$M" "$T/payload.bin" "$T/streams.txt"
 "$PY" -I "$W/make_html.py" "$T/payload.bin" "$W/xdj700_2.0_evo_firmware_builder.html"
 "$JSC" "$W/wb_core.js" "$W/test_jsc.js" -- "$R/firmware/XDJ700.UPD" "$R/firmware/XDJ1KMK2.UPD" "$T/payload.bin" | tee "$T/test.txt"
-grep -q 'RESULT OK 6262bcf1d3729a88c6d1c9413d83a1fa2ea79fc9bb526e305ccd37aab75caa58' "$T/test.txt"
+grep -q 'RESULT OK 4fec765636823d83ed7c35464c7494fe47ca3e9dc7455acc62929b97288e387b' "$T/test.txt"
 echo "make_web.sh: web/xdj700_2.0_evo_firmware_builder.html OK"

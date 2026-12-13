@@ -3,10 +3,12 @@
 Checks KEY SHIFT stage 2 (build_keyshift_dsp.py's output) against its input - a 700-engine build (input = the stage 1
 app) or an 8 Hot Cue Preload build (input = the finished route B app; the DSP program at its dsp_base, ks_blk in the
 zero run after stage 1's area, the writer / lock / semaphore of the XDJ-1000MK2 engine's twin; all read from the syms):
-1. the diff: only the DSP program gap (our code), the six DSP sites, the deck block writer's literal, VARS2 + 8 and the
-   appended MAIN area differ;
+1. the diff: only the DSP program gap (our code), the seven changed DSP sites, the deck block writer's literal, VARS2 + 8
+   and the appended MAIN area differ;
 2. the DSP sites: the stock instructions in the input, ours in the output (the emulator's decoder, lib/bin/c6xdis_raw);
-   every instruction of our DSP code decoded: no B14, every direct branch / call inside our code;
+   the whole DDR program decoded: both calls of the block puller (one in each master tempo routine) go to ks_pull, no
+   direct branch / call to the puller is left; every instruction of our DSP code decoded: no B14, every direct branch /
+   call inside our code;
 3. the run-time data (RS, KS_WORD, the state) inside the 0xff padding of the program's L2 image, below the stack fill;
 4. ks_blk on the SH-4 interpreter: the stock writer gets ks_blk's copy of the 8 deck words (MASTER TEMPO, word 1 bit 30,
    forced on in it while a shift is set with MASTER TEMPO off; the deck's own block untouched; SPEED kept in VARS2 + 12);
@@ -23,6 +25,8 @@ from sh4emu import CPU
 
 B = 0x08000000
 DDR_LEN, DSP = 0x5f4c0, 0xc0000000
+PULLER = 0xc001cbf4
+PULL_CALLS = (0xc0008d64, 0xc0008728)          # the block puller's two calls (master tempo routines 0xc00088f4 / 0xc0008524)
 L2_LOAD = 0x11801da0
 L2PAD = (0x11804d80, 0x11804f00)
 HPIA_P, HPID_P = 0xb8040000 & 0x1fffffff, 0xb80c0000 & 0x1fffffff
@@ -88,14 +92,39 @@ bo = c6x.Blob(O[DDR_BLOB - B:DDR_BLOB - B + DDR_LEN], DSP)
 ta = c6x.Dis(ba).decode(D['sites'])
 to = c6x.Dis(bo).decode(D['sites'])
 want_a = ['b .S1 0xc001cbf4', 'ldw .D2T2 *+b14(316),b6', 'callp .S2 0xc001cb80,b3', '[!b0] mvk .S1 -21136,a6',
-          'mvkh .S1 293732352,a6', 'mvk .S1 -21136,a3', 'mvkh .S1 293732352,a3']
+          'mvkh .S1 293732352,a6', 'mvk .S1 -21136,a3', 'mvkh .S1 293732352,a3', 'b .S1 0xc001cbf4']
 want_o = ['b .S1 0x%08x' % H['ks_pull'], 'callp .S2 0x%08x,b3' % H['ks_speed_thunk'], 'callp .S2 0xc001cb80,b3',
           '[!b0] mvk .S1 %d,a6' % c6x.sx16(D['RS']), 'mvkh .S1 %d,a6' % (D['RS'] & 0xffff0000),
-          'mvk .S1 %d,a3' % c6x.sx16(D['RS']), 'mvkh .S1 %d,a3' % (D['RS'] & 0xffff0000)]
+          'mvk .S1 %d,a3' % c6x.sx16(D['RS']), 'mvkh .S1 %d,a3' % (D['RS'] & 0xffff0000), 'b .S1 0x%08x' % H['ks_pull']]
+check(len(D['sites']) == len(want_a) and D['sites'][0] == PULL_CALLS[0] and D['sites'][-1] == PULL_CALLS[1],
+      'the sites (both puller calls among them): %s' % [hex(a) for a in D['sites']])
 for s, wa, wo in zip(D['sites'], want_a, want_o):
     check(ta[s] == wa, 'input %#x: %r, want %r' % (s, ta[s], wa))
     check(to[s] == wo, 'output %#x: %r, want %r' % (s, to[s], wo))
+# the whole DDR program: the puller's direct callers in the input are exactly the two hooked calls; in the output
+# none is left and those two go to ks_pull (RS is filled only by ks_pull: a call around it plays stale frames)
 code_lo, code_hi = g0, H['__ks_end']
+
+
+def direct_targets(blob, target):
+    every = blob.insn_addrs(DSP, DSP + DDR_LEN)
+    txt = c6x.Dis(blob).decode(every)
+    hit = []
+    for a, t in txt.items():
+        m = re.search(r'\b(?:b|bnop|callp) \.S[12]X? (0x[0-9a-f]+)', t)
+        if m and int(m.group(1), 16) == target and not code_lo <= a < code_hi:
+            hit.append(a)
+    return sorted(hit)
+
+
+calls_a = direct_targets(ba, PULLER)
+check(calls_a == sorted(PULL_CALLS), 'input: the puller called from %s, want %s' % (
+    [hex(a) for a in calls_a], [hex(a) for a in sorted(PULL_CALLS)]))
+calls_o = direct_targets(bo, PULLER)
+check(not calls_o, 'output: no call to the puller around ks_pull: %s' % [hex(a) for a in calls_o])
+via = direct_targets(bo, H['ks_pull'])
+check(via == sorted(PULL_CALLS), 'output: ks_pull called from %s, want %s' % (
+    [hex(a) for a in via], [hex(a) for a in sorted(PULL_CALLS)]))
 # the code (ks_pull, ks_speed, the thunk; the constants follow it): every instruction
 addrs, a = [], code_lo
 while a < H['ks_speed_thunk'] + 0x20:

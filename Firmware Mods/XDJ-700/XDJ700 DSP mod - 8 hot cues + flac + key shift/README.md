@@ -99,7 +99,7 @@ Memory the build relies on:
 | Key Shift's unpack slot | `0x092c0000` |
 | MK2 context (the copied MK2 .bss lands here) | `0x08beadb0` |
 | Stage 14's pixel buffers | `0x0952c000..` (the final app must end below them) |
-| Stage 1's colour clones | `0x09560000..` |
+| Stage 1's color clones | `0x09560000..` |
 | App flash ceiling | `0x7E0000` |
 | DSP shared RAM (port8): per-slot status blocks (18 blocks of `0x84`) | `0x1183ad20`; the tables start above the largest 16-bit PCM chunk (`PCM16_END` `0x1183a9e0`) |
 | Lossless decoder (flac): module / hooks | DSP SDRAM `0xc1f40000` / DDR gap `0xc005ae00..0xc005f000` |

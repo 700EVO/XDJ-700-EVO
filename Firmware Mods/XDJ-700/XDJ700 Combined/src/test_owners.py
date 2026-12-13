@@ -24,6 +24,9 @@ mutant must FAIL its check with the expected message.  Runs on the full + dspcpu
                                 r1..r4 owners.RUNTIME, s09's c2_init table: s20 writes the C2 value into
                                    J5_cap; s19c changes a table entry; s15f puts the stock memset back on tg_guard's word;
                                    the table one entry short of the pinned 13 / 10
+                                r5..r7 owners.RUNTIME_WORDS, bp19's run-time switched words: s20 changes a touch word;
+                                   a late stage changes a node record's x; a late stage puts the stock create function
+                                   back on a bp19 create literal
   RAM map (ram_map.check)       BTAB6 back at 0x09590000; LN_SZ + 0x9200; LN_SLOT 0x09513000; the DSP program end past the
                                 clones; an unknown RAM number in a syms file; (dspcpu DSP lossless) dsp_up's clear
                                 end L_dhi back at the DSP program's end (the module + ll_up left in the LINK buffer); the
@@ -61,6 +64,7 @@ DV = _a[_a.index('--variant') + 1] if '--variant' in _a else 'dspcpu'
 assert DV in ('dspcpu', 'dspcpuflac'), DV
 FULLV = 'full' if DV == 'dspcpu' else DV
 LATE = 's19c' if FULLV == 'full' else 's24'      # the full chain's last stage before the final / its stand-in
+LATE_DV = 's24'                                  # a late stage of the DV chain itself (dspcpu and dspcpuflac both have s24)
 if DV == 'dspcpu':
     os.environ['MK2CORE_FLAC'] = '1'
     os.environ['MK2CORE_ALAC'] = '1'
@@ -159,6 +163,26 @@ if FULL.sy('s09').get('C2'):
     finally:
         owners.RUNTIME['s09'] = _keep
 
+# owners.RUNTIME_WORDS: bp19's run-time switched words (the OFF values its code writes back) keep their build-time
+# values to the last image, and its hook words stay
+if DSP.has('bp19'):
+    _rw = owners.RUNTIME_WORDS['bp19'](DSP)
+    _tw = [e for e in _rw if e[3] == 'image'][-1]
+    c = owners.Ctx(DV, BUILD)
+    plant(c, 's20', _tw[0], struct.pack('<I', _tw[2] - 16))
+    f = own(c); expect('r5 s20 (%s) changes bp19\'s run-time switched %s %#x -> FAIL (bp19 run-time words)' % (DV, _tw[4], _tw[0]),
+                       has(f, 'bp19', 'run-time switched', 'changed ' + _tw[4]), f)
+    _nx = [e for e in _rw if e[3] == 'ram'][0]
+    c = owners.Ctx(DV, BUILD)
+    plant(c, LATE_DV, _nx[0], struct.pack('<H', _nx[2] - 16))
+    f = own(c); expect('r6 %s changes the data ROM x of %s %#x -> FAIL (bp19 run-time words)' % (LATE_DV, _nx[4], _nx[0]),
+                       has(f, 'bp19', 'run-time switched', 'changed ' + _nx[4]), f)
+    _hk = [(at, lab) for at, old, lab in DSP.sy('bp19')['bp']['HOOKS'] if lab == 'bp_create'][0]
+    c = owners.Ctx(DV, BUILD)
+    plant(c, LATE_DV, _hk[0], struct.pack('<I', 0x08c2d510))
+    f = own(c); expect('r7 %s puts the stock create function back on bp19\'s create literal %#x -> FAIL (hook word changed)' % (
+                       LATE_DV, _hk[0]), has(f, 'bp19', 'hook word bp_create'), f)
+
 c = owners.Ctx(DV, BUILD)
 i = c.names.index('s21')
 end = c.sy('s21')['end']
@@ -175,8 +199,9 @@ c.syms['s23'] = dict(c.syms['s23'], code_base=c.syms['s23']['code_base'] + 0x10)
 f = own(c); expect('c4 an inherited key (code_base) changed in s23\'s syms -> FAIL', has(f, 's23', 'inherited', 'code_base'), f)
 
 c = owners.Ctx(DV, BUILD)
+PRE20 = c.names[c.names.index('s20') - 1]        # the last stage before stage 20 (its input: bp19)
 X = 0x08c10000
-plant(c, 's11', X, bytes([c.stock[X - B] ^ 0x33]), upto='ks19b')
+plant(c, 's11', X, bytes([c.stock[X - B] ^ 0x33]), upto=PRE20)
 sites = copy.deepcopy(owners.load_sites()['sites'])
 sites['s11'] = sites.get('s11', []) + [[X, X + 4, 'planted']]
 f = own(c, sites=sites)
@@ -201,7 +226,7 @@ f = own(c); expect('f  FUN_08de5fca\'s word -> another s20 label (init_shim) -> 
                    has(f, 's20', '0x08de6068') or has(f, "class 'oldctx'"), f)
 c = owners.Ctx(DV, BUILD)
 w = sorted(c.sy('s20')['xref']['api_words'])[0]
-plant(c, 'ks19b', w, struct.pack('<I', 0x08e1d2e0), upto='ks19b')     # its OLD value: memcpy, not an API entry
+plant(c, PRE20, w, struct.pack('<I', 0x08e1d2e0), upto=PRE20)     # its OLD value: memcpy, not an API entry
 f = own(c); expect('f  an api word whose old value is outside every class (%#x) -> FAIL' % w,
                    has(f, "class 'api'") or has(f, 's20', hex(w)[2:]), f)
 

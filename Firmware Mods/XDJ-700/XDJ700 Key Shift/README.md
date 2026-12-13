@@ -26,7 +26,7 @@ dspcpu). Mod updates are main-only `XDJ700M.UPD` files; nothing is ever written 
 * The main screen's title bar keeps the key icon and shows the resulting key at the stock's place, the shift behind it
   while not 0: "Bm (+2)", "Dbm (-12)" (`TITLE_SHIFT_FMT` in `src/build_keyshift.py`, the one place for the format).
   With MASTER TEMPO off and the pitch fader outside the on-key window (0.5 % of the key's speed, `KS_ONKEY_PCT`) the
-  key and the shift are drawn GREY, the stock's greyed-title colour. The key follows the pitch fader only (0x0b6c4088),
+  key and the shift are drawn GREY, the stock's greyed-title color. The key follows the pitch fader only (0x0b6c4088),
   not a jog bend.
 
 ## How it works
@@ -53,9 +53,9 @@ python3 -I src/build_keyshift.py <in app> <out app> <stock 700 app> <MK2 app> [<
 python3 -I src/build_keyshift_dsp.py <in app> <out app> [<stage 1 syms.json> [<route B syms.json> --stock <stock app>]]
 ```
 
-The DSP stage needs the C6x cross compiler (`tic6x-elf-gcc`, folder in env `C6X_TC`) and `lib/bin/c6xdis_raw` (built by
-`lib/bin/build.sh`; env `C6XDIS` overrides). Build knobs: `KS_ONKEY_PCT`, `KS_MT_PULSE_MS`, `KS_MT_PULSE_CALLS`,
-`KS_LIMIT` (the end limit of the area, 0x092f4000), `KS_DSP_TMP`.
+The DSP stage needs the C6x cross compiler (`tic6x-elf-gcc`: env `C6X_TC`, else `tools/toolchain/tic6x-elf/bin`) and
+`lib/bin/c6xdis_raw` (built by `lib/bin/build.sh`; env `C6XDIS` overrides). Build knobs: `KS_ONKEY_PCT`, `KS_MT_PULSE_MS`,
+`KS_MT_PULSE_CALLS`, `KS_LIMIT` (the end limit of the area, 0x092f4000), `KS_DSP_TMP`.
 
 ## Folders
 

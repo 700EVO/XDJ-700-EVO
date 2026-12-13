@@ -15,12 +15,12 @@
 > `verify_upd.py` checks the ceiling on every packed UPD and prints the free bytes; `src/check_upds.py` checks that no
 > flashable UPD in the mod build trees has a PANL section.
 
-> **The DSP.** The 8 Hot Cue Preload builds (`dsp`, `dspcpu`, `dspcpuflac`) use the XDJ-1000MK2's main-CPU engine on the
-> 700's own DSP program, enlarged to 9 cue slots. They never contain the XDJ-1000MK2's DSP program: its start-up code
-> sets the DSP's SDRAM up for the MK2's board (32-bit), the 700's board is 16-bit, and a player that boots it stays
-> dark. `brick_guard.py` (DSP-mod project) runs on every final app before it is packed. It checks that the 700's DSP
-> bootstrap, start-up, EMIF / SDRAM / PLL / MAR / cache bytes and the uploader chain are stock, and that no MK2-only
-> DSP block is in the image.
+> **The DSP.** The 8 Hot Cue Preload builds (`dsp`, `dspcpu` and the release build) use the XDJ-1000MK2's main-CPU
+> engine on the 700's own DSP program, enlarged to 9 cue slots. They never contain the XDJ-1000MK2's DSP program: its
+> start-up code sets the DSP's SDRAM up for the MK2's board (32-bit), the 700's board is 16-bit, and a player that boots
+> it stays dark. `brick_guard.py` (DSP-mod project) runs on every final app before it is packed. It checks that the
+> 700's DSP bootstrap, start-up, EMIF / SDRAM / PLL / MAR / cache bytes and the uploader chain are stock, and that no
+> MK2-only DSP block is in the image.
 
 ## What Combined is
 
@@ -36,12 +36,12 @@ UTILITY > VERSION No. say "Ver 2.0 EVO".
 ## What you get
 
 **XDJ700 Colored Waveforms**
-* RGB and 3Band waveforms on the detail, overview and PERFORM waveforms. `.2EX` files load by themselves. Colour over
+* RGB and 3Band waveforms on the detail, overview and PERFORM waveforms. `.2EX` files load by themselves. Color over
   Pro DJ Link: a LINK track is drawn with its source medium's WAVEFORM COLOR and PLAYHEAD POSITION.
 * MY SETTINGS > [WAVEFORM COLOR] (MONO / RGB / 3BAND).
 * MONO (the stick's BLUE) looks like the XDJ-1000MK2's blue: the blue background gradient on the detail and PERFORM
-  waveforms and the MK2's two-tone blue overview, in the base colour of UTILITY > MONO WAVEFORM COLOR.
-* Colour detail waveforms up to the stock 60:00 stop (LINK_C2, see stage 9).
+  waveforms and the MK2's two-tone blue overview, in the base color of UTILITY > MONO WAVEFORM COLOR.
+* Color detail waveforms up to the stock 60:00 stop (LINK_C2, see stage 9).
 
 **XDJ700 Beat Jump**
 * HOT CUE / BEAT JUMP toggle on the PERFORM screen: ◀◀1 ▶▶1 ◀◀2 ▶▶2 ◀◀4 ▶▶4 (loop move while a loop is active).
@@ -58,8 +58,8 @@ UTILITY > VERSION No. say "Ver 2.0 EVO".
 * The XDJ-1000MK2's DJcont engine on the 700's own 9-slot DSP program: all 8 hot cues are pre-rolled at track load, so
   every pad press A–H is instant. QUANTIZE BEAT VALUE reaches the engine as its beat divisor. Hot cue carry-over,
   quantized beat jump, CONTINUE and GATE CUE work as on the MK2.
-* FLAC: decoded on the DSP (dspcpu) or by libFLAC on the main CPU as a 16-bit AIFF stream (dspcpuflac, the release).
-  24-bit WAV / AIFF play as 16 bit. See "Builds".
+* FLAC: decoded on the DSP (dspcpu) or by libFLAC on the main CPU as a 16-bit AIFF stream (the release build, see
+  `build.sh`). 24-bit WAV / AIFF play as 16 bit. See "Builds".
 
 **XDJ700 Tweaks**
 * UTILITY rows: VINYL BRAKE LENGTH (top), QUANTIZE BEAT VALUE (under LOAD LOCK), GATE CUE, MONO WAVEFORM COLOR (PINK ..
@@ -67,15 +67,20 @@ UTILITY > VERSION No. say "Ver 2.0 EVO".
   HOT CUE COLOR.
 * MY SETTINGS rows: [PLAYHEAD POSITION], [PHASE METER TYPE] (TYPE 1 / TYPE 2, and STACKED in full and dspcpu: the
   other linked decks' waveforms stacked in the phase meter area).
-* MK2-style hot cue markers: letter boxes A–H in the rekordbox colours on the overview and the detail waveforms.
+* MK2-style hot cue markers: letter boxes A–H in the rekordbox colors on the overview and the detail waveforms.
 * A wide detail waveform (534 columns) and the same on PERFORM.
 * The XDJ-1000MK2's anti-aliased system font (English, European languages, Russian; browse labels as [ARTIST] etc.;
   Japanese / Chinese / Korean and every CJK character stay in the 700's own fonts), its UTILITY row greys and its
   NEEDLE COUNTDOWN (NEEDLE LOCK touch point, green Bars count).
 * The screen at 30 fps (stock 20).
+* FINE TEMPO, switched together with BPM WITH TWO DECIMALS (the tap on the BPM box): while it is ON the pitch fader
+  sets the tempo in 0.01 % steps on every TEMPO RANGE; one step of the fader's A/D converter is about 0.012 / 0.02 /
+  0.032 / 0.2 % around the centre. The centre keeps stock's 0.00 band, so the centre detent reads 0.00 % as on a stock
+  player. While it is OFF (the default) the tempo is the stock one, bit for bit (0.02 / 0.05 / 0.05 / 0.5 % steps).
 * The MK2's INSTANT DOUBLES (SYNC "- INST.D.": hold it to load the master's track at the master's position; with sync
   off the copy follows the master in the background, SYNC unlit).
 * The rekordbox logo in white, "Ver 2.0 EVO" in the version text.
+* The rekordbox / LINK / USB source buttons one row taller each, the rekordbox button's top at the 30-row title bar's.
 
 **XDJ700 Shortcut Screen + Matching**
 * The XDJ-1000MK2's SHORTCUT screen: long press REKORDBOX opens it, BACK returns. Quick settings PHASE METER,
@@ -100,10 +105,10 @@ MY SETTINGS (stick-side): LOAD, SAVE, BACKGROUND COLOR, **WAVEFORM COLOR** (MONO
 
 ## Builds
 
-`zsh make.sh [full | no8hc | dsp | dspcpu | dspcpuflac | stock | all]` (default `all`, which does not include
-`dspcpuflac`). Each target has its own folder under `build/` with the UPD, the final app, `SHA256SUMS`, a `MANIFEST`
-(source hash, option values, check results, free flash) and the check reports. `build/BUILDS.log` gets one line per
-packed UPD.
+`zsh make.sh [full | no8hc | dsp | dspcpu | stock | all]` (default `all`). The release build is not in `all`: the root
+`build.sh` makes it and copies its UPD to `out/XDJ700M.UPD`. Each target has its own folder under `build/` with the
+UPD, the final app, `SHA256SUMS`, a `MANIFEST` (source hash, option values, check results, free flash) and the check
+reports. `build/BUILDS.log` gets one line per packed UPD.
 
 | Target | UPD | What is in it |
 | --- | --- | --- |
@@ -111,7 +116,7 @@ packed UPD.
 | `no8hc` | `build/no8hc/XDJ700M.UPD` | the same without the 8 hot cues and without PHASE METER STACKED: the stock row (A, B, C, REC, CALL) with the HOT CUE / BEAT JUMP toggle, and MK2 boxes for A–C |
 | `dsp`: **8 Hot Cue Preload** | `build/dsp/XDJ700M.UPD` | full + route B (stages 20..24): the XDJ-1000MK2's engine on the 700's own 9-slot DSP program. 24-bit WAV / AIFF play as 16 bit (stage 23); Key Shift's pitch shift runs on the route B DSP program (stage 24). No FLAC / ALAC |
 | `dspcpu`: **8 Hot Cue Preload + FLAC** | `build/dspcpu/XDJ700M.UPD` | dsp + FLAC and ALAC decoded on the 700's DSP the XDJ-1000MK2's way (stage 25): the MK2 code parses the file on the main CPU and feeds the compressed stream, a decoder module in the DSP's SDRAM decodes it. 16 / 24 bit, 44.1 / 48 kHz, mono or stereo. The main CPU decodes nothing. PHASE METER STACKED |
-| `dspcpuflac`: **the release, XDJ-700 2.0 EVO Firmware 1.0.1** | `build/dspcpuflac/XDJ700M.UPD` | dsp with FLAC decoded on the main CPU (libFLAC, "CPU FLAC") and handed to the engine as a regular 16-bit AIFF stream (24-bit sources are dithered to 16 bit); ALAC is refused (E-8305). No stage 25, no PHASE METER STACKED (PHASE METER TYPE 1 / TYPE 2 only, `TW_PM_STACKED=0`). This is the build the root `build.sh` and the web builder make. Its base chain (stages 1..19b with `TW_PM_STACKED=0`) is built in `build/dspcpuflac/base` and is checked, not packed |
+| the release build: **XDJ-700 2.0 EVO Firmware 1.0.2** | `out/XDJ700M.UPD` (made by the root `build.sh`) | dsp with FLAC decoded on the main CPU (libFLAC, "CPU FLAC") and handed to the engine as a regular 16-bit AIFF stream (24-bit sources are dithered to 16 bit); ALAC is refused (E-8305). No stage 25, no PHASE METER STACKED (PHASE METER TYPE 1 / TYPE 2 only, `TW_PM_STACKED=0`). This is the build the root `build.sh` and the web builder make. Its base chain (stages 1..19b with `TW_PM_STACKED=0`) is built in a `base` folder in its build folder and is checked, not packed |
 | `stock` | `build/stock/XDJ700M.UPD` | Pioneer's 1.15 MAIN part, byte for byte: back to stock |
 
 GATE CUE (UTILITY row, GATE button in HOT CUE mode) needs route B's engine: in full and no8hc the row is greyed and the
@@ -128,41 +133,46 @@ refuse` stops the build when a test-only switch, a research option at a non-defa
 
 | # | Project: script | What it does | Stacking option / placement |
 | --- | --- | --- | --- |
-| 1 | Tweaks: `build_hotcue.py` | HOT CUE COLOR + HOT CUE AUTO LOAD (UTILITY) | `HOTCUE_CLONE_BASE=0x093c0000` (`HOTCUE_CLONE_END=0x09400000`): the colour clones move out of the RGB PWV7 copy's RAM (0x09540000..). In full / dsp builds it is built without its ANLZ-block reader (`TW_COLOURS_FROM_LIST=1`): the colours come with the cue list |
+| 1 | Tweaks: `build_hotcue.py` | HOT CUE COLOR + HOT CUE AUTO LOAD (UTILITY) | `HOTCUE_CLONE_BASE=0x093c0000` (`HOTCUE_CLONE_END=0x09400000`): the color clones move out of the RGB PWV7 copy's RAM (0x09540000..). In full / dsp builds it is built without its ANLZ-block reader (`TW_COLOURS_FROM_LIST=1`): the colors come with the cue list |
 | 2 | 8 hot cues: `build_hc4.py` (not in no8hc) | 2 banks of 4 (A–D / E–H) on the stock DSP, LRU over the 3 slots, A–C highlight fix | `HC4_OVERVIEW=0`: no overview marker layer of its own, stage 14 draws every overview box (the overview drawer entry stays stock for it) |
 | 3 | Beat Jump: `build_mod.py` | HOT CUE / BEAT JUMP toggle, jump pads ◀◀1 ▶▶1 … ▶▶4 | `BJ_CHAIN`: its image lookup goes in front of stage 2's (full) or stage 1's continuation at 0x08b29714 (no8hc); its touch and refresh wrappers call the earlier ones; its image ids and pixels follow stage 2's. REC and the spare dash stay hidden by stage 2 |
 | 3b | Beat Jump: `build_range.py` | BEAT JUMP page 2 (8 / 16 / 32) and the [1 \| 2] page button (label nodes 141 / 142); jump table ×1 / ×8; HOT CUE mode's GATE button (`BJR_GATE=1`) | `BJR_CHAIN=<stage 3 syms>`: lookup, touch head and refresh in front of stage 3's; its page-2 pads are deltas on stage 3's pads, unpacked into its own RAM slot `BJR_SLOT` 0x09510000. Settings record byte 7 bit 7 |
 | 3c | Beat Jump: `build_arrows.py` | the NXS2's 1-beat arrows beside the phase meter on the main screen (node 56 of the main panel) | `BJA_CHAIN=<stage 3b syms>`; `BJA_CAVE`: code and images in the 0xFF runs of the 0x080f.... caves that no later stage uses; unpack slot `BJA_SLOT` 0x09500000 (RAM). The main screen's refresh entry and the touch head are chained in front of the installed ones |
-| 4–9 | Colored Waveforms: `build_rgb` .. `build_link` | RGB / 3Band detail, toggle, overview, PERFORM, `.2EX`, LINK | `RGB_BAND3`, `RGB_FCAVE`: the two far caves lie after the image. `RGB_RGBBUF=0x09300000`: the LINK RGB buffer goes above the longer image. `XDJ_BASE_PATCHED=1`. Stage 9 also holds the LINK track settings (a LINK track follows its source medium's WAVEFORM COLOR / PLAYHEAD POSITION, like the XDJ-1000MK2) and `LINK_C2` (C2-lite): `c2_init` on the boot pool word 0x08cb8970 takes ONE 0x420000 block from the edbmalloc pool at boot and rewrites the detail slot, the caps and the two renderer copies so colour detail waveforms reach the stock 60:00 stop. It is all-or-nothing: without the block the C1 layout stays (`C2_STATE` 0x094ff088 says which). A guard on the dbserver tag read (0x08d033d8) turns a dry pool into "no tag" instead of a freeze |
+| 4–9 | Colored Waveforms: `build_rgb` .. `build_link` | RGB / 3Band detail, toggle, overview, PERFORM, `.2EX`, LINK | `RGB_BAND3`, `RGB_FCAVE`: the two far caves lie after the image. `RGB_RGBBUF=0x09300000`: the LINK RGB buffer goes above the longer image. `XDJ_BASE_PATCHED=1`. Stage 9 also holds the LINK track settings (a LINK track follows its source medium's WAVEFORM COLOR / PLAYHEAD POSITION, like the XDJ-1000MK2) and `LINK_C2` (C2-lite): `c2_init` on the boot pool word 0x08cb8970 takes ONE 0x420000 block from the edbmalloc pool at boot and rewrites the detail slot, the caps and the two renderer copies so color detail waveforms reach the stock 60:00 stop. It is all-or-nothing: without the block the C1 layout stays (`C2_STATE` 0x094ff088 says which). A guard on the dbserver tag read (0x08d033d8) turns a dry pool into "no tag" instead of a freeze |
 | 10–13 | Tweaks: `build_phasemeter` / `build_qbv` / `build_wcp` / `build_brake` | PHASE METER TYPE, QUANTIZE BEAT VALUE, PLAYHEAD POSITION, VINYL BRAKE LENGTH | none: each takes the next free page |
-| 14 | Tweaks: `build_markers.py` | MK2 hot cue markers: letter boxes A–H on the overview and detail (A–C in no8hc) | full: `TW_HC8_SYMS=<stage 2 syms>` (the eight letters come from stage 2's cue table). It hooks the stock overview drawer entry itself (`mk_ovtramp`). `MARKERS_MK2GREEN`, `MARKERS_LOWROW`, `MARKERS_ZORDER`, `MARKERS_MK2CUES` (default 1): the MK2's greens, its lower overview row (deck-slot family), its draw order and its memory cue / cue point images, painted once at run time into RAM (see the RAM maps) |
+| 14 | Tweaks: `build_markers.py` | MK2 hot cue markers: letter boxes A–H on the overview and detail (A–C in no8hc) | full: `TW_HC8_SYMS=<stage 2 syms>` (the eight letters come from stage 2's cue table). It hooks the stock overview drawer entry itself (`mk_ovtramp`). `MARKERS_MK2GREEN`, `MARKERS_LOWROW`, `MARKERS_ZORDER`, `MARKERS_MK2CUES` (default 1): the MK2's greens, its lower overview row (deck-slot family), its draw order and its memory cue / cue point images, painted once at run time into RAM (see the RAM maps). The cue walk (both last knobs 1, s12 in front): the rasterizers' per-column cue calls are skipped and the post-pass walks the frame's cues once (`mk_walk`); s12's two window literals point at its `mk_qwd` / `mk_qwp` (declared CHAIN) |
 | 15 | Tweaks: `build_font.py` | MK2 system font; the main title bar, list header bar and right-hand panel in the font stage's 30-row layout ("option B") | none: next free page |
-| 15b | Tweaks: `build_needle.py` | NEEDLE COUNTDOWN | next free pages; its image ids 0x900..0x90c go through the image lookup in front of stage 1's colour hook |
+| 15b | Tweaks: `build_needle.py` | NEEDLE COUNTDOWN | next free pages; its image ids 0x900..0x90c go through the image lookup in front of stage 1's color hook |
 | 15c | Tweaks: `build_instd.py` | INSTANT DOUBLES | next free pages; the SYNC images 898..901 through the lookup in front of stage 15b's |
 | 15d | Tweaks: `build_fps.py` | SCREEN FRAME RATE: 30 fps fixed, no UTILITY row | next free page |
 | 15e | Tweaks: `build_rows.py` | UTILITY ROWS in the MK2's two alternating greys (image 0x357's pixels, in place) | none |
 | 15f | Tweaks: `build_version.py` | VERSION TEXT: "Ver 2.0 EVO" on the start-up screen and in UTILITY > VERSION No. | next free page (getter and text); the pool words 0x08dd2fec (start-up screen) and 0x08dd1a84 (UTILITY row) point at it. `VERSION_TEXT="..."` sets the text, `VERSION_UTILITY=0` keeps the UTILITY row stock |
 | 15g | Tweaks: `build_logo.py` | REKORDBOX LOGO: the mark and the letters of images 0x10e / 0x10f / 0x110 in pure white (CDJ-3000 look); pixels only, in place | none: no page, no hook |
-| 15h | Tweaks: `build_mono.py` | MONO WAVEFORM COLOR (UTILITY row, record byte 6 bits 0 / 4 / 5 / 6); recolours the blue look's five tables from the three blue renderers' memset pool words | next free page. Combined only. `RGB_MSCAVE` = the page after stage 15i |
+| 15h | Tweaks: `build_mono.py` | MONO WAVEFORM COLOR (UTILITY row, record byte 6 bits 0 / 4 / 5 / 6); recolors the blue look's five tables from the three blue renderers' memset pool words | next free page. Combined only. `RGB_MSCAVE` = the page after stage 15j (15i's page: 15j appends nothing) |
 | 15i | Tweaks: `build_gate.py --bjr <s03b syms> --engine none` | GATE CUE: UTILITY row, record bit (byte 5 bit 7, the chain head), the four PLAY wrappers | next free page. The gate engine is stage 20's own8 (route B) |
+| 15j | Tweaks: `build_tempo.py` | FINE TEMPO, switched on BPM WITH TWO DECIMALS (bit 0 of bp19's `VAR_BP`): the fader handler `FUN_08d49e68`'s steps table `0x080b7d50` = its clamp values, its two range blocks rewritten in place (79 halfwords). ON: the pitch fader in 0.01 % steps on every TEMPO RANGE, 0.00 while \|q\| < 2 / 5 / 5 / 50 (stock's zero band, position for position), else q. OFF: q rounded toward zero to a multiple of 2 / 5 / 5 / 50 = the stock tempo exactly (0.02 / 0.05 / 0.05 / 0.5 % steps). Each block's setting word holds a placeholder (fine steps) until bp19 writes `bp.VAR_BP` into it (owners.py CROSS) | none: no page, no hook, in place. `TW_TEMPO_FINE` (research, default 1; 0 = a no-op, refused here: the hook census would miss s15j's row). The panel's M16C is not touched |
 | 16 | Colored Waveforms: `build_mysettings.py` | the one MY SETTINGS engine (`lib/xdjtools/ms_engine.py`): [WAVEFORM COLOR], [PLAYHEAD POSITION], [PHASE METER TYPE] under BACKGROUND COLOR | `RGB_MSCAVE`. The only writer of the popup's three pool words. A LINK player's stick is read / written when you browse it; an unusable peer is a silent no-op |
-| 17 | Shortcut Screen: `build_shortcut.py` | the SHORTCUT screen, MATCHING, greying (`GREY_MK2`, `GREY_MK2_CATS`), PLAYHEAD tile (`SC_PH_PLACE`) | none: it finds and chains what is there. Its lookup goes in front of stage 1's colour hook (ids 0x800.., compressed), its touch handler in front of Beat Jump's. Its quick settings use the Tweaks variables found by `make.sh` (`SC_TW_*`) |
+| 17 | Shortcut Screen: `build_shortcut.py` | the SHORTCUT screen, MATCHING, greying (`GREY_MK2`, `GREY_MK2_CATS`), PLAYHEAD tile (`SC_PH_PLACE`) | none: it finds and chains what is there. Its lookup goes in front of stage 1's color hook (ids 0x800.., compressed), its touch handler in front of Beat Jump's. Its quick settings use the Tweaks variables found by `make.sh` (`SC_TW_*`) |
+| 17b | Tweaks: `build_srccol.py` | SOURCE BUTTONS: rekordbox / LINK / USB one row taller each, from the 30-row title bar's top (y 73) to the stock USB bottom (y 318), gaps kept; the 12 images 0x358..0x363 re-laid in place (one black row dropped, one plain row drawn twice), nav panel nodes 0 / 1 y, touch regions 5..7 | none: no page, no hook. After stage 17 (which relabels the rekordbox images); needs stage 15's title bar |
 | 18 | Filter: `build_filter.py` | TRACK FILTER core, the FILTER key | none: it finds the lookup head, the touch handler, the key table init and the list screen's enter function and chains them. Its top bar art is cut from the stock images (checked) |
 | 19 | Filter: `build_screen.py` | the TRACK FILTER screens (BPM KEY, MY TAG, info view) | `FILTER_RAM_END=0x09300000`. Last in the GUI chain: its panels go after the Shortcut Screen's (screens 6..8, display modes 25..27, UI modes 11..13), its lookup / touch / display-mode hooks in front of everything else. Unpack buffer SLOT 136 KB (`SPLIT_MAX` 0x28000) |
-| wd19 | Tweaks: `build_wide.py` | wide detail waveform: 534 columns at screen x 99..632 (the 1-beat arrows' outer edges), CENTER at x 365..367, LEFT 133; PERFORM's half waveform the same | writes into s04 / s07 / s12 / s14 (declared in `owners.py`). Marker strips in RAM 0x09517000, the copies row-major in its cave 0x080ff000. Output `stages/wd19_wide.bin` |
+| wd19 | Tweaks: `build_wide.py` | wide detail waveform: 534 columns at screen x 99..632 (the 1-beat arrows' outer edges), CENTER at x 365..367, LEFT 133; PERFORM's half waveform the same; in both rasterizers the beat-grid line loops call the color packer once per line and the per-column grid window scan is one clipped backward scan (`gs_scan`), pixel for pixel the stock drawing | writes into s04 / s07 / s12 / s14 (declared in `owners.py`). Marker strips in RAM 0x09517000 (their memsets 0 bytes: no reader since s14's cue walk), the copies row-major (32-bit moves 4 a loop) and `gs_scan` in its cave 0x080ff000. Output `stages/wd19_wide.bin` |
 | 19b | Key Shift: `build_keyshift.py` | KEY SHIFT, the GUI | its hooks go in front of the Filter's; its images in the Filter's SLOT, which it grows (`SLOT_EXT`); output `stages/ks19b_keyshift.bin` |
-| 19c | Key Shift: `build_keyshift_dsp.py` | KEY SHIFT, the pitch shift (full / no8hc: on the 700's own DSP program): the master tempo path's stretcher runs at speed / r on the source resampled by r; its code in the DSP program's 0xFF gap, 6 sites; MAIN sends the shift with the deck block writer's host-port writes | full writes `build/s19c_keyshift_dsp.bin` (no8hc: the final app). The dsp variants start from 19b and get the same pitch shift as stage 24 |
+| bp19 | Tweaks: `build_bpm2.py` | BPM WITH TWO DECIMALS, switched by a tap on the info bar's BPM box (record byte 5 bit 5, default OFF = the stock bottom half; applied in the next frame): ON = the BPM to hundredths, the overview row 16 px left, SYNC / MASTER 8 px wider, the BPM box 16 px wider | `BP_LOCK=<frames>` (default 0): the tap ignored after a switch. Next free page; its lookup, info-bar pass, touch and record hooks head their chains; output `stages/bp19_bpm2.bin`; `bp.VAR_BP` in its syms is the setting word for later stages; it writes `bp.VAR_BP` into 15j's two setting words (`--tempo`, built before it) |
+| 19c | Key Shift: `build_keyshift_dsp.py` | KEY SHIFT, the pitch shift (full / no8hc: on the 700's own DSP program): the master tempo path's stretcher runs at speed / r on the source resampled by r; its code in the DSP program's 0xFF gap, 7 sites (both block puller calls); MAIN sends the shift with the deck block writer's host-port writes | full writes `build/s19c_keyshift_dsp.bin` (no8hc: the final app). The dsp variants start from 19b and get the same pitch shift as stage 24 |
 | 20 | DSP mod: `src/mk2core/transplant.py` | the XDJ-1000MK2 engine (route B): the MK2's DJcont code on the 700, own8 (own deck slot per hot cue), hot cue carry-over, the GATE CUE engine, quantized beat jump, CONTINUE | start from 19b. `MK2CORE_DSP=0x09300000` (pinned), `MK2CORE_HC4_SYMS` = stage 2's syms, `MK2CORE_BJR_SYMS`, `MK2CORE_QV` = stage 11's QUANTIZE BEAT VALUE word. dspcpu: `MK2CORE_FLAC=1 MK2CORE_ALAC=1` (the MK2's own FLAC / ALAC code, its heap the tail of the MP4 OS pool block). dsp: `MK2CORE_FWDWALK` / `MK2CORE_BACKWALK` forced to 0 (no CPU lossless) |
 | 21 | DSP mod: `routeb.py` | route B: the 700's own 9-slot DSP program (port8) with the shared-memory layout translated | the DSP program is read once by the start-up uploader from 0x09300000 and cleared right after |
 | 22 | DSP mod: `failsafe.py` | safety net: a DSP that does not start enters the emergency updater (USB recovery), not a dead player | |
-| 23 | DSP mod: `cpudec/build_cpudec.py` | audio file front end inside the image, after the safety net | dsp / dspcpu: 24-bit WAV / AIFF as 16 bit (`CPUDEC_PASS_FLAC=1` in dspcpu: a FLAC file goes to the engine raw). dspcpuflac: `CPUDEC_LOSSLESS=1`, libFLAC on the SH-4 (FLAC + 24-bit PCM as 16-bit AIFF) |
-| 24 | Key Shift: `build_keyshift_dsp.py` | the pitch shift on the route B DSP program, sent by the engine's deck block writer | the final app of dsp and dspcpuflac |
+| 23 | DSP mod: `cpudec/build_cpudec.py` | audio file front end inside the image, after the safety net | dsp / dspcpu: 24-bit WAV / AIFF as 16 bit (`CPUDEC_PASS_FLAC=1` in dspcpu: a FLAC file goes to the engine raw). The release build: `CPUDEC_LOSSLESS=1`, libFLAC on the SH-4 (FLAC + 24-bit PCM as 16-bit AIFF) |
+| 24 | Key Shift: `build_keyshift_dsp.py` | the pitch shift on the route B DSP program, sent by the engine's deck block writer | the final app of dsp and the release build |
 | 25 | DSP mod: `lldsp/build_lldsp.py` | FLAC / ALAC on the 700's own DSP: decoder hooks behind Key Shift's code and the module written to DSP SDRAM 0xc1f40000 during the start-up upload | dspcpu only. No DSP bootstrap / start-up / EMIF / SDRAM / PLL / MAR / cache change |
 | 26 | Tweaks: `build_stacked.py --stock <stock app>` | PHASE METER STACKED: the other linked decks' waveforms stacked in the phase meter area; the third PHASE METER value (TYPE 1 / TYPE 2 / STACKED) | full (after 19c) and dspcpu (after 25) only. One C module in the zero gap 0x092f4000..0x092fc000 (`KS_LIMIT` up; full: the file is extended with zeros to 0x092fc000), hooks in front of the MAIN refresh in the Filter's screen-table copy, `TOUCH_LIT` (after Key Shift's touch) and the DbCli dispatcher word 0x08b7ab58. No DSP byte |
 
 The real build options (the caller may set them; their values go into every MANIFEST as `knob` lines) are listed in
 `src/check_env.py` (`KNOBS`), for example `VERSION_TEXT`, `VERSION_UTILITY`, `PERFORM_ROWS`, `MARKERS_*`, `LINK_C2`,
-`MK2CORE_CARRY`. The toolchain paths `SH_TC` (SH compiler) and `C6X_TC` (C6x compiler) are also read there; use a
+`MK2CORE_CARRY`. The toolchain paths `SH_TC` (SH compiler) and `C6X_TC` (C6x compiler) are also read there: unset,
+the build uses `tools/toolchain/sh-elf/bin` / `tools/toolchain/tic6x-elf/bin` of this source, else `sh-elf-gcc` /
+`tic6x-elf-gcc` on `PATH` (`tools/toolchain/README.md`); use a
 Python with Pillow and capstone (`PY=...`).
 
 ## Where things are
@@ -173,12 +183,12 @@ Python with Pillow and capstone (`PY=...`).
   (from 0x091bd800), then the Colored Waveforms far caves (`RGB_BAND3`, `RGB_FCAVE`), the Tweaks pages, the Shortcut
   Screen, the Filter core and screens, Key Shift. A stage that adds a page moves every later stage up one page.
 * **Low caves in the stock image** (0xFF runs between 0x080f4000 and 0x08100000): Beat Jump code, the 1-beat arrows
-  (first fit between the other caves), phase meter, hot cue colour, 8 hot cues code, and the Colored Waveforms'
+  (first fit between the other caves), phase meter, hot cue color, 8 hot cues code, and the Colored Waveforms'
   detail / toggle / overview / PERFORM / LINK caves. The detail cave keeps only entry, finish, config and refresh
   (0x080fc000..0x080fc300 with its reserve), the WAVEFORM COLOR toggle 0x080fc300..0x080fc470, the overview
   0x080fd002..0x080fe000, the PERFORM cave 0x080fe000..0x080fe200 (with its reserve), the LINK cave
   0x080fe200..0x080fe900, the CC / CC7 state blocks 0x080fff00..0x080fff80. `check_combined.py` [9] fails when a
-  Beat Jump arrows cave run or allocation overlaps a colour area.
+  Beat Jump arrows cave run or allocation overlaps a color area.
 * **Main title bar and panels** (font stage): the main title bar's 688 x 30 slot, the list header bar's slot (ids
   0x328 / 0x3e1..0x3f2, list panel node 67), the right-hand panel's 360 x 246 slot (0x3c2, node 31) and the Filter's
   funnel bar are written at run time inside the stock main bars' pixel memory (0x084b7870..0x08509290), which nothing
@@ -198,21 +208,21 @@ Python with Pillow and capstone (`PY=...`).
 
 The RAM map is generated, not written by hand: `src/ram_map.py <variant>` builds it from the stage syms, make.sh's RAM
 settings and route B's symbols, checks it (runtime regions pairwise disjoint, above the image proper and below BSS
-0x09600000; the dsp variants' DSP program boot-only and below the colour clones; every RAM number in any stage's syms
+0x09600000; the dsp variants' DSP program boot-only and below the color clones; every RAM number in any stage's syms
 inside a region, else "classify") and writes the table to `build/RAM_MAP_full.md`, `build/dspcpu/RAM_MAP_dspcpu.md`
 (and the same for the other variants) on every build. `--readme` (make.sh passes it) fails when the tables below
 differ from the generated ones; paste the generated table here when a stage changes. The MANIFEST gets the line
 `t41 RESULT ram_map ...`. The two tables as generated:
 
 **full**
-Generated by `src/ram_map.py full --markdown` from the stage syms of the last build. Image proper ends at 0x92e01b4; BSS starts at 0x9600000.
+Generated by `src/ram_map.py full --markdown` from the stage syms of the last build. Image proper ends at 0x92f1044; BSS starts at 0x9600000.
 
 | from | to | size | owner | kind | what |
 |---|---|---|---|---|---|
-| `0x08000000` | `0x092e01b4` | 19,792,308 | stages | image | the app image proper (stage areas: check_owners.py) |
+| `0x08000000` | `0x092f1044` | 19,861,572 | stages | image | the app image proper (stage areas: check_owners.py) |
 | `0x092f4000` | `0x092fc000` | 32,768 | s26 | runtime | PHASE METER STACKED module: code + state + reserve (T6-12, loaded with the image; KS_LIMIT .. FILTER_RAM_END) |
 | `0x09300000` | `0x093c0000` | 786,432 | s09 | runtime | LINK detail + RGB overview buffer (PWV5 or PWV7 + PWV4 caps) - the detail part C1 layout / C2 fallback; PWV4 in both |
-| `0x093c0000` | `0x09400000` | 262,144 | s01 | runtime | HOT CUE colour clones (HOTCUE_CLONE_BASE..END) |
+| `0x093c0000` | `0x09400000` | 262,144 | s01 | runtime | HOT CUE color clones (HOTCUE_CLONE_BASE..END) |
 | `0x09400000` | `0x09420000` | 131,072 | s06 | runtime | overview scratch + staging (STAGE 0x9410000 + 7200) |
 | `0x09420000` | `0x094fe000` | 909,312 | s04 | runtime | RGB PWV5 copy (BUF5 + ROOM5) - C1 layout / C2 fallback |
 | `0x094fe000` | `0x094fe058` | 88 | s09 | runtime | LINK fetch locals SCR / SCR2 |
@@ -233,15 +243,15 @@ Generated by `src/ram_map.py full --markdown` from the stage syms of the last bu
 | `0x09540000` | `0x095fc000` | 770,048 | s04 | runtime | RGB PWV7 copy (BUF7 + ROOM7) - C1 layout / C2 fallback |
 | `0x095fc000` | `0x09600000` | 16,384 | s09 | runtime | LINK 3Band overview slot (PWV6 cap) |
 | `0x0a4fbae4` | `0x0a4fbb08` | 36 | s09 | pool | edbmalloc pool object: c2_init takes ONE 0x420000 block from its arena at boot (C2: detail slot + PWV5 / PWV7 renderer copies), the address in C2_STATE+4; C1 rows above = the fallback |
-Free gaps (runtime): `0x92e01b4..0x92f4000` (81,484 B), `0x92fc000..0x9300000` (16,384 B), `0x94fe058..0x94ff000` (4,008 B), `0x94ff0b8..0x94ff100` (72 B), `0x94ff1b0..0x9500000` (3,664 B), `0x950ddf0..0x9510000` (8,720 B), `0x95142a0..0x9514300` (96 B), `0x9516ee0..0x9517000` (288 B), `0x951aed0..0x9520000` (20,784 B), `0x9520e10..0x9521000` (496 B), `0x9521708..0x9522000` (2,296 B), `0x952a700..0x952b000` (2,304 B), `0x952b010..0x952c000` (4,080 B), `0x952dd80..0x9540000` (74,368 B)
+Free gaps (runtime): `0x92f1044..0x92f4000` (12,220 B), `0x92fc000..0x9300000` (16,384 B), `0x94fe058..0x94ff000` (4,008 B), `0x94ff0b8..0x94ff100` (72 B), `0x94ff1b0..0x9500000` (3,664 B), `0x950ddf0..0x9510000` (8,720 B), `0x95142a0..0x9514300` (96 B), `0x9516ee0..0x9517000` (288 B), `0x951aed0..0x9520000` (20,784 B), `0x9520e10..0x9521000` (496 B), `0x9521708..0x9522000` (2,296 B), `0x952a700..0x952b000` (2,304 B), `0x952b010..0x952c000` (4,080 B), `0x952dd80..0x9540000` (74,368 B)
 
 
 **dspcpu**
-Generated by `src/ram_map.py dspcpu --markdown` from the stage syms of the last build. Image proper ends at 0x92e01b4; BSS starts at 0x9600000.
+Generated by `src/ram_map.py dspcpu --markdown` from the stage syms of the last build. Image proper ends at 0x92f1044; BSS starts at 0x9600000.
 
 | from | to | size | owner | kind | what |
 |---|---|---|---|---|---|
-| `0x08000000` | `0x092e01b4` | 19,792,308 | stages | image | the app image proper (stage areas: check_owners.py) |
+| `0x08000000` | `0x092f1044` | 19,861,572 | stages | image | the app image proper (stage areas: check_owners.py) |
 | `0x08be8d70` | `0x08c1c640` | 211,152 | s20 | dead-ram | route B RAM block (MK2 context, own8, greg, carry) |
 | `0x08c061f4` | `0x08c062cc` | 216 | s20 | dead-ram | slot9 T9: the 9-slot renew table (MK2 0x0c7a4614) |
 | `0x08c062cc` | `0x08c062e4` | 24 | s20 | dead-ram | slot9 T9 pad: reserved zero (the copied walk reads 10 entries) |
@@ -258,7 +268,7 @@ Generated by `src/ram_map.py dspcpu --markdown` from the stage syms of the last 
 | `0x09300000` | `0x0936cc30` | 445,488 | s20/s21 | boot-only | DSP program for the start-up upload (port8) |
 | `0x09300000` | `0x093c0000` | 786,432 | s09 | runtime | LINK detail + RGB overview buffer (PWV5 or PWV7 + PWV4 caps) - the detail part C1 layout / C2 fallback; PWV4 in both |
 | `0x0936cc30` | `0x0937bbec` | 61,372 | s25 | boot-only | DSP lossless module (61312 B -> DSP SDRAM 0xc1f40000) + ll_up, written during the start-up upload |
-| `0x093c0000` | `0x09400000` | 262,144 | s01 | runtime | HOT CUE colour clones (HOTCUE_CLONE_BASE..END) |
+| `0x093c0000` | `0x09400000` | 262,144 | s01 | runtime | HOT CUE color clones (HOTCUE_CLONE_BASE..END) |
 | `0x09400000` | `0x09420000` | 131,072 | s06 | runtime | overview scratch + staging (STAGE 0x9410000 + 7200) |
 | `0x09420000` | `0x094fe000` | 909,312 | s04 | runtime | RGB PWV5 copy (BUF5 + ROOM5) - C1 layout / C2 fallback |
 | `0x094fe000` | `0x094fe058` | 88 | s09 | runtime | LINK fetch locals SCR / SCR2 |
@@ -280,7 +290,7 @@ Generated by `src/ram_map.py dspcpu --markdown` from the stage syms of the last 
 | `0x09540000` | `0x095fc000` | 770,048 | s04 | runtime | RGB PWV7 copy (BUF7 + ROOM7) - C1 layout / C2 fallback |
 | `0x095fc000` | `0x09600000` | 16,384 | s09 | runtime | LINK 3Band overview slot (PWV6 cap) |
 | `0x0a4fbae4` | `0x0a4fbb08` | 36 | s09 | pool | edbmalloc pool object: c2_init takes ONE 0x420000 block from its arena at boot (C2: detail slot + PWV5 / PWV7 renderer copies), the address in C2_STATE+4; C1 rows above = the fallback |
-Free gaps (runtime): `0x92e01b4..0x92f4000` (81,484 B), `0x92fc000..0x9300000` (16,384 B), `0x94fe058..0x94ff000` (4,008 B), `0x94ff0b8..0x94ff100` (72 B), `0x94ff1b0..0x9500000` (3,664 B), `0x950ddf0..0x9510000` (8,720 B), `0x95142a0..0x9514300` (96 B), `0x9516ee0..0x9517000` (288 B), `0x951aed0..0x9520000` (20,784 B), `0x9520e10..0x9521000` (496 B), `0x9521708..0x9522000` (2,296 B), `0x952a700..0x952b000` (2,304 B), `0x952b010..0x952c000` (4,080 B), `0x952dd80..0x9530000` (8,832 B), `0x9539ce0..0x9540000` (25,376 B)
+Free gaps (runtime): `0x92f1044..0x92f4000` (12,220 B), `0x92fc000..0x9300000` (16,384 B), `0x94fe058..0x94ff000` (4,008 B), `0x94ff0b8..0x94ff100` (72 B), `0x94ff1b0..0x9500000` (3,664 B), `0x950ddf0..0x9510000` (8,720 B), `0x95142a0..0x9514300` (96 B), `0x9516ee0..0x9517000` (288 B), `0x951aed0..0x9520000` (20,784 B), `0x9520e10..0x9521000` (496 B), `0x9521708..0x9522000` (2,296 B), `0x952a700..0x952b000` (2,304 B), `0x952b010..0x952c000` (4,080 B), `0x952dd80..0x9530000` (8,832 B), `0x9539ce0..0x9540000` (25,376 B)
 
 ## Checks (all in make.sh)
 
@@ -292,8 +302,8 @@ Every build runs these. A failed check stops the build before the UPD is packed.
   fails the build until it is classified. `check_env.py knobs` writes the real options into the MANIFEST.
 * **Shared tools.** `../lib/bin/build.sh` builds the tools from source; `../lib/tests/run.sh --fast` checks the shared
   tools in `../lib/xdjtools` (assembler, interpreter, image compressor, packers) against their former copies.
-* **Build-wide checks** on every variant's whole stage list (`src/owners.py` `ENFORCE`: full, dspcpu and dspcpuflac
-  fail the build, no8hc and dsp print their result until they are built from current sources and their snapshot is
+* **Build-wide checks** on every variant's whole stage list (`src/owners.py` `ENFORCE`: full, dspcpu and the release
+  build fail the build, no8hc and dsp print their result until they are built from current sources and their snapshot is
   reviewed). Reports are in `<out>/t41_*.txt`, RESULT lines in the MANIFEST.
   * `src/check_owners.py <variant>`: stage ownership. Every byte a stage changes lies in its own area (past its input's
     end, or claimed from its own syms), in stock 0xFF cave space nobody owns, at a declared stock site
@@ -309,21 +319,21 @@ Every build runs these. A failed check stops the build before the UPD is packed.
   * dsp variants: `reloc_scan.py` (DSP-mod project, also inside `verify_own8`) on the final app: the P8 record cache
     relocation (every literal into / around the old cache, tracked to the field it reaches) and the MK2 relocation
     residue (no unrelocated MK2 code address in the copied core; the dead MK2 runs are MK2 byte for byte with their
-    guard and no referrer). dspcpu and dspcpuflac also run `src/test_owners.py`: planted mutants, each must fail.
-  * The colour verifiers get `--syms` (s04 / s06 / s09): their hard-coded RAM / cave constants must equal the syms.
+    guard and no referrer). dspcpu and the release build also run `src/test_owners.py`: planted mutants, each must fail.
+  * The color verifiers get `--syms` (s04 / s06 / s09): their hard-coded RAM / cave constants must equal the syms.
 * **`src/check_combined.py`** (full variant, stage outputs): what no single project's test can see.
   * [1] Stage overlaps: a byte rewritten by a later stage must be a declared chain word (a pool word or literal the
     later stage re-hooks, keeping the earlier hook as its continuation).
-  * [2] The layout: image end below the moved LINK buffer, the colour clones in their RAM block, the RGB far caves after
+  * [2] The layout: image end below the moved LINK buffer, the color clones in their RAM block, the RGB far caves after
     the image, no code or data of one stage inside another stage's block.
-  * [3] The real image lookup for all ids through the whole chain (Filter screens, Filter core, Shortcut Screen, colour
+  * [3] The real image lookup for all ids through the whole chain (Filter screens, Filter core, Shortcut Screen, color
     hook, BEAT JUMP page, Beat Jump, 8 hot cues, stock): the 1019 stock ids return the stock images (except the
-    relabelled rekordbox button and the narrowed top bar), every project's ids return that project's images, the
-    rekordbox logo pictures are the white ones, any other id returns 0.
+    relabelled rekordbox button, the source buttons one row taller and the narrowed top bar), every project's ids
+    return that project's images, the rekordbox logo pictures are the white ones, any other id returns 0.
   * [4] The touch chain (Filter screens, FILTER key, Shortcut Screen, arrows, BEAT JUMP page, wrappers). [5] The PERFORM
     refresh chain: node visibility in both modes, page 2's pad images, the page button.
   * [6] MY SETTINGS rows (the real chained hooks), [6b] the one MY SETTINGS engine. [7] UTILITY rows and their order.
-    [8] SHORTCUT quick settings and PLAYHEAD drive the Tweaks stages' own variables. [9] The colour stages' reserves
+    [8] SHORTCUT quick settings and PLAYHEAD drive the Tweaks stages' own variables. [9] The color stages' reserves
     against the Beat Jump arrows' cave runs. [10] MONO WAVEFORM COLOR.
 * **The projects' own interpreter tests**, run on the final app or the stage output:
   * 8 hot cues: `verify_ov` (`--hc4-overview=0`), `verify_padstate`, `verify_delete`, `verify_ident`, `verify_unpack`.
@@ -333,7 +343,7 @@ Every build runs these. A failed check stops the build before the UPD is packed.
     `verify_mode_byte`, `verify_blue`. The same again with the LINK track settings (`RGB_VERIFY_TRK=1`).
   * Tweaks: `verify_hotcue`, `verify_phasemeter`, `verify_qbv`, `verify_wcp`, `verify_brake`, `verify_markers`,
     `verify_font`, `verify_needle`, `verify_instd`, `verify_fps`, `verify_rows`, `verify_version`, `verify_logo`,
-    `verify_mono`, `verify_gate`, `verify_dup`, `verify_wide`, `verify_stacked`.
+    `verify_srccol`, `verify_mono`, `verify_gate`, `verify_tempo`, `verify_dup`, `verify_wide`, `verify_stacked`.
   * Shortcut Screen: `verify_panel`, `verify_mode`, `verify_touch`, `verify_catmask`, `verify_ctx`, `verify_matching`.
   * Filter: `verify_tap`, `verify_info`, `verify_touch`, `verify_strips`. Key Shift: `verify_keyshift`,
     `verify_keyshift_dsp`.
@@ -358,7 +368,7 @@ Every build runs these. A failed check stops the build before the UPD is packed.
 
 * full and no8hc run on the stock DSP: only the last 3 pressed hot cues jump instantly, the others take the DSP
   pre-roll (about 100 ms). The dsp variants pre-roll all 8.
-* The release build (`dspcpuflac`) decodes FLAC on the main CPU: 16 / 24 bit FLAC and 24-bit PCM play as 16 bit, ALAC
+* The release build (root `build.sh`) decodes FLAC on the main CPU: 16 / 24 bit FLAC and 24-bit PCM play as 16 bit, ALAC
   is refused (E-8305). `dspcpu` decodes FLAC and ALAC on the DSP. `dsp` has neither.
 * GATE CUE works on the dsp variants only.
 * The open items of each project are in that project's README.

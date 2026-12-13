@@ -12,8 +12,9 @@ routines around them are stubbed.
     images at the MK2's x 352 (width kept, redraw flag of the kind-0x14 ancestor) or at the stock 408 while the A.CUE box is
     visible, nothing written once in place; no screen = stock only
   * the Utility row: 19 records, ours 3rd (under LOAD LOCK) with the four MK2 values, getter / setter = 3 - v
-  * storage: packer byte 5 bits 3..5 of the current record buffer (others kept), unpacker (r5 = 0 or a bad value: 1 Beat),
-    both chained with registers intact
+  * storage: packer byte 5 bits 3..4 of the current record buffer (others kept: bit 5 is BPM WITH TWO DECIMALS'),
+    unpacker (r5 = 0: 1 Beat; bit 5 ignored), both chained with registers intact; a mutant with the old clear mask 0xc7
+    (bit 5 cleared on every pack) must fail
   * MY SETTINGS fields: MF_tab = the field table (QUANTIZE BEAT VALUE word QV, HOT CUE AUTO LOAD /
     HOT CUE COLOR = stage 1's AUTOLD / ST, from TW_HC_SYMS when given); SAVE tail: body +0x18 / +0x19 / +0x1a = the MK2
     codes (QV 0x80 | v; AUTO LOAD 0x80 OFF / 0x81 ON / 0x82 rekordbox SETTING; COLOR 0x80 | ST), nothing else written, r7
@@ -353,21 +354,41 @@ check(L['qb_set'] in pool_vals(COMMIT, 0x28) and 0x08cf43ec not in pool_vals(COM
 
 # ================================================================================================ storage
 print("storage")
-for idx in (0, 1):
-    for v in range(4):
-        for old in (0x00, 0xff, 0x04, 0x38):
-            c = cpu()
-            c.poke32(REC_IDX, idx)
-            c.wb(REC_BUF + idx * 40 + 5, old)
-            c.poke32(QV, v)
-            got = {}
-            stub(c, CH['pack'], lambda cc: got.update(r4=cc.r[4], r5=cc.r[5], kept=kept(cc), sp=cc.r[15]))
-            c.call(L['qb_pack'], (0x1111, 0x2222))
-            b = c.rb(REC_BUF + idx * 40 + 5)
-            check(b == (old & 0xc7) | v << 3 and got.get('r4') == 0x1111 and got.get('r5') == 0x2222 and got.get('kept'),
-                  f"pack idx {idx} v{v} old {old:#x} -> {b:#x}")
+
+
+def pack_cases(image):
+    """the packer on every index / value / old byte: [(ok, message)]"""
+    out = []
+    for idx in (0, 1):
+        for v in range(4):
+            for old in (0x00, 0xff, 0x04, 0x38, 0x20, 0xdf):
+                c = CPU(bytearray(image))
+                for i, x in SENT.items():
+                    c.r[i] = x
+                c.r[15] = 0x0fff0000
+                c.poke32(REC_IDX, idx)
+                c.wb(REC_BUF + idx * 40 + 5, old)
+                c.poke32(QV, v)
+                got = {}
+                stub(c, CH['pack'], lambda cc: got.update(r4=cc.r[4], r5=cc.r[5], kept=kept(cc), sp=cc.r[15]))
+                c.call(L['qb_pack'], (0x1111, 0x2222))
+                b = c.rb(REC_BUF + idx * 40 + 5)
+                out.append((b == (old & 0xe7) | v << 3 and got.get('r4') == 0x1111 and got.get('r5') == 0x2222 and
+                            got.get('kept'), f"pack idx {idx} v{v} old {old:#x} -> {b:#x} (bit 5 and the others kept)"))
+    return out
+
+
+for ok_, msg_ in pack_cases(IMG):
+    check(ok_, msg_)
+# the mutant: the old clear mask 0xc7 (bits 3..5) in qb_pack must fail some case
+_m = [a for a in range(L['qb_pack'], L['qb_pack'] + 0x40, 2) if u16(a) == 0xc9e7]
+check(len(_m) == 1, f"qb_pack holds one `and #0xe7,r0` {[hex(a) for a in _m]}")
+if len(_m) == 1:
+    _mi = bytearray(IMG)
+    struct.pack_into('<H', _mi, _m[0] - B, 0xc9c7)
+    check(not all(ok_ for ok_, msg_ in pack_cases(bytes(_mi))), "mutant `and #0xc7` (clears bit 5) caught")
 for flag in (0, 1):
-    for b5 in (0x00, 0x04, 0x08, 0x10, 0x18, 0x20, 0x3c, 0xc7, 0xff):
+    for b5 in (0x00, 0x04, 0x08, 0x10, 0x18, 0x20, 0x28, 0x38, 0x3c, 0xc7, 0xff):
         c = cpu()
         rec = 0x0ffc0000
         c.wb(rec + 5, b5)
@@ -375,8 +396,7 @@ for flag in (0, 1):
         got = {}
         stub(c, CH['unpack'], lambda cc: got.update(r4=cc.r[4], r5=cc.r[5], kept=kept(cc)))
         c.call(L['qb_unpack'], (rec, flag))
-        v = (b5 >> 3) & 7
-        want = (v if v <= 3 else 0) if flag else 0
+        want = (b5 >> 3) & 3 if flag else 0
         check(c.peek32(QV) == want and got.get('r4') == rec and got.get('r5') == flag and got.get('kept'),
               f"unpack flag {flag} byte5 {b5:#x} -> v{c.peek32(QV)} (want {want})")
 # ================================================================================================ MY SETTINGS fields

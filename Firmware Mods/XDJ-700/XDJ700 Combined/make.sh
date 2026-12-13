@@ -72,7 +72,9 @@
 #                                              PLAYHEAD POSITION, VINYL BRAKE LENGTH (each on the next free 4 KB page)
 #   14  Tweaks           build_markers.py      MK2 HOT CUE MARKERS: all 8 cues (full, TW_HC8_SYMS: stage 2's cue table; the
 #                                              stage hooks the stock overview drawer entry itself, mk_ovtramp, as in
-#                                              no8hc) or the stock A-C (no8hc)
+#                                              no8hc) or the stock A-C (no8hc); the cue walk: the stock per-column cue
+#                                              routines are no longer called (s12's window literals -> mk_qwd / mk_qwp),
+#                                              the post-pass walks the frame's cues once (mk_walk)
 #   15  Tweaks           build_font.py         MK2 SYSTEM FONT: the MK2's anti-aliased Latin font for the Latin / Cyrillic
 #                                              languages, the browse labels' brackets the MK2's, every CJK character the 700's
 #   15b Tweaks           build_needle.py       NEEDLE COUNTDOWN: the XDJ-1000MK2's needle countdown (NEEDLE LOCK touch point,
@@ -101,6 +103,16 @@
 #   15i Tweaks           build_gate.py         GATE CUE: the UTILITY row (under QUANTIZE BEAT VALUE, above MONO), the record
 #                                              bit (byte 5 bit 7, the chain head) and the four PLAY wrappers, on stage 3b's
 #                                              words; --engine none: the gate engine is stage 20's own8 on route B
+#   15j Tweaks           build_tempo.py        FINE TEMPO, run-time on BPM WITH TWO DECIMALS (bp19's VAR_BP): ON = the pitch
+#                                              fader in 0.01 % steps on every TEMPO RANGE outside the stock 0.00 band at the
+#                                              centre, OFF = the exact stock steps (0.02 / 0.05 / 0.05 / 0.5 %): the fader
+#                                              handler FUN_08d49e68's steps table = its clamp table, its two range blocks
+#                                              rewritten in place (ON: |q| < {2,5,5,50}[range] -> 0, else q; OFF: q rounded
+#                                              toward zero to a multiple of {2,5,5,50}[range] = the stock value; 79
+#                                              halfwords + 16 table bytes, no hook, nothing appended). Each block's VAR_BP
+#                                              word holds a placeholder (fine steps) until stage bp19 writes bp.VAR_BP into
+#                                              it (--tempo, owners.py CROSS). TW_TEMPO_FINE=0, a no-op, is refused by
+#                                              check_env here. The panel's M16C is never touched
 #   16  Colored Waveforms build_mysettings.py  the one MY SETTINGS engine (lib/xdjtools/ms_engine.py, the MK2's id-driven
 #                                              engine): [WAVEFORM COLOR], [PLAYHEAD POSITION], [PHASE METER TYPE] under
 #                                              BACKGROUND COLOR, the only writer of the popup's three pool words (s10 / s12
@@ -110,6 +122,9 @@
 #   17  Shortcut Screen  build_shortcut.py     the XDJ-1000MK2's SHORTCUT screen (long press REKORDBOX, BACK returns; PLAYHEAD
 #                                              in the media panel right of SAVE, SC_PH_PLACE): its quick settings drive the
 #                                              Tweaks stages, WAVEFORM COLOR Colored Waveforms'
+#   17b Tweaks           build_srccol.py       SOURCE BUTTONS: rekordbox / LINK / USB one row taller each, the rekordbox top at
+#                                              the 30-row title bar's (stage 15), the USB bottom kept; the 12 images re-laid in
+#                                              place (after stage 17: it relabels the rekordbox ones), nav nodes, touch 5..7
 #   18  Filter           build_filter.py       TRACK FILTER, the core: the FILTER key in the top bar (tap on / off in
 #                                              [TRACK], long press the edit screens), the list's funnel and count, loading
 #                                              from a filtered list; its image lookup / touch / key init in front
@@ -120,9 +135,12 @@
 #                                              columns wide, screen x 99..632 (the 1-beat arrows' outer edges; stock 500 at
 #                                              116..615), same pixels per beat, CENTER at the playhead x 365..367 as stock,
 #                                              LEFT 133 (the CDJ-3000's 25 %); canvas rows 0x430, the marker strips in RAM
-#                                              0x09517000, the copies row-major in its cave 0x080ff000; writes into s04 /
-#                                              s07 / s12 / s14 (owners.py CROSS). stages/wd19_wide.bin: outside
-#                                              check_combined's s<nn>_ names, like ks19b
+#                                              0x09517000 (memsets 0 bytes: no reader since s14's cue walk), the copies
+#                                              row-major in its cave 0x080ff000 (32-bit moves 4 a loop); in both
+#                                              rasterizers the grid line loops call the colour packer once per line and
+#                                              the grid window scan is gs_scan in the same cave (the stock pixels);
+#                                              writes into s04 / s07 / s12 / s14 (owners.py CROSS). stages/wd19_wide.bin:
+#                                              outside check_combined's s<nn>_ names, like ks19b
 #   19b Key Shift        build_keyshift.py     KEY SHIFT, the GUI: the TRANSPORT / KEY SHIFT toggle under PERFORM, the KEY
 #                                              SHIFT view (full-size waveform, the key shift row in the hot cue row, MASTER
 #                                              TEMPO button), the shifted key in the title bar; its hooks in front of the
@@ -130,11 +148,27 @@
 #                                              load handler), its images in the Filter's SLOT. check_combined.py checks the
 #                                              Filter-final app (stage 19); Key Shift's own verify_keyshift.py checks that
 #                                              only its hooks differ from it.
+#   bp19 Tweaks          build_bpm2.py         BPM WITH TWO DECIMALS, switched by a tap on the BPM box (its head in front of
+#                                              the touch chain; settings record byte 5 bit 5, bp_pack / bp_unpack at the
+#                                              head of the record chain; default OFF = the stock bottom half, every node
+#                                              record / touch word / plane immediate of the image stock). ON, applied by
+#                                              the info-bar pass in the next frame: the overview row 16 px left (the
+#                                              ruler, the badges, the overview's plane objects - moved by the stock mover,
+#                                              later creates through its wrapped create / move literals, stage 15b's
+#                                              needle literal too (owners.py CROSS) - touch #13; the row above keeps its
+#                                              stock x), SYNC / MASTER 8 px wider, the BPM box 16 px wider, BPM x 100 from
+#                                              the formatter's product in a post-pass behind stage 11's info-bar wrapper.
+#                                              The wide images and the ".d" images (point + first decimal) made at build
+#                                              time, stored compressed and unpacked by an own lookup entry (cut back to the
+#                                              stock width while OFF). stages/bp19_bpm2.bin: outside check_combined's
+#                                              s<nn>_ names; its syms carry Key Shift's on (19c / 24 read them), END moved
+#                                              to its area's end; its VAR_BP is the setting word for later stages, and it
+#                                              writes VAR_BP into stage 15j's two words (FINE TEMPO, built before it)
 #   19c Key Shift        build_keyshift_dsp.py KEY SHIFT, the pitch shift (full / no8hc: the 700's own DSP program): the master
 #                                              tempo path's stretcher runs at speed / r on the source resampled by r (its
-#                                              code in the DSP program's 0xff gap, 6 sites); MAIN sends the shift with the
+#                                              code in the DSP program's 0xff gap, 7 sites); MAIN sends the shift with the
 #                                              deck block writer's host-port writes. The dsp / dspcpu / dspcpuflac
-#                                              variants start from stage 19b and get the same pitch shift as their stage 24
+#                                              variants start from stage bp19 and get the same pitch shift as their stage 24
 #                                              (stages/ks19b_keyshift.bin: outside check_combined's s<nn>_ stage names).
 #   20-25                                      route B (dsp and its variants): described under the targets above
 #   26  Tweaks           build_stacked.py      PHASE METER STACKED: the other linked decks' waveforms stacked in the phase meter
@@ -326,7 +360,7 @@ build_variant() {
   fi
   echo "== 15 Tweaks: MK2 system font"
   "$PY" -I "$TW/src/build_font.py" "$S/s14_markers.bin" "$S/s15_font.bin" "$MK2" | head -1
-  echo "== 15b-15i Tweaks: needle countdown, instant doubles, screen at 30 fps, UTILITY rows, version text, rekordbox logo, MONO, GATE CUE"
+  echo "== 15b-15j Tweaks: needle countdown, instant doubles, screen at 30 fps, UTILITY rows, version text, rekordbox logo, MONO, GATE CUE, FINE TEMPO"
   "$PY" -I "$TW/src/build_needle.py" "$S/s15_font.bin" "$S/s15b_needle.bin" "$MK2" | tail -2 | head -1
   "$PY" -I "$TW/src/build_instd.py" "$S/s15b_needle.bin" "$S/s15c_instd.bin" "$MK2" | tail -2 | head -1
   "$PY" -I "$TW/src/build_fps.py" "$S/s15c_instd.bin" "$S/s15d_fps.bin" | tail -2 | head -1
@@ -341,9 +375,12 @@ build_variant() {
   # engine is stage 20's own8 on route B (dsp / dspcpu: GATE_ENG = 1), the full / no8hc variants have none (hc4 taps a
   # pad for one frame: no hold to gate) - the row greyed, the button hidden there
   "$PY" -I "$TW/src/build_gate.py" "$S/s15h_mono.bin" "$S/s15i_gate.bin" --bjr "$S/s03b_range.bin.syms.json" --engine none | head -1
+  # FINE TEMPO: the fader handler's steps in 0.01 % outside the stock 0.00 band while BPM WITH TWO DECIMALS is ON, the
+  # stock steps while OFF (in place, no hook; its two VAR_BP words get bp19's VAR_BP from stage bp19's --tempo)
+  "$PY" -I "$TW/src/build_tempo.py" "$S/s15i_gate.bin" "$S/s15j_tempo.bin" | head -1
   echo "== 16 Colored Waveforms: MY SETTINGS (the one engine, all three rows; audit T4-6)"
-  export RGB_MSCAVE=$(page "$S/s15i_gate.bin")             # (s16's input is s15i)
-  "$PY" -I "$RGB/src/build_mysettings.py" "$S/s15i_gate.bin" "$S/s16_mysettings.bin" \
+  export RGB_MSCAVE=$(page "$S/s15j_tempo.bin")            # (s16's input is s15j)
+  "$PY" -I "$RGB/src/build_mysettings.py" "$S/s15j_tempo.bin" "$S/s16_mysettings.bin" \
       "$S/s05_toggle.bin.syms.json" "$S/s12_wcp.bin.syms.json" "$S/s10_phasemeter.bin.syms.json" | head -2
   echo "== 17 Shortcut Screen"
   # the quick-setting / PLAYHEAD tiles' Tweaks variables and setter from the stages' syms: build_shortcut.py fails when
@@ -353,8 +390,10 @@ build_variant() {
   SC_TW_WP_SET=$(TWLBL "$S/s12_wcp.bin.syms.json" wp_set) SC_CW_WC_SET=$(TWSYM "$S/s05_toggle.bin.syms.json" wc_set) \
   SC_DS_WRITE=$(TWLBL "$S/s12_wcp.bin.syms.json" ds_write) \
       "$PY" -I "$SC/src/build_shortcut.py" "$S/s16_mysettings.bin" "$S/s17_shortcut.bin" "$MK2" "$RUBY" | head -1
+  echo "== 17b Tweaks: the source buttons up to the 30-row title bar"
+  "$PY" -I "$TW/src/build_srccol.py" "$S/s17_shortcut.bin" "$S/s17b_srccol.bin" | tail -2 | head -1
   echo "== 18 Filter: the core, the FILTER key"
-  "$PY" -I "$FL/src/build_filter.py" "$S/s17_shortcut.bin" "$S/s18_filter.bin" "$MK2" | tail -1
+  "$PY" -I "$FL/src/build_filter.py" "$S/s17b_srccol.bin" "$S/s18_filter.bin" "$MK2" | tail -1
   echo "== 19 Filter: the TRACK FILTER screens (last)"
   "$PY" -I "$FL/src/build_screen.py" "$S/s18_filter.bin" "$S/s19_screen.bin" "$MK2" "$S/s18_filter.bin.syms.json" | tail -2 | head -1
   echo "== wd19 Tweaks: the wide detail waveform (the window to the 1-beat arrows' outer edges, PERFORM the same)"
@@ -363,12 +402,16 @@ build_variant() {
   # on the wide stage's output (its KEY SHIFT view makes the main renderer's surface itself:
   # x / width read from its input); the Filter's syms (SLOT, LAST, SCR) are passed unchanged - wd19 moves none of them
   "$PY" -I "$KS/src/build_keyshift.py" "$S/wd19_wide.bin" "$S/ks19b_keyshift.bin" "$APP700" "$MK2" "$S/s19_screen.bin.syms.json" | head -1
+  echo "== bp19 Tweaks: BPM with two decimals (the info bar's overview row 16 px left, SYNC / MASTER / BPM box wider)"
+  "$PY" -I "$TW/src/build_bpm2.py" "$S/ks19b_keyshift.bin" "$S/bp19_bpm2.bin" "$S/ks19b_keyshift.bin.syms.json" \
+      "$S/s11_qbv.bin.syms.json" "$S/s15b_needle.bin.syms.json" "$S/s15c_instd.bin.syms.json" \
+      --s19 "$S/s19_screen.bin.syms.json" --s03c "$S/s03c_arrows.bin.syms.json" --tempo "$S/s15j_tempo.bin.syms.json" | head -1
   # full: stage 19c writes build/s19c_keyshift_dsp.bin (outside stages/: not a stage-glob file),
   # stage 26 PHASE METER STACKED then writes the final app; no8hc has no stage 26 (19c = its final app)
   local S19C="$FINAL"
   [ "$V" = full ] && [ $PMB = 0 ] && S19C="$OUT/s19c_keyshift_dsp.bin"
   echo "== 19c Key Shift: the pitch shift (the 700's own DSP program)"
-  "$PY" -I "$KS/src/build_keyshift_dsp.py" "$S/ks19b_keyshift.bin" "$S19C" "$S/ks19b_keyshift.bin.syms.json" | tail -2 | head -1
+  "$PY" -I "$KS/src/build_keyshift_dsp.py" "$S/bp19_bpm2.bin" "$S19C" "$S/bp19_bpm2.bin.syms.json" | tail -2 | head -1
   if [ "$V" = full ] && [ $PMB = 0 ]; then
     # PHASE METER STACKED in full too: the same module at the same place as dspcpu's
     # (0x092f4000..0x092fc000; full's image ends at 19c's area, ~0x092e01b4: build_stacked extends it with zeros to
@@ -406,6 +449,7 @@ build_variant() {
   (cd "$BJ/src" && BJR_GATE=1 BJR_CHAIN="$S/s03_bj.bin.syms.json" "$PY" -I verify_range.py "$S/s03_bj.bin" "$S/vr_s03b.bin" "$APP700" "$MK2" | tail -1)
   cmp "$S/vr_s03b.bin" "$S/s03b_range.bin" && rm -f "$S/vr_s03b.bin" "$S/vr_s03b.bin.syms.json"
   (cd "$BJ/src" && "$PY" -I verify_arrows.py "$S/s03b_range.bin" "$S/s03c_arrows.bin" | tail -1)
+  (cd "$BJ/src" && "$PY" -I verify_grey.py "$S/s03b_range.bin" | tail -1)
   if [ "$V" = full ]; then
     (cd "$HC/src" && "$PY" -I verify_unpack.py "$S/s02_hc4.bin" "$S/s02_hc4.bin.syms.json" "$MK2" --hc4-overview=0 | tail -1)
   fi
@@ -465,7 +509,8 @@ build_variant() {
       TW_BV=$(TWSYM "$S/s13_brake.bin.syms.json" BV) TW_FREE_ID=$(TWSYM "$S/s03c_arrows.bin.syms.json" CMAX_A) TW_B5_EXTMASK=0xc0 \
       TW_BJR_VAR=$(TWSYM "$S/s03b_range.bin.syms.json" VAR_RANGE) TW_RC_HOOK=$(TWSYM "$S/s01_hotcue.bin.syms.json" rc_hook) \
       TW_MC=$(TWSYM "$S/s15h_mono.bin.syms.json" MC) TW_GATE=$(TWSYM "$S/s15i_gate.bin.syms.json" VAR_GATE) \
-      "$PY" -I verify_hotcue.py "$FINAL" | tail -1)          # (TW_MC: the s15h MONO code byte)
+      TW_BP=$("$PY" -I -c 'import json,sys; print(hex(json.load(open(sys.argv[1]))["bp"]["VAR_BP"]))' "$S/bp19_bpm2.bin.syms.json") \
+      "$PY" -I verify_hotcue.py "$FINAL" | tail -1)          # (TW_MC: the s15h MONO code byte; TW_BP: bp19's BPM bit word)
   # the flash settings record on the final app: ownership table, every chained pack / unpack hook, random round trips
   # (docs/SETTINGS_RECORD.md). Strict: the waveform colour sits in byte 5 bits 6..7 and overlaps no other field
   "$PY" -I "$HERE/src/check_settings.py" "$FINAL" "$S" --stock "$APP700" | tail -1
@@ -491,6 +536,7 @@ build_variant() {
   (cd "$TW/src" && "$PY" -I verify_rows.py "$S/s15e_rows.bin" "$S/s15d_fps.bin" "$MK2" | tail -1)
   (cd "$TW/src" && "$PY" -I verify_version.py "$S/s15f_version.bin" "$S/s15e_rows.bin" | tail -1)
   (cd "$TW/src" && "$PY" -I verify_logo.py "$S/s15g_logo.bin" "$S/s15f_version.bin" | tail -1)
+  (cd "$TW/src" && "$PY" -I verify_srccol.py "$S/s17b_srccol.bin" "$S/s17_shortcut.bin" | tail -1)
   # MONO WAVEFORM COLOR on its stage (record hooks incl. the boot unpack over all 256 byte-6
   # values, mono_sync per code / TRKP / TRKS / ColorID, the wrappers against the stock memset, the UTILITY row and the font
   # widths) and on the final app (nothing after s15h moved its words); the blue loops' GRAD14 lookup = the packer path
@@ -500,7 +546,15 @@ build_variant() {
   (cd "$RGB/src" && "$PY" -I verify_blue.py "$FINAL" "$APP700" --mono "$S/s15h_mono.bin.syms.json" | tail -1)
   # GATE CUE on its stage (row, record bits, PLAY wrappers + mutants) and on the final app
   (cd "$TW/src" && "$PY" -I verify_gate.py "$S/s15i_gate.bin" "$S/s15i_gate.bin.syms.json" --in "$S/s15h_mono.bin" --mutate | tail -1)
-  (cd "$TW/src" && "$PY" -I verify_gate.py "$FINAL" "$S/s15i_gate.bin.syms.json" --final --in "$S/s15i_gate.bin" | tail -1)
+  (cd "$TW/src" && "$PY" -I verify_gate.py "$FINAL" "$S/s15i_gate.bin.syms.json" --final --in "$S/s15i_gate.bin" \
+      --bp "$S/bp19_bpm2.bin.syms.json" | tail -1)
+  # FINE TEMPO on its stage with bp19's VAR_BP in its two words (the real fader handler on the interpreter in both modes:
+  # OFF = the input's stock handler, ON = the fine model; every raw position in steps of 4, four ranges, seven centre
+  # words, the 0.00 band edge, the fresh path, sweeps, the centre detent, the switch with the fader still, TEMPO RESET,
+  # each block alone for every q, the domain, mutants) and on the final app (handler / tables = s15j's with bp19's
+  # VAR_BP words, nothing reads q or the steps table; the quick suite on its own handler)
+  "$PY" -I "$TW/src/verify_tempo.py" "$S/s15j_tempo.bin" "$S/s15i_gate.bin" --bp "$S/bp19_bpm2.bin.syms.json" \
+      --final "$FINAL" --mutate | tail -1
   # the MY SETTINGS fields end to end on the final app: the real DUPLICATION sender
   # against the stock one, the SAVE tail, LOAD / LINK, one settings pack per LOAD through the stock callers
   (cd "$TW/src" && "$PY" -I verify_dup.py "$FINAL" "$S/s01_hotcue.bin.syms.json" "$S/s10_phasemeter.bin.syms.json" \
@@ -520,12 +574,18 @@ build_variant() {
   # areas, title / load / key mapper hooks on the interpreter against their models
   "$PY" -I "$KS/src/verify_keyshift.py" "$S/wd19_wide.bin" "$S/ks19b_keyshift.bin" "$MK2" "$S/s19_screen.bin.syms.json" | tail -1
   # the wide detail waveform against the Filter-final app: the byte diff = its declared writes,
-  # the surfaces / copies / constants, Key Shift's own surface (S6); the whole main and PERFORM rasterizers with the MK2
-  # markers on the interpreter against the stock geometry column for column (16 cases x 3 alignments), and its mutants
+  # the surfaces / copies / constants, Key Shift's own surface (S6), the grid line loops and gs_scan against the stock
+  # code (S8 / S9); the whole main and PERFORM rasterizers with the MK2 markers on the interpreter against the stock
+  # geometry column for column (16 cases x 3 alignments, again with gs_scan's exits poisoned: D5), and its mutants
   (cd "$TW/src" && "$PY" -I verify_wide.py "$S/s19_screen.bin" "$S/wd19_wide.bin" "$S" --ks "$S/ks19b_keyshift.bin" --mutate | tail -1)
-  # Key Shift stage 2 against stage 1: only the DSP gap / sites, the deck block literal and its MAIN code differ; the
-  # sites re-decoded, ks_blk on the interpreter, the resampler bookkeeping on the host
-  "$PY" -I "$KS/src/verify_keyshift_dsp.py" "$S/ks19b_keyshift.bin" "$S19C" | tail -1
+  # BPM with two decimals against Key Shift's GUI stage, in both modes: the byte diff = its hooks, area and zero-filled
+  # art (OFF = the stock records / touch table / plane immediates); the switch, the tap, the record bit, the plane
+  # creates / moves, the image lookup (OFF = the stock art, ON = wide; slots, cache pushes) and the digits on the
+  # interpreter; mutants
+  "$PY" -I "$TW/src/verify_bpm2.py" "$S/ks19b_keyshift.bin" "$S/bp19_bpm2.bin" --stock "$APP700" | tail -1
+  # Key Shift stage 2 against its input (bp19): only the DSP gap / sites, the deck block literal and its MAIN code differ;
+  # the sites re-decoded, ks_blk on the interpreter, the resampler bookkeeping on the host
+  "$PY" -I "$KS/src/verify_keyshift_dsp.py" "$S/bp19_bpm2.bin" "$S19C" | tail -1
   if [ "$V" = full ] && [ $PMB = 0 ]; then
     # STACKED on full: its unit tests (module on the interpreter + mutants) and the stage check
     # (byte diff = the module + 3 hook words, the zero extension, the hooks' chains, the module's calls)
@@ -560,7 +620,7 @@ build_variant() {
 # build must never be reused and mixed with new symbols)
 full_current() {
   [ -f "$HERE/build/xdj700_app_combined.bin" ] && [ -f "$HERE/build/stages/s02_hc4.bin.syms.json" ] && \
-    [ -f "$HERE/build/stages/ks19b_keyshift.bin" ] && [ "$(cat "$HERE/build/full.stamp" 2>/dev/null)" = "$SRC" ] && \
+    [ -f "$HERE/build/stages/bp19_bpm2.bin" ] && [ "$(cat "$HERE/build/full.stamp" 2>/dev/null)" = "$SRC" ] && \
     { echo "(full build current: sources $SRC)"; return 0; }
   echo "(full build stale or missing: rebuilding it first)"; return 1
 }
@@ -569,7 +629,7 @@ full_current() {
 # hash (SRC with TW_PM_STACKED=0, set by build_dsp cpuflac): never mixed with full's build/stages / full.stamp
 base_current() {
   local O="$HERE/build/dspcpuflac/base"
-  [ -f "$O/xdj700_app_base_s19c.bin" ] && [ -f "$O/stages/s02_hc4.bin.syms.json" ] && [ -f "$O/stages/ks19b_keyshift.bin" ] && \
+  [ -f "$O/xdj700_app_base_s19c.bin" ] && [ -f "$O/stages/s02_hc4.bin.syms.json" ] && [ -f "$O/stages/bp19_bpm2.bin" ] && \
     [ "$(cat "$O/base.stamp" 2>/dev/null)" = "$SRC" ] && { echo "(dspcpuflac base chain current: sources $SRC)"; return 0; }
   echo "(dspcpuflac base chain stale or missing: rebuilding it first)"; return 1
 }
@@ -623,9 +683,9 @@ build_dsp() {
   local P8APP="$DSPP/../../build/xdj700_app_8hotcues_port8.bin"
   port8_app "$P8APP"
   echo "== 20 DSP mod (8 hot cues): the XDJ-1000MK2 engine (transplant)"
-  # (from the full build's stage 19b, the Key Shift screens: its pitch shift comes last here, stage 24, once the port8
-  # DSP program and the XDJ-1000MK2 engine's deck block writer are in place)
-  cp "$S/ks19b_keyshift.bin" "$OUT/combined_full.bin"
+  # (from the full build's stage bp19, after the Key Shift screens: its pitch shift comes last here, stage 24, once the
+  # port8 DSP program and the XDJ-1000MK2 engine's deck block writer are in place)
+  cp "$S/bp19_bpm2.bin" "$OUT/combined_full.bin"
   local FINAL="$OUT/xdj700_app_combined_$V.bin" UPD="$OUT/XDJ700M.UPD" CORE="$OUT/s20_mk2core.bin"
   local RBOUT="$OUT/s21_routeb.bin" FS="$OUT/s22_failsafe.bin" CD23="$OUT/s23_cpudec.bin" KSO="$FINAL"
   [ $LL = 1 ] && KSO="$OUT/s24_keyshift.bin"           # (dspcpu: stage 25 -> LLO, stage 26 writes the final app)
@@ -637,6 +697,10 @@ build_dsp() {
   # is zeros in the file.
   # check_env MANAGED: a value from the shell is refused.
   local DSPB=0x09300000
+  # the copy tool's guards and their test: no false entry may turn live MK2 code into a relocated literal
+  (cd "$DSPP" && env $LLX "$PY" -I test_inventory.py) > "$OUT/test_inventory.txt" ||
+    { cat "$OUT/test_inventory.txt"; echo "make.sh: test_inventory FAILED - $V not built" >&2; exit 1; }
+  tail -1 "$OUT/test_inventory.txt"
   (cd "$DSPP" && MK2CORE_DSP=$DSPB MK2CORE_GRID_POOL=$GP MK2CORE_HC4_SYMS="$S/s02_hc4.bin.syms.json" \
       MK2CORE_BJR_SYMS="$S/s03b_range.bin.syms.json" MK2CORE_QV=$(TWSYM "$S/s11_qbv.bin.syms.json" QV) env $WALK $LLX "$PY" -I transplant.py "$OUT/combined_full.bin" "$CORE") | tail -1
   "$PY" -I -c 'import json, os, sys; d = json.load(open(sys.argv[1]))["dsp_base"]; e = 0x08000000 + os.path.getsize(sys.argv[2])
@@ -667,7 +731,7 @@ sys.exit(0 if ok else 1)' "$CORE.syms.json"
   # PCM only in both variants (the CPU decodes nothing): dspcpu passes a FLAC file raw (CPUDEC_PASS_FLAC=1)
   env CPUDEC_INSIDE=1 $CD "$PY" -I "$DSPP/../cpudec/build_cpudec.py" "$FS" "$CD23" | sed -n '1p;3p'
   echo "== 24 Key Shift: the pitch shift on the port8 DSP program, sent by the XDJ-1000MK2 engine's deck block writer"
-  "$PY" -I "$KS/src/build_keyshift_dsp.py" "$CD23" "$KSO" "$S/ks19b_keyshift.bin.syms.json" "$CD23.syms.json" \
+  "$PY" -I "$KS/src/build_keyshift_dsp.py" "$CD23" "$KSO" "$S/bp19_bpm2.bin.syms.json" "$CD23.syms.json" \
       --stock "$APP700" | grep "^MAIN:\|^the free run"
   if [ $LL = 1 ]; then
     # the DSP mod's stage 25, as its make.sh flac: the October hooks in the port8 DDR program's 0xff gap after
@@ -749,7 +813,12 @@ print(("  ok  " if ok else "  FAIL") + " T5-16: no reference into, no run-off in
       "$S/s11_qbv.bin.syms.json" "$APP700" | tail -1)
   (cd "$RGB/src" && "$PY" -I verify_linkset.py "$FINAL" "$S/s12_wcp.bin.syms.json" | tail -1)   # (LINK track settings)
   (cd "$TW/src" && "$PY" -I verify_mono.py "$FINAL" "$S/s15g_logo.bin" "$S" --final | tail -1)
-  (cd "$TW/src" && "$PY" -I verify_gate.py "$FINAL" "$S/s15i_gate.bin.syms.json" --final --in "$S/s15i_gate.bin" | tail -1)
+  (cd "$TW/src" && "$PY" -I verify_gate.py "$FINAL" "$S/s15i_gate.bin.syms.json" --final --in "$S/s15i_gate.bin" \
+      --bp "$S/bp19_bpm2.bin.syms.json" | tail -1)
+  # FINE TEMPO: stages 20..24 leave the fader handler, its tables, its VAR_BP words, q and TBL alone (its interpreter
+  # suite ran on s15j; the quick suite on this app's own handler)
+  "$PY" -I "$TW/src/verify_tempo.py" "$S/s15j_tempo.bin" "$S/s15i_gate.bin" --bp "$S/bp19_bpm2.bin.syms.json" \
+      --final "$FINAL" --final-only | tail -1
   # the colour verifiers run on the full FINAL only: stages 20..24 must not rewrite one colour word,
   # so this app equals its stage-20 input (combined_full.bin, the full build's stage 19b) in the detail / PERFORM low caves,
   # the far page (band3, the shared RGB body, the helpers) and the CC / CC7 state blocks.

@@ -36,11 +36,31 @@ Filter's screen table copy (s19), stage 10's setting, the LINK stage's DbCli dis
 
 usage: build_stacked.py <in app> <out app> <stages dir> --stock <stock 700 app>
 """
-import os, re, sys, json, struct, subprocess, tempfile, hashlib
+import os, re, sys, json, struct, subprocess, tempfile, hashlib, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'stacked')
 
-TC = os.environ.get('SH_TC', os.path.expanduser('~/Development/sh2a-toolchain/bin'))
+
+def find_tc(env, target, root):
+    """the toolchain's bin folder: $env (it must hold <target>-gcc), else <root>/tools/toolchain/<target>/bin (shipped
+    with the source), else the folder of <target>-gcc on the command search path"""
+    e = os.environ.get(env)
+    if e:
+        if os.path.isfile(os.path.join(e, target + '-gcc')):
+            return e
+        raise SystemExit('set %s to the bin folder of your %s toolchain (see tools/toolchain/README.md): %s has no %s-gcc'
+                         % (env, target, e, target))
+    d = os.path.normpath(os.path.join(root, 'tools', 'toolchain', target, 'bin'))
+    if os.path.isfile(os.path.join(d, target + '-gcc')):
+        return d
+    w = shutil.which(target + '-gcc')
+    if w:
+        return os.path.dirname(w)
+    raise SystemExit('set %s to the bin folder of your %s toolchain (see tools/toolchain/README.md)' % (env, target))
+
+
+# the sh-elf toolchain: $SH_TC, else <source root>/tools/toolchain/sh-elf/bin, else sh-elf-gcc on PATH
+TC = find_tc('SH_TC', 'sh-elf', os.path.join(HERE, '..', '..', '..', '..'))
 CC, NM, OBJCOPY, OBJDUMP = (os.path.join(TC, 'sh-elf-' + t) for t in ('gcc', 'nm', 'objcopy', 'objdump'))
 ARCH = ['-ml', '-m4-nofpu', '-mrenesas', '-mdiv=call-div1']
 CFLAGS = ARCH + ['-O2', '-ffreestanding', '-fno-builtin', '-ffunction-sections', '-fdata-sections', '-Wall',
@@ -169,10 +189,13 @@ def main():
     # the stage-10 / Beat Jump / PLAYHEAD POSITION variables and setter
     fw.update({'PMS': s10['PMS'], 'PMS_VALID': s10['VALID'], 'PM_SET': s10['pm_set'], 'WS': s12['WS'],
                'FIRST_A': s03c['FIRST_A'], 'LAST_A': s03c['LAST_A'], 'SLOT_A': s03c['SLOT_A'],
+               'SEL_A': s03c['SEL_A'], 'N_A': s03c['CMAX_A'] - s03c['FIRST_A'],
                'MAIN_SCREEN_VAR': s03c['MAIN_SCREEN_VAR'], 'REG_L': s03c['REG_L'], 'REG_R': s03c['REG_R'],
                'PH_LEFT': 134 if wide else 143})
     assert s03c['MAIN_NODE'] == fw['NODE'] and s03c['IMG_WH'] == [536, 53] and s03c['SLOT_A_SZ'] >= 536 * 53 * 2
-    assert fw['REG_ST'] not in (s03c['REG_L'], s03c['REG_R'], s03c['REG_P'], 0x1d, 0x1e)
+    # BPM WITH TWO DECIMALS (bp19, before this stage): its tap's region code
+    bp_reg = [sy('bp19_bpm2')['bp']['REG']] if os.path.exists(os.path.join(sdir, 'bp19_bpm2.bin.syms.json')) else []
+    assert fw['REG_ST'] not in [s03c['REG_L'], s03c['REG_R'], s03c['REG_P'], 0x1d, 0x1e] + bp_reg
     assert s10['VALID'] == 0xa5 and img[s10['pm_set'] - B:s10['pm_set'] - B + 2] != b'\xff\xff'
 
     # ---- the countdown source and the images: stock, unchanged by the earlier stages (read in place by the module)

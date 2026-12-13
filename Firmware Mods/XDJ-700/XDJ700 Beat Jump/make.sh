@@ -19,6 +19,8 @@ mkdir -p "$OUT"
 # (no UTILITY row)
 "$PY" -I "$HERE/src/build_range.py" "$OUT/xdj700_app_beatjump.bin" "$OUT/xdj700_app_bj_range.bin" "$APP700" "$APPMK2"
 (cd "$HERE/src" && "$PY" -I verify_range.py "$OUT/xdj700_app_beatjump.bin" "$OUT/xdj700_app_bj_range.bin" "$APP700" "$APPMK2" | tail -1)
+# the pads whose jump is not buffered yet: greyed (rg_grey / bj_avail, part of stage 2)
+(cd "$HERE/src" && "$PY" -I verify_grey.py "$OUT/xdj700_app_bj_range.bin" | tail -1)
 # stage 3: the 1-beat jump arrow buttons beside the phase meter on the main screen (chains onto stage 2)
 "$PY" -I "$HERE/src/build_arrows.py" "$OUT/xdj700_app_bj_range.bin" "$OUT/xdj700_app_bj_arrows.bin" "$APP700" "$APPMK2"
 (cd "$HERE/src" && "$PY" -I verify_arrows.py "$OUT/xdj700_app_bj_range.bin" "$OUT/xdj700_app_bj_arrows.bin" | tail -1)

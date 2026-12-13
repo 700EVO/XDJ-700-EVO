@@ -54,8 +54,9 @@ def checks(llo, fin, sy, stock, sdir, blob_fresh):
     s10 = json.load(open(os.path.join(sdir, 's10_phasemeter.bin.syms.json')))
     s12 = json.load(open(os.path.join(sdir, 's12_wcp.bin.syms.json')))
     F = sy['FW']
-    ok = (F['PMS'], F['PM_SET'], F['WS'], F['FIRST_A'], F['LAST_A'], F['SLOT_A'], F['MAIN_SCREEN_VAR']) == \
-        (s10['PMS'], s10['pm_set'], s12['WS'], s03c['FIRST_A'], s03c['LAST_A'], s03c['SLOT_A'], s03c['MAIN_SCREEN_VAR'])
+    ok = (F['PMS'], F['PM_SET'], F['WS'], F['FIRST_A'], F['LAST_A'], F['SLOT_A'], F['MAIN_SCREEN_VAR'], F['SEL_A'], F['N_A']) == \
+        (s10['PMS'], s10['pm_set'], s12['WS'], s03c['FIRST_A'], s03c['LAST_A'], s03c['SLOT_A'], s03c['MAIN_SCREEN_VAR'],
+         s03c['SEL_A'], s03c['CMAX_A'] - s03c['FIRST_A'])
     ent = [k for k, v in bs.FUNCS.items() if fin[v - B:v - B + 16] != stock[v - B:v - B + 16] and k not in sy.get('REDIRECTED', {})]
     ent += [k for k, (a0, a1, pw, ins) in bs.REQF.items() if fin[a0 - B:a1 - B] != stock[a0 - B:a1 - B] or u32(fin, pw) != a0]
     ent += ['wait %#x' % a0 for a0, a1 in bs.REQWAIT if fin[a0 - B:a1 - B] != stock[a0 - B:a1 - B]]

@@ -1,7 +1,7 @@
 # MONO WAVEFORM COLOR
 
-Combined stage **s15h** (`src/build_mono.py`, tests `src/verify_mono.py`, colour sets `src/mono_colours.py`). Not part of
-the Tweaks make.sh chain: it recolours the Colored Waveforms' blue look (s04 / s06 / s07), which the Tweaks chain does not
+Combined stage **s15h** (`src/build_mono.py`, tests `src/verify_mono.py`, color sets `src/mono_colours.py`). Not part of
+the Tweaks make.sh chain: it recolors the Colored Waveforms' blue look (s04 / s06 / s07), which the Tweaks chain does not
 have.
 
 ## What the user sees
@@ -15,26 +15,26 @@ have.
 * Widths in the stage-15 MK2 font (charset 0's advances from s15 TABS, calibrated on CONTINUE = 112 advance = 106 px ink):
   BLUE (DEFAULT) 163 px, USB BACKGROUND 193 px of the ~247 px value column (x 534 .. ~781); the label 277 px of ~357.
   `verify_mono` checks this on every build.
-* **USB BACKGROUND** = the BACKGROUND COLOR of the loaded track's source medium (rekordbox's per-stick colour, what the
-  stock title bar shows): PINK .. PURPLE as that colour, BLUE / not set / anything else = BLUE (DEFAULT).
+* **USB BACKGROUND** = the BACKGROUND COLOR of the loaded track's source medium (rekordbox's per-stick color, what the
+  stock title bar shows): PINK .. PURPLE as that color, BLUE / not set / anything else = BLUE (DEFAULT).
 * MY SETTINGS > WAVEFORM COLOR shows **MONO / RGB / 3BAND** (lib/xdjtools/ms_engine.py `WC_OPTS`). Only the text: the stick
   code of MONO stays 1 (BLUE), so every other player reads BLUE and draws its own blue.
 * SHORTCUT: the WAVEFORM COLOR tile's caption is **MONO** in the MK2 caption font (M / O from the MK2's MEMORY image 0x4e4,
   N from BANK); the blue swatch bar above it stays.
-* Not changed: loop / region rows (stock orange 0xb300 / grey 0x3186), hot cue colours and markers, RGB and 3Band
-  themselves. **RGB / 3BAND tracks without colour data fall back to the MONO colour** (the fallback is the blue look's
+* Not changed: loop / region rows (stock orange 0xb300 / grey 0x3186), hot cue colors and markers, RGB and 3Band
+  themselves. **RGB / 3BAND tracks without color data fall back to the MONO color** (the fallback is the blue look's
   tables), where the MK2 / CDJ-3000 fall back to blue.
 * Local only: the value lives in the player's flash settings record (no stick, no MY SETTINGS SAVE / LOAD, no
   DUPLICATION, nothing on the wire).
 * MY SETTINGS on a PEER's stick (a stick another player uses) also shows MONO for code 1 here, while that peer draws its
   own BLUE (only the text is ours; the code on the stick stays 1).
-* Two fixed colours of the stock overview stay in every MONO colour, both only on the stock no-PWV4 overview (tracks
+* Two fixed colors of the stock overview stay in every MONO color, both only on the stock no-PWV4 overview (tracks
   without PWV4, or a frame before ov_wrap repaints): index 12 of the no-PWV4 palette (teal 0x01e6, a stock variable) and
   the **placeholder bars**: FUN_08dbc230's first loop draws the 100 entries at
   0x0ba3bfec as dashed bars (4 of every 5 columns) in a fixed light blue r11 = 0x477f (RGB 66,239,255: `mov #71,r11`
   0x08dbc29c, `shll8 r11` in the memset jsr's delay slot 0x08dbc2a8, `add #127,r11` 0x08dbc2ac); the second loop draws the
   400 entries at 0x0ba3bccc over them and skips height-0 columns (0x08dbc49c `bt 0x08dbc580`), so where a column has no
-  height the light-blue bar shows.  Not recoloured (same class as index 12): mw_overview is reached only from 0x08dbc28a, so a later change could load r11 = C - 127 after its bsr
+  height the light-blue bar shows.  Not recolored (same class as index 12): mw_overview is reached only from 0x08dbc28a, so a later change could load r11 = C - 127 after its bsr
   mono_sync (set 0: 0x4700, the stock value).
 
 ## Storage: settings record byte 6 bits 4..6 + byte 7 bit 3
@@ -47,7 +47,7 @@ or 1 loses every setting at the next boot. So byte 6 bit 0 is always 0 and v = b
 4th bit e is **byte 7 bit 3**, the PLAYHEAD player copy's bit (build_wcp.py `PLAYER_COPY = False`; its wp_pack does not
 clear the bit - 3 nops; `build_mono.py` refuses to build when PLAYER_COPY is not False):
 
-| K | colour | v | e | byte 6 & 0x71 | byte 7 & 0x08 | note |
+| K | color | v | e | byte 6 & 0x71 | byte 7 & 0x08 | note |
 |---|---|---|---|---|---|---|
 | 7 | BLUE (DEFAULT) | 2 | 0 | 0x20 | 0 | = the ROM default 0x22 |
 | 1 | PINK | 4 | 0 | 0x40 | 0 | |
@@ -85,14 +85,14 @@ eject / detach path). Not in MYSETTING / DEVSETTING: SAVE / LOAD neither carry n
 The rule (D5): TRKP / TRKS = Colored Waveforms' load latch (build_link.py lt_do; block 0x080fc008 +6 / +7), read with
 **one** `mov.w @(6,r1)` (the latch writes both inside an IMASK section; two byte loads could pair an old player with a new
 slot for a frame). TRKP 0 (own media, or no track) -> 0x0a8be91c; TRKP 1..0x44 with TRKS < 6 -> the source's record +0x7c;
-anything else -> 0. ColorID 1..8 -> that colour's set, 0 / 7 / 9 / > 9 -> BLUE (DEFAULT).
+anything else -> 0. ColorID 1..8 -> that color's set, 0 / 7 / 9 / > 9 -> BLUE (DEFAULT).
 
 Behaviour notes:
-* **No track loaded**: TRKP is 0 (boot, or the latch after an unload), so USB BACKGROUND preloads the own stick's colour
+* **No track loaded**: TRKP is 0 (boot, or the latch after an unload), so USB BACKGROUND preloads the own stick's color
   (0x0a8be91c; no stick or a cleared record = 0 -> BLUE (DEFAULT)).  Nothing is drawn without a track, so nothing of it
   shows; the first load re-resolves.
 * **A LINK source that leaves**: if the stock member removal clears the source player's media record, a LINK track's
-  ColorID reads 0 and its waveform drops to BLUE (DEFAULT) mid-play, while the stock title bar keeps its stale colour. (Not confirmed.)
+  ColorID reads 0 and its waveform drops to BLUE (DEFAULT) mid-play, while the stock title bar keeps its stale color. (Not confirmed.)
 
 ## Rendering (approach C: copy on change, in the GUI task)
 
@@ -102,11 +102,11 @@ The blue look reads five tables; each has exactly one reader (checked at build t
 |---|---|---|---|
 | detail palette | data RAM 0x0e736150 | 8 | s04's D_pal literal 0x080fc048 |
 | PERFORM palette | data RAM 0x0e735fa8 | 8 | s07's P_pal literal 0x080fe04c |
-| no-PWV4 overview palette | data RAM 0x0e7355e0 | 12 (index 12 is a stock variable: left alone, teal 0x01e6 in every colour) | stock literal 0x08dbc5c0 |
+| no-PWV4 overview palette | data RAM 0x0e7355e0 | 12 (index 12 is a stock variable: left alone, teal 0x01e6 in every color) | stock literal 0x08dbc5c0 |
 | MK2 overview ramps BLUE1 / BLUE2 | s06 cave (literals 0x080fdafc / 0x080fdb00) | 8 + 8 | s06 |
 | background gradient GRAD14 | s04 area, right behind its cave code | 14 | s04 / s07 lookups (below) |
 
-**GRAD14** (Colored Waveforms build_rgb.py / build_perform.py): the blue loops coloured the rows above the
+**GRAD14** (Colored Waveforms build_rgb.py / build_perform.py): the blue loops colored the rows above the
 bar with `pack(0, k, 2k)` through the integer-only packer FUN_08db6cd4 (k = rows - row). That value depends on k >> 2 only,
 so the 9-halfword call became `mov rK,r0 / shlr2 / add r0,r0 / mov.l @(1,pc),r1 / mov.w @(r0,r1),r0 / bra <the same
 flag-16 FPSCR tail> / nop / .long GRAD14`. verify_blue runs the new loops side by side with an old twin (the packer-call
@@ -130,17 +130,17 @@ value (memset 0x08e1d954)`:
 The memset call comes before each renderer reads its tables. A UTILITY pick, a load, a mount / eject or a peer's media
 response all take effect at the next renderer frame. A change while a frame is half drawn can mix old and new for one frame.
 
-## The colour sets (`mono_colours.py`)
+## The color sets (`mono_colours.py`)
 
 Generated at build time from the input's own tables and the stock BACKGROUND COLOR bar pictures (column 2 of the bar
 table 0x08e61e04, ids 0x32e..; their most frequent pixel, pinned): OKLCh, each shade keeps its L, C and hue offset from
 the reference blue 0x037f, the hue rotated onto the bar's (GREEN's offset halved); the dark shades of pal / fb / r1 / r2
-lifted towards the hue's cusp lightness by a per-colour lift (the largest of 0.5 .. 0 that keeps >= 75 % of every table's
+lifted towards the hue's cusp lightness by a per-color lift (the largest of 0.5 .. 0 that keeps >= 75 % of every table's
 stock OKLab-L range), GRAD14 rotated only; then nudged in RGB565 so that every table keeps the
 stock table's distinct-value count and OKLab-L order, black stays black. Result (asserted, bytes pinned in SETS_SHA
 ae6f8893..):
 
-| colour | lift | L range kept (pal / fb / r1 / r2 / g14) | nudged entries |
+| color | lift | L range kept (pal / fb / r1 / r2 / g14) | nudged entries |
 |---|---|---|---|
 | PINK | 0.50 | 88 / 87 / 84 / 88 / 97 % | 1 |
 | RED | 0.50 | 93 / 96 / 94 / 96 / 100 % | 2 |

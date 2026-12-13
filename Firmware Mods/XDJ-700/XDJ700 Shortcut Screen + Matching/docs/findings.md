@@ -76,7 +76,7 @@ What the shortcut work established about this tree:
   else (a child-list helper).
 - A screen stack draws its children in list order (child list +0x24, append cursor +0x28, count +0x2a). The loader
   builds the list in reverse record order: background, nav, info, list, main, perform, dialog, keyboard.
-- Every panel ends in a panel-sized type-3 fill, colour 0xff000000. It draws opaque: 0x00ff0000 and 0xffff0000 both
+- Every panel ends in a panel-sized type-3 fill, color 0xff000000. It draws opaque: 0x00ff0000 and 0xffff0000 both
   give solid blue, so the alpha byte is ignored. But the fill is not repainted under an image's rectangle, so a
   transparent pixel (0xf81f) of an image shows whatever was in the frame buffer before.
 - **Images inside a panel clip what is behind them** (seen in the emulator). An earlier node is in front (BLUE before
@@ -123,7 +123,7 @@ What the shortcut work established about this tree:
 - **The MK2's caption font** (`src/mk2_font.py`). No TrueType / PFR / BDF font is embedded in either app (the GUI
   library has font calls, but every button caption is a pre-rendered image), so the captions the screen adds are set
   from glyphs cut out of the MK2's own 11-px captions, each taken as coverage against its image's background and text
-  colour:
+  color:
   - C, E, T from the HOT CUE / BEAT JUMP toggle's HOT CUE;
   - N, A from BANK (0x22b); R from RGB; L, B from BLUE; D from DELETE (0x25f); M, O from MEMORY (0x4e4, MONO's
     caption); S from SETTINGS (0x560); K from BANK (0x22b); V from the stock 700's VINYL (0x388), W built from two
@@ -143,7 +143,7 @@ What the shortcut work established about this tree:
   - 3BAND = the MK2's RGB frame (right button: rounded right corners) with Ruby's 3BAND bar (x 10..58, rows 13..21:
     the only pixels above the caption where Ruby's 3BAND and RGB differ). Its caption, "3BAND", is in the MK2's
     caption font: RGB's caption is erased with the row's own texture (every interior row repeats every 4 px), and the
-    word is blended in RGB's text colour of that state, cap top on row 31 and centred on column 34, as BLUE's and
+    word is blended in RGB's text color of that state, cap top on row 31 and centred on column 34, as BLUE's and
     RGB's.
 - **Images.** 78 images (the MK2's 59: 0x553..0x590 but WAVEFORM COLOR's 4 disabled states, plus the 24x24 badge 0xfe;
   8 strips of its frame 0x552; Ruby's 4; PLAYHEAD's 5), 538 KB raw, are appended after the image, compressed (below).
@@ -200,7 +200,7 @@ What the shortcut work established about this tree:
     lookup-then-blit pattern;
   - **the blit is the SH7724 2D engine, not CPU loops.** `FUN_08c2ee6c` draws only 8-bit palette
     images with the CPU. An RGB565 image goes to the engine: `FUN_08c938b0` builds its command list (source 0x4c, source
-    pitch 0x58 in 8-pixel steps, colour key 0x80), `FUN_08c92d46` starts it, and `FUN_08c9408e` waits for its end
+    pitch 0x58 in 8-pixel steps, color key 0x80), `FUN_08c92d46` starts it, and `FUN_08c9408e` waits for its end
     (infinite timeout) before the draw returns. So the read still happens inside the call, but by DMA, from RAM. The
     emulator runs the same command lists (`gfx2d_blit`; `CDJ_2DG_LOG=1` logs every blit): opening the screen logs
     3,899 blits with the source at SLOT;
@@ -210,7 +210,7 @@ What the shortcut work established about this tree:
       previous image). The emulator has no cache model and cannot show it;
     - the unpacker therefore writes every line it wrote back to RAM (`ocbp` per 32 bytes, as the stock DMA flush
       `0x08b3bdb0` does), then `synco`, before `LAST` names the image. `verify_panel` checks the order;
-    - the other CPU-made images of these mods obey the rule: the hot cue colour clones and phase meter canvases
+    - the other CPU-made images of these mods obey the rule: the hot cue color clones and phase meter canvases
       are written through the uncached P2 mirror + `ocbi`; the Beat Jump / 8 hot cues images are compressed the
       same way, with the same write-back;
   - **cost:** each draw of another image unpacks it again (an open draws about 40). The unpacker takes about 5 instructions
@@ -338,7 +338,7 @@ All the following are done in `build_shortcut.py`.
     - "- SHORTCUT" uses the glyphs of the 700's own 9-px secondary labels (from its top bar's "- SEARCH",
       "- UTILITY" and "- LINK INFO"). At that size the word is 72 px, wider than the 57 px between the source bar and
       the border, so it is scaled to 52x9 (about 7-px capitals), set 2 px lower;
-    - its colour is "- SEARCH"'s, normal / pressed.
+    - its color is "- SEARCH"'s, normal / pressed.
   - `verify_panel` checks that all 1019 stock images are unchanged but these 4, and in those only the interior right
     of the bar.
 
@@ -360,7 +360,7 @@ All the following are done in `build_shortcut.py`.
 - **Behaviour.**
   - Open from main, browse or perform, then BACK: the UI mode / display mode pairs are 1/2 → 10/24 → back to 1/2,
     2/0 or 7/21.
-  - The four open views are pixel-identical, whatever was below. Nothing draws through any more.
+  - The four open views are pixel-identical, whatever was below. Nothing draws through.
   - BACK restores main and perform pixel-identically, and browse apart from stock's one-time "MY SETTINGS DATA was
     found" popup.
 
@@ -385,7 +385,7 @@ All the following are done in `build_shortcut.py`.
   without a touch back in UI mode 10 (a return without `sc_open`: PERFORM restores the mode it saved, 0x08db25c6; in
   mode 10 Key Shift's MASTER TEMPO long press pulses PERFORM). With the stock parser that report always comes before
   a new touch (its 3-report settle), so no tap is lost on the hardware path; the state is
-  now clean at once.
+  clean at once.
   - In UI mode 10 it owns every touch that starts above the info bar (y < 319). The stock region is held dead, the tile
     under the finger is recorded, and "over it" is tracked while the finger moves.
   - A finger that is already down when the screen takes the touch is ours on no tile until it lifts:
@@ -415,10 +415,10 @@ All the following are done in `build_shortcut.py`.
     It does the same ready check / stock setter / byte, then waits with the task delay (2 ms, at most 25 times, in this
     display task like the SEARCH tile's wait) until the settings task has applied the value, and packs the record. The
     settings task applies the block to the device table before it writes DEVSETTING.DAT, so the wait does not include
-    the stick write. The packer keeps no colour in the flash record (record byte 5 bits 6..7 are cleared, boot =
+    the stick write. The packer keeps no color in the flash record (record byte 5 bits 6..7 are cleared, boot =
     BLUE), so the tile and MY SETTINGS stay the same path. Without `wc_set` (the stock or Tweaks app) the tile keeps
     its own code and there is no flash copy.
-    verify_touch: the pack sees the new colour after 2 simulated delays, gives up after 25 (packs what the byte says),
+    verify_touch: the pack sees the new color after 2 simulated delays, gives up after 25 (packs what the byte says),
     packs at once without a stick or when the setter refuses; check_combined [8] checks the literal.
 - **PLAYHEAD** (selected = LEFT) toggles CENTER / LEFT. It is the Tweaks project's WAVEFORM CURRENT POSITION (its
   `build_wcp.py`):
@@ -461,7 +461,7 @@ All the following are done in `build_shortcut.py`.
   - **With the Tweaks app and this stage:**
     - the screen opens on the stock defaults (TYPE 1, SETTINGS, 1);
     - TYPE 2 / OFF / 1/4 taps set PMS = 01 a5, AUTOLD = 2, QV = 2. The newest flash record then reads byte 5 = 0x14
-      (QV 2 in bits 3..5) and byte 7 = 0x06 (OFF in bits 0..1, TYPE 2 in bit 2);
+      (QV 2 in bits 3..4) and byte 7 = 0x06 (OFF in bits 0..1, TYPE 2 in bit 2);
     - the info bar says "QUANTIZE : 1/4" right away, and UTILITY shows 1/4 Beat and OFF;
     - the main screen draws the TYPE 2 meter;
     - TYPE 1 / ON / 1 taps set them back
@@ -515,7 +515,7 @@ All the following are done in `build_shortcut.py`.
     no-media shot), only when that changes (`VARS+0x17`: 0 not yet, 1 none,
     2 USB; `sc_open` clears it). The badge, node 0x35: see "The media badge" below.
   - **Line 2 of the media area.** The MK2's refresh also sets node 0x34 to the media's name:
-    `0x0952ab88(panel, 0x34, 0x0da7802e, 1)` (its media-info struct 0x0da77de4 + 0x24a; 0x0952ab88 = colour from its
+    `0x0952ab88(panel, 0x34, 0x0da7802e, 1)` (its media-info struct 0x0da77de4 + 0x24a; 0x0952ab88 = color from its
     table, the UI font, SetText `0x0952ae80`, show). The 700 keeps the same name in its media table, the one its own
     USB device panel lists first ("Emulator USB", `media__usb_device_info`): `FUN_08cf490a(device, slot)` =
     0x0a8be6b4 + device * 0x3fc + slot * 0xa4, +0 the name (UTF-16, at most 0x40 bytes; +0x40 the date, +0x78 songs,
@@ -526,7 +526,7 @@ All the following are done in `build_shortcut.py`.
     SetText(node 0x34, "") once (and NAMEBUF emptied, so the next stick's name is set anew); stick ready -> every
     refresh compares `FUN_08cf490a(0, USB)` + 0 with NAMEBUF and only when it differs copies it (at most 32 chars, so a
     full field still ends) and SetTexts node 0x34. Node 0x34's MK2 record equals 0x33's but its box (x 0x144..0x25a,
-    y 0x36..0x51; shown, the same colour), so plain SetText draws it as "USB" is drawn. `verify_touch`: "Not Loaded." +
+    y 0x36..0x51; shown, the same color), so plain SetText draws it as "USB" is drawn. `verify_touch`: "Not Loaded." +
     "" without a stick, the name with it (getter called with (0, 3)), no call when unchanged, a changed name, a 36-char
     name cut to 32, no record, an emptied record, the same stick out and back in, and the stock getter itself
     (0x0a8be6b4 + 3 * 0xa4); `verify_panel`: node 0x34 = the MK2's, its box, shown as 0x33. `sc_open` also empties
@@ -593,7 +593,7 @@ All the following are done in `build_shortcut.py`.
   SETGROUP calls, the WAVEFORM COLOR action with and without a stick, and PLAYHEAD (own byte, or `wp_set` stubbed when
   the build found the Tweaks stage).
 - **Behaviour:**
-  - taps on RGB / MONO / 3BAND set the colour 3 / 1 / (1), with the pressed and selected states shown;
+  - taps on RGB / MONO / 3BAND set the color 3 / 1 / (1), with the pressed and selected states shown;
   - the tap stays in UI mode 10;
   - BACK returns, and the screen reopens with the right state;
   - the segment buttons meet with no gap in every state, as on the MK2.
@@ -676,7 +676,7 @@ with the environment variable `CDJ_PANEL_KEYSOCK=/tmp/<tag>-keys`. The log then 
 - **The media name** "USB" (section 6) goes into node 0x33 the same way.
 - **How the MK2 does it.** Its enter function 0x09537c0e = `FUN_09537606` (snapshots of the settings) + `FUN_09537790`
   (the refresh). Per button, `FUN_09537538(node, string, n, disabled)` does the following:
-  - GETNODE (0x09521eaa) and sets the colour at +0x28;
+  - GETNODE (0x09521eaa) and sets the color at +0x28;
   - selects the UI language's font: `0x09523506` maps language → font id, `0x095235e0` selects it;
   - copies the string into a 0x28-byte buffer;
   - calls SetText `0x09521fa0(panel, node, buffer)`, which runs the node's vt+0x48(0xffff) then vt+0x3c(text);
@@ -707,7 +707,7 @@ the Combined `make.sh` does, and compares the result with the Combined build's s
   - PLAYHEAD finds `wp_set` (and WS);
   - WAVEFORM COLOR's stock routine is the one Colored Waveforms hooks (3BAND = 4).
 - **Behaviour in the chain.** With a track loaded in RGB, 3BAND / RGB / BLUE taps on the shortcut screen switch the
-  detail and overview waveforms (colour byte 3 → 4 → 3 → 1). TYPE 2, 1/2 and PLAYHEAD LEFT taps set PMS 01 a5, QV 1 and
+  detail and overview waveforms (color byte 3 → 4 → 3 → 1). TYPE 2, 1/2 and PLAYHEAD LEFT taps set PMS 01 a5, QV 1 and
   WS 2: the main screen then shows the TYPE 2 meter, "QUANTIZE : 1/2" and the playhead at the left. SEARCH opens the
   search keyboard, and LOAD greys while the track plays (section 6).
 - **RAM.** The image must end by 0x09300000 (section 10).
@@ -964,10 +964,10 @@ never grey (as the MK2's).
   row 28 and 0x264 from it, neither selected), never pressed; their taps are ignored. Every launcher greys (state 2; the
   browse jumps keep the MK2's state-2 art, `BR_DROP` off); the browse labels (text nodes) grey with their buttons, as the
   MK2's `FUN_09537538` does (it writes its text node's +0x28 from 0x13bcaeec {0x1600 disabled, 0 enabled} - values of
-  its own text class). On the 700 the text node's +0x28 is the ARGB8888 colour itself (its writer 0x08dc0aec takes
+  its own text class). On the 700 the text node's +0x28 is the ARGB8888 color itself (its writer 0x08dc0aec takes
   `FUN_08db7f3a`'s table 0x0e734870: 0xffffffff white, 0xff808080 grey, ...), and 0 / 0x1600 draw the labels invisible.
-  So disabled = 0xff414039 (the colour word's low byte is red on the screen) = the solid pixels (57, 64, 65) of the
-  MK2's disabled labels, enabled = 0xffffffff (white). The colour is set with the texts again on the refresh after a
+  So disabled = 0xff414039 (the color word's low byte is red on the screen) = the solid pixels (57, 64, 65) of the
+  MK2's disabled labels, enabled = 0xffffffff (white). The color is set with the texts again on the refresh after a
   browse jump's state changed (`rf_label` clears VARS+0x15, `et_colour` in the text loop);
 - a tap re-reads the availability first (`rf_action` calls `q_avail`): the MK2's handlers re-check the device at the tap;
 - LOAD / SAVE post `(p0, slot)` (a LINK player's USB: its number, as the 700's MENU popup does);
@@ -1156,9 +1156,9 @@ emulator (the guest TCP stack resends the refused SYN 91..95 times), so the cost
 failed connect + 100 ms), not 51 x 100 ms (5.1 s); on hardware it depends on how fast a refused or unanswered connect
 fails (not measured).
 
-**The label colour.** `LABEL_GREY` is 0xff414039: the greyed TRACK / PLAYLIST / SEARCH / MATCHING labels have the
+**The label color.** `LABEL_GREY` is 0xff414039: the greyed TRACK / PLAYLIST / SEARCH / MATCHING labels have the
 MK2's solid pixels (57, 64, 65). The anti-aliased edge pixels differ by up to 33/255 (the 700's text blend, not the
-colour word; cosmetic). A stick set to 3Band shows 3BAND on the 700; the MK2 clamps to BLUE.
+color word; cosmetic). A stick set to 3Band shows 3BAND on the 700; the MK2 clamps to BLUE.
 
 #### PLAYHEAD side by side, CENTER | LEFT
 
@@ -1182,7 +1182,7 @@ SETTINGS SAVE.
   right border x69 as the separator | RGB's texture (in RGB column x - 50's phase) + RGB's columns 65..68 (right
   border, rounded corners). Selected = state k 3 (the light fill, dark text), unselected = k 0 (the dark fill, grey
   text), disabled (GREY, no media) = k 2 (the WAVEFORM COLOR tiles' own greyed look, neither selected). Captions CENTER
-  / LEFT in the MK2 caption font (mk2_font.py), each in its segment state's own caption colour, centred in the half,
+  / LEFT in the MK2 caption font (mk2_font.py), each in its segment state's own caption color, centred in the half,
   cap top row 21 = LOAD / SAVE's caption rows. Images: label + state 0 (CENTER) + 1 (LEFT) + 4 (disabled); the group
   keeps its 5 kids, states 2 / 3 (pressed, never shown for a setting) show 0 / 1's images (`PH_DROP`): 81 images; the
   stacked button's 4 + disabled are not built for media.
@@ -1202,7 +1202,7 @@ SETTINGS SAVE.
 The left WAVEFORM COLOR tile (the MK2's BLUE button, images 0x585..0x58a) reads **MONO**: `wf_art.compose` erases the
 caption box (9, 29)..(62, 44) with each row's texture, as for 3BAND, and draws MONO in the MK2 caption font (`mk2_font.py`:
 M and O from the MK2's MEMORY button 0x4e4, columns 9..17 / 36..43 at cap top 21; N from BANK), cap top row 31, centred on
-column 34, in the colour of BLUE's own caption per state. The frame and the blue swatch bar stay. The taps are
+column 34, in the color of BLUE's own caption per state. The frame and the blue swatch bar stay. The taps are
 unchanged (sc_wfset -> wc_set index 0 = the stick's BLUE). `verify_panel.py`: MONO = BLUE outside the caption box,
->= 100 inked caption pixels (about 260 measured), not BLUE itself. The base colour is the Combined UTILITY row MONO
+>= 100 inked caption pixels (about 260 measured), not BLUE itself. The base color is the Combined UTILITY row MONO
 WAVEFORM COLOR (Tweaks build_mono.py).

@@ -7,10 +7,14 @@ column with the 8-entry band-mask palette: COLOUR8[(lo>row)<<2|(mi>row)<<1|(hi>r
 byte over the zoom window].  The patched app's own bytes are executed, entered exactly as the detour reaches the cave.
 
 For every zoom window and a spread of positions/flags the N rows written are compared against the Python twin
-(band3_model + the background ramp / flag rows / exit contract band3 inherits from draw_rgb).  A missing/bad/wrong-
-length PWV7, or BLUE/RGB mode, must fall back to the stock loop with the stock register state and leave the work
-buffer untouched.  The deep cache + fallback-state checks run on the detail entry; perform re-runs the render + a
-basic fallback (its exhaustive blue-mode state is covered by verify_rgb.py perform).
+(band3_model + the background ramp / flag rows band3 inherits from draw_rgb), and the registers at the EXIT against a
+row loop's (r0 EXIT, r3 step, r4 flag word, r8 / r9 / r11 = SCALE of the low / mid / high maxima, r10 band rows, r12 past
+the top row, r13 0, r14 rows; r1 r2 r5..r7 are scratch).  2400 random columns more over data variants (bytes 0..255,
+the sign boundary 127 / 128 / 129 / 255, equal bands, all zero, staircases), every flag kind and windows to the track
+end, against the same model.  A missing/bad/wrong-length PWV7, or BLUE/RGB mode, must reach the screen's blue column
+(config +20 = build_rgb.py's blue_fast) with its register contract and the work buffer untouched, and the blue column
+must then be drawn there.  The deep cache + fallback-state checks run on the detail entry; perform re-runs the render + a
+basic fallback (its exhaustive blue-mode state is covered by verify_rgb.py perform and verify_blue.py).
 
 the configs are the screens' own (build_rgb.py d_cfg in the detail cave, build_perform.py p_cfg
 in the PERFORM cave; band3 does not hold the detail one), and their +16 (band3's RGB fallback) is the shared RGB body's
@@ -183,7 +187,7 @@ def call(cpu, s, n, col, flag, shade=3, idx=None):
     cpu.poke32(STACK + 36, s)
     cpu.pc = CAVE
     steps = 0
-    while cpu.pc not in (RET, EXIT):
+    while cpu.pc not in (BLUE, EXIT):
         cpu.step(); steps += 1
         assert steps < 400000, "runaway"
     rows = [cpu.read(WORK + col * 2 + BASE - k * ROW, 2) for k in range(ROWS)]
@@ -233,6 +237,11 @@ CFGSAVE = _u32(_lit(FAR + 4)) if FAR and _u16(FAR + 4) >> 8 == 0xd0 else None
 _ld = next((pc for pc in range(CAVE, CAVE + 0x20, 2) if _u16(pc) >> 8 == 0xdb), None)
 VCFG = _u32(_lit(_ld)) if _ld else None
 B3FB = FAR + 0x1804 if FAR else None
+# the blue column every fallback reaches: blue_fast = the detail config's +20 (the PERFORM config's +20 is the same word)
+_dld = next((pc for pc in range(0x080fc020, 0x080fc040, 2) if _u16(pc) >> 8 == 0xdb), None)
+D_CFG = _u32(_lit(_dld)) if _dld else None
+BLUE = _u32(D_CFG + 20) if D_CFG else None
+G14 = _u32(0x08dc3bec)                  # GRAD14 (the detail lookup's literal)
 
 
 def mk(triples, **kw):
@@ -257,6 +266,57 @@ for n in (1, 2, 4, 8, 16):
             check(rows == exp, f"[{VIEW}] n={n} s={s} flag={flag}: rows differ from band3 model")
     print(f"  [{VIEW}] zoom window n={n:2d}: {ok} column cases")
 
+
+def model_exit(tr, s, n, col, flag):
+    """the registers a row loop leaves at EXIT (the old per-row band3's, which the run-based band3 keeps)"""
+    end = min(s + n, len(tr))
+    lo = max(SCALE[tr[i][0]] for i in range(s, end)); mi = max(SCALE[tr[i][1]] for i in range(s, end))
+    hi = max(SCALE[tr[i][2]] for i in range(s, end))
+    return {0: EXIT, 3: -ROW & 0xffffffff, 4: (flag - 0x10000 if flag & 0x8000 else flag) & 0xffffffff, 8: lo, 9: mi,
+            10: min(max(lo, mi, hi), ROWS), 11: hi, 12: (WORK + col * 2 + BASE - ROWS * ROW) & 0xffffffff, 13: 0, 14: ROWS,
+            15: STACK}
+
+
+def exit_ok(cpu, want):
+    return all((cpu.r[k] & 0xffffffff) == v for k, v in want.items())
+
+
+bad = []
+for n in (1, 4, 16):
+    for s in (0, 7, 11, 150, 399 - n, 399):
+        for flag in (0, 8, 16):
+            cpu, rows = run(mk(triples), s, n, col=5 + (s % 40), flag=flag, idx=s)
+            if not exit_ok(cpu, model_exit(triples, s, n, 5 + (s % 40), flag)):
+                bad.append((n, s, flag))
+check(not bad, f"[{VIEW}] exit registers = a row loop's (r0 r3 r4 r8..r15): {bad[:4]}")
+# random columns over data variants: the sign-extended scan, the band runs (equal / staircase tops), every flag kind
+FLAGS_ANY = (0, 8, 16, 24, 0xffe7, 0x0400, 0x0018, 0x00ff)
+SIGNV = (0, 1, 126, 127, 128, 129, 254, 255)
+VARIANTS = {'random': lambda e: (rnd.randrange(256), rnd.randrange(256), rnd.randrange(256)),
+            'full range + zero': lambda e: (rnd.randrange(256), rnd.randrange(256), rnd.randrange(256)) if e % 13 else (0, 0, 0),
+            'sign boundary': lambda e: (SIGNV[e % 8], SIGNV[(e // 8) % 8], SIGNV[(e // 64) % 8]) if e % 5 else (SIGNV[e % 8],) * 3,
+            'all zero': lambda e: (0, 0, 0),
+            'staircase': lambda e: ((e * 3) % 256, (e * 5 + 40) % 256, (e * 7 + 90) % 256),
+            'equal bands': lambda e: (rnd.randrange(256),) * 3}
+bad = []
+nrand = 0
+for vname, gen in VARIANTS.items():
+    tr = [gen(e) for e in range(300)]
+    cpu = make_cpu(mk(tr))
+    for i in range(400):
+        n = rnd.choice((1, 2, 3, 4, 5, 8, 16))
+        s = rnd.choice((rnd.randrange(300), 299, 300 - n, 298, 0, 1))
+        flag = rnd.choice(FLAGS_ANY)
+        col = rnd.randrange(0, 60)
+        for k in range(ROWS):
+            cpu.write(WORK + col * 2 + BASE - k * ROW, 2, 0x5a5a)
+        cpu2, rows = call(cpu, s, n, col, flag, idx=s)
+        nrand += 1
+        if cpu2.pc != EXIT or rows != model_column(tr, s, n, flag) or not exit_ok(cpu2, model_exit(tr, s, n, col, flag)):
+            bad.append((vname, s, n, flag, col, hex(cpu2.pc)))
+check(not bad, f"[{VIEW}] random columns: {nrand} over {len(VARIANTS)} data variants: rows + exit registers = the model; {bad[:3]}")
+print(f"  [{VIEW}] random columns: {nrand} ({', '.join(VARIANTS)}), flags {[hex(f) for f in FLAGS_ANY]}")
+
 # ---------------------------------------------------------------- long tracks (> 65535 cols: 32-bit BE count swap)
 for cnt in (65535, 65536, 70000):
     big = [(rnd.randrange(256), rnd.randrange(256), rnd.randrange(256)) for _ in range(cnt)]
@@ -266,19 +326,29 @@ for cnt in (65535, 65536, 70000):
 
 
 def expect_fallback(name, st, s=3, n=4, col=7, shade=5):
-    cpu, rows = run(st, s, n, col, flag=0, shade=shade)
-    check(cpu.pc == RET, f"[{VIEW}] {name}: should fall back to the stock loop, pc={cpu.pc:#x}")
-    check(cpu.r[9] == PAL + shade * 2, f"[{VIEW}] {name}: r9 (colour ptr) stock state, got {cpu.r[9]:#x}")
-    if VIEW == 'detail':
-        check(cpu.r[2] == PAL + shade * 2, f"{name}: r2 = &palette[shade], got {cpu.r[2]:#x}")
-        check(cpu.r[12] == WORK + col * 2 + BASE, f"{name}: r12 stock state, got {cpu.r[12]:#x}")
-        check(cpu.r[13] == 55 and cpu.r[14] == 0 and (cpu.r[11] & 0xffffffff) == STOCK_R11, f"{name}: r13/r14/r11 stock state")
-    else:
-        check(cpu.r[14] == WORK + col * 2 + BASE, f"{name}: r14 (dest ptr) stock state, got {cpu.r[14]:#x}")
-        check(cpu.r[13] == STOCK_R11 and cpu.r[12] == 0 and cpu.r[11] == ROWS, f"{name}: r13/r12/r11 stock state")
-        check(cpu.r[8] == s * 8 and cpu.peek32(STACK + 8) == ORIG_R13, f"{name}: r8 = idx*8 and r13 saved")
+    cpu = make_cpu(st)
+    for i in range(8):                       # a palette with 8 distinct colours (the RAM copy is not set up here)
+        cpu.write(PAL + 2 * i, 2, 0x1041 * (i + 1))
+    cpu, rows = call(cpu, s, n, col, 0, shade)
+    check(cpu.pc == BLUE, f"[{VIEW}] {name}: should fall back to the blue column {BLUE or 0:#x}, pc={cpu.pc:#x}")
+    # the blue column's register contract (build_rgb.py blue_fast)
+    check(cpu.r[2] == PAL + shade * 2, f"[{VIEW}] {name}: r2 = &palette[shade], got {cpu.r[2]:#x}")
+    check(cpu.r[9] == WORK + col * 2, f"[{VIEW}] {name}: r9 = column * 2 + work base, got {cpu.r[9]:#x}")
+    check(cpu.r[10] == 7 and cpu.r[8] == s * 8 and (cpu.r[11] & 0xffffffff) == VCFG,
+          f"[{VIEW}] {name}: r10 = the height, r8 = idx*8, r11 = this view's config (got {cpu.r[10]}, {cpu.r[8]:#x}, {cpu.r[11]:#x})")
+    if VIEW == 'perform':
+        check(cpu.peek32(STACK + 8) == ORIG_R13, f"{name}: r13 saved")
     untouched = all(cpu.read(WORK + col * 2 + BASE - k * ROW, 2) == 0 for k in range(ROWS))
     check(untouched, f"[{VIEW}] {name}: work buffer must be untouched")
+    k_ = 0
+    while cpu.pc != EXIT:
+        cpu.step(); k_ += 1
+        assert k_ < 20000, "runaway (blue column)"
+    rows = [cpu.read(WORK + col * 2 + BASE - k * ROW, 2) for k in range(ROWS)]
+    palc = cpu.read(PAL + 2 * shade, 2)
+    want = [palc if r < 7 else cpu.read(G14 + 2 * ((ROWS - r) >> 2), 2) for r in range(ROWS)]
+    check(rows == want and cpu.r[15] == STACK and cpu.r[8] == s * 8,
+          f"[{VIEW}] {name}: the blue column drawn at {BLUE or 0:#x} (bar palette[shade], GRAD14), EXIT with r8 / r15 kept")
     print(f"  [{VIEW}] fallback ok: {name}")
 
 
@@ -322,10 +392,10 @@ if VIEW == 'detail':
 MYGEN = MYLIST + 0x44
 cpu = make_cpu(mk(triples, count_list=0)); cpu.poke32(MYGEN, 5)
 cpu, rows = call(cpu, 3, 4, 7, 0)
-check(cpu.pc == RET, f"[{VIEW}] gen: no tags yet: stock blue")
+check(cpu.pc == BLUE, f"[{VIEW}] gen: no tags yet: stock blue")
 cpu.poke32(MYLIST, 1)                                   # this track's PWV7 arrives, same request
 cpu, rows = call(cpu, 3, 4, 7, 0)
-check(cpu.pc == RET, f"[{VIEW}] gen: tags arrive but MYGEN unchanged: the decision stands")
+check(cpu.pc == BLUE, f"[{VIEW}] gen: tags arrive but MYGEN unchanged: the decision stands")
 cpu.poke32(MYGEN, 6)
 cpu, rows = call(cpu, 3, 4, 7, 0)
 check(cpu.pc == EXIT and rows == model_column(triples, 3, 4, 0), f"[{VIEW}] gen: MYGEN moved on: the same request draws 3-band")
@@ -407,7 +477,7 @@ for count, how in ((0, 'MYLIST not published (pending)'), (4, 'all-zero MYLIST p
         mylist_set(cpu, count, 3)
         setsrc(cpu, LINK); cpu.poke32(DECK + 4, 9)
         cpu, rows = call(cpu, 3, 4, 7, 0)
-        check(cpu.pc == RET and cpu.peek32(CC7 + 12) == 0 and cpu.peek32(0x080fff00 + 12) == 0,
+        check(cpu.pc == BLUE and cpu.peek32(CC7 + 12) == 0 and cpu.peek32(0x080fff00 + 12) == 0,
               f"[{VIEW}] T3-8 LINK, {how}, old stock PWV5{' + PWV7 decoy' if d7 else ''}: the stock blue, nothing taken from the stock list")
 # own media with the same stock list (no decoy: the stock parser lists no PWV7): 3Band -> RGB from the stock PWV5, unchanged
 for count in (0, 4):
@@ -470,7 +540,7 @@ if VIEW == 'detail':
         cpu, rows = call(cpu, 246, 4, 11, 0, idx=246)
         check(cpu.pc == EXIT and rows == model_column(triples, 246, 4, 0), "clamp: the last window inside the room (246..249)")
         cpu, rows = call(cpu, 250, 4, 12, 0, idx=250)
-        check(cpu.pc == RET, "clamp: a window past the room: the fallback (no PWV5 here: the stock blue)")
+        check(cpu.pc == BLUE, "clamp: a window past the room: the fallback (no PWV5 here: the stock blue)")
     # full-size tags with the real room: the LINK cap (0x5c000 B, ~14 min) is copied whole and a
     # 0x70000 B one stops at the room; neither reaches BTAB6 (0x09521000, outside this room), own8's NEWREC (0x09530000),
     # BUF2EX (0x095a0000, right past the room) or BSS (memcpy as a Python copy: the stock loop is too slow to interpret)
@@ -561,7 +631,7 @@ for what, kw, has5, want in (
         cpu, rows = call(cpu, 3, 4, 7, 0)
         ok = {'3band': cpu.pc == EXIT and rows == model_column(triples, 3, 4, 0),
               'rgb': cpu.pc == EXIT and rows == rgb_model(words5, 3, 4, 0),
-              'blue': cpu.pc == RET}[want]
+              'blue': cpu.pc == BLUE}[want]
         check(ok, f"[{VIEW}] chain [{'LINK' if src == LINK else 'own'}] {what}")
 # a capped PWV7 copy (the LINK cap on a long track): the tag's own header passes, 3-band as far as it was fetched, then RGB
 cpu = make_cpu(mk(triples, count_list=0)); setsrc(cpu, LINK)
@@ -578,7 +648,7 @@ for src, what in ((LINK, 'LINK'), (OWN, 'own')):
     n7 = blk7(cpu, M7, decoy); n5 = blk5(cpu, M5, old_words)
     mylist_tags(cpu, 4, 2, n7, n5)
     cpu, rows = call(cpu, 3, 4, 7, 0)
-    check(cpu.pc == RET and cpu.peek32(CC7 + 12) == 0, f"[{VIEW}] owner [{what}]: MYLIST of another track (id 4): the stock blue, never its tags")
+    check(cpu.pc == BLUE and cpu.peek32(CC7 + 12) == 0, f"[{VIEW}] owner [{what}]: MYLIST of another track (id 4): the stock blue, never its tags")
     # the same request once this track's fetch has published (MYGEN moved): its own 3-band
     n7 = blk7(cpu, M7, triples); n5 = blk5(cpu, M5, words5)
     mylist_tags(cpu, 9, 3, n7, n5)
@@ -591,7 +661,7 @@ for src, what, first in ((LINK, 'LINK', 'blue'), (OWN, 'own', 'rgb')):
     setsrc(cpu, src)
     mylist_set(cpu, 0, 5); cpu.poke32(MYOWNER, 9)
     cpu, rows = call(cpu, 3, 4, 7, 0)
-    ok = (cpu.pc == RET) if first == 'blue' else (cpu.pc == EXIT and rows == rgb_model(words5, 3, 4, 0))
+    ok = (cpu.pc == BLUE) if first == 'blue' else (cpu.pc == EXIT and rows == rgb_model(words5, 3, 4, 0))
     check(ok, f"[{VIEW}] pending [{what}]: this track's fetch running: {first} for now")
     n7 = blk7(cpu, M7, triples); n5 = blk5(cpu, M5, words5)
     mylist_tags(cpu, 9, 6, n7, n5)
@@ -607,7 +677,7 @@ for src, osrc, what in ((LINK, OWN, 'LINK request, MYLIST own USB #9'), (OWN, LI
     mylist_tags(cpu, 9, 2, n7, n5)
     cpu.poke32(MYOWNER + 4, osrc)
     cpu, rows = call(cpu, 3, 4, 7, 0)
-    check(cpu.pc == RET and cpu.peek32(CC7 + 12) == 0, f"[{VIEW}] key [{what}], same count: the stock blue, never its tags")
+    check(cpu.pc == BLUE and cpu.peek32(CC7 + 12) == 0, f"[{VIEW}] key [{what}], same count: the stock blue, never its tags")
 # own media, the stock list's PWV5 at another count (another track's .EXT parse): not taken for
 # the RGB step -> the stock blue; at this count -> RGB from it
 for delta, want in ((0, 'rgb'), (7, 'blue')):
@@ -617,7 +687,7 @@ for delta, want in ((0, 'rgb'), (7, 'blue')):
     setsrc(cpu, OWN)
     mylist_set(cpu, 4, 3); cpu.poke32(MYOWNER, 9)
     cpu, rows = call(cpu, 3, 4, 7, 0)
-    ok = (cpu.pc == EXIT and rows == rgb_model(old_words, 3, 4, 0)) if want == 'rgb' else cpu.pc == RET
+    ok = (cpu.pc == EXIT and rows == rgb_model(old_words, 3, 4, 0)) if want == 'rgb' else cpu.pc == BLUE
     check(ok, f"[{VIEW}] stock identity: own, stock PWV5 {'at' if not delta else 'not at'} this request's count: {want}")
 print(f"  [{VIEW}] review fixes: whole track key, the stock list's identity")
 
@@ -684,14 +754,14 @@ for src in (LINK, OWN):
     n7 = blk7(cpu, SH, triples)
     dgroup(cpu, 2, e5=(b'PWV5', n7, SH))
     cpu, rows = call(cpu, 3, 4, 7, 0)
-    check_c1(cpu.pc == RET and cpu.peek32(CC7 + 12) == 0 and cpu.peek32(0x080fff00 + 12) == 0,
+    check_c1(cpu.pc == BLUE and cpu.peek32(CC7 + 12) == 0 and cpu.peek32(0x080fff00 + 12) == 0,
              f"[{VIEW}] shared slot [{sname}]: a stale PWV5 entry over PWV7 bytes: the stock blue, nothing cached")
     # (b) stale PWV7 entry over PWV5 bytes -> 3-band refuses, RGB step has no PWV5 entry -> blue
     cpu = make_cpu(mk(triples, count_list=0)); cpu.poke32(CTX + 0x13b8, 0); setsrc(cpu, src); cpu.poke32(DECK + 4, 9)
     n5 = blk5(cpu, SH, words5)
     dgroup(cpu, 2, e7=(b'PWV7', n5, SH))
     cpu, rows = call(cpu, 3, 4, 7, 0)
-    check_c1(cpu.pc == RET and cpu.peek32(CC7 + 12) == 0 and cpu.peek32(0x080fff00 + 12) == 0,
+    check_c1(cpu.pc == BLUE and cpu.peek32(CC7 + 12) == 0 and cpu.peek32(0x080fff00 + 12) == 0,
              f"[{VIEW}] shared slot [{sname}]: a stale PWV7 entry over PWV5 bytes: the stock blue, nothing cached")
     # both stale entries over the slot: only the one matching the bytes is drawn (PWV7 bytes -> 3-band, PWV5 bytes -> RGB)
     cpu = make_cpu(mk(triples, count_list=0)); cpu.poke32(CTX + 0x13b8, 0); setsrc(cpu, src); cpu.poke32(DECK + 4, 9)
@@ -732,9 +802,16 @@ fails += c1_fail; total += c1_new
 
 # this view's config: band3's contract +0..+16, its RGB fallback = rgb_b3fb
 if VCFG:
-    cw = [_u32(VCFG + 4 * i) for i in range(5)]
-    check_new(cw == [BASE, ROWS, -ROW & 0xffffffff, EXIT, B3FB],
+    cw = [_u32(VCFG + 4 * i) for i in range(6)]
+    check_new(cw[:5] == [BASE, ROWS, -ROW & 0xffffffff, EXIT, B3FB],
               f"[{VIEW}] T4-4: config {VCFG:#x} = {BASE:#x}/{ROWS}/-{ROW:#x}/EXIT/rgb_b3fb, got {[hex(x) for x in cw]}")
+    check_new(BLUE is not None and cw[5] == BLUE and FAR < BLUE < B3FB and _u16(BLUE) == 0x6cb2,
+              f"[{VIEW}] config +20 = blue_fast in the far page ({cw[5]:#x}, the detail's {BLUE or 0:#x})")
+    # band3's background ramp: its BL_rampend literal -> 64 halfwords ramp(64)..ramp(1), in band3's own page part
+    _rt = [((k >> 3) << 11) | ((k >> 2) << 5) | (k >> 3) for k in range(64, 0, -1)]
+    _ld1 = [_lit(pc) for pc in range(FAR, FAR + 0x380, 2) if _u16(pc) >> 8 == 0xd1]     # band3's mov.l @(disp,pc),r1
+    _re = [a for a in _ld1 if FAR <= _u32(a) - 128 < FAR + 0x800 and [_u16(_u32(a) - 128 + 2 * i) for i in range(64)] == _rt]
+    check_new(len(_re) == 1, f"[{VIEW}] band3's ramp table: one r1 literal of its end, 64 x ramp(64..1) {[hex(a) for a in _re]}")
 else:
     check_new(False, f"[{VIEW}] T4-4: no config load (mov.l X_cfg,r11) in the entry {CAVE:#x}")
 # the constants above against the stage symbols, when Combined passes them (--syms)

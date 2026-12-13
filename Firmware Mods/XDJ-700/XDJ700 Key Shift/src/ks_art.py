@@ -62,7 +62,8 @@ BAR_W, BAR_P, BAR_H = 4, 7, 30
 SPAN = 12 * BAR_P - (BAR_P - BAR_W)
 LBX0, RBX0, BARY = XL + WB + (GAP - SPAN) // 2, XR + WR + (GAP - SPAN) // 2, ROW_H // 2 - BAR_H // 2
 # the RESET block: sharp corners; the grey RESET strip up to the border (x 1..104, y 45..61), the
-# light field (shift) up to the top and right border (x 55..104, y 1..43), 1 px between the two; the key at its left
+# light field (shift) up to the top and right border and down to the strip (x 55..104, y 1..44); the key at its left
+# (its text box ends at row 43 as before, so the shift's digits keep their place)
 FIELD_X0, PAD = WR // 2 + 2, 1                        # (inside the 1 px border)
 STRIP_Y0, STRIP_Y1 = 45, ROW_H - 1 - PAD               # 45..61
 FIELD_Y1 = STRIP_Y0 - 2                                # 43
@@ -604,7 +605,7 @@ class Art:
     def row_piece(self, which, pressed):
         if which == 'reset':
             r = plain(self.app, WR, pressed, round_=False)
-            r.rect(FIELD_X0, PAD, WR - 1 - PAD, FIELD_Y1, LIGHT)
+            r.rect(FIELD_X0, PAD, WR - 1 - PAD, STRIP_Y0 - 1, LIGHT)   # (no dark row between the field and the strip)
             r.rect(PAD, STRIP_Y0, WR - 1 - PAD, STRIP_Y1, STRIP_COL)
             stamp_centred(r, self.fonts.btn_word("RESET"), (PAD, STRIP_Y0, WR - PAD, STRIP_Y1 + 1), (255, 255, 255))
             return r

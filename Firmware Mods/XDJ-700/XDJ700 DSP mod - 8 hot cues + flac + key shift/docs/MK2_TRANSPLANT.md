@@ -227,8 +227,29 @@ agree. Counts above 4096 (~23.5 min at 174 BPM) are cut to 4096.
   fragment: AUTO LOAD ON (12 loads), carried pads D..H + the switch, the switch window, a 260-step random soak (no
   freed block held anywhere, no leak). 23 deliberate code mutations each fail at least one check.
 * Still 4096 beats at most per converted grid (lifting it needs every MK2 grid reader shown bounded by the grid's own
-  count). Note, not a lifetime issue: route B drops `msg+0x88` (the stock 700 keeps it in its analysis `+0x10c`; here
-  MK2 analysis `+0x110` = conv `+0x14` = 0, so the mirror pair 0x44c -> 700 `+0x3b4` is always 0).
+  count).
+
+### 5b. The GRID offset (a GRID edit) and the deck context's offsets
+
+* A GRID edit is one signed 16-bit offset in ms, stored in the track's `.DAT` (PQTZ header `+0x12`); the beat entries
+  never change. The 700 DB record carries it at `msg+0x88` (the stock 700 copies it to its analysis `+0x10c`), the MK2
+  code takes it from its grid header `+0x14` (`FUN_0932af52`: analysis `+0x110`, then the core tick keeps ctx `+0x3b4`
+  and the deck's waveform / needle / phase meter use it). `grid_conv` / `gc_own` write that halfword 0, so a saved edit
+  was ignored at every load and the next save wrote 0 over it. **`gc_off`** (the gridfix stub's callee) runs `gc_own`
+  and then copies the record's `+0x88` low half into the converted grid `+0x14` whenever a converted grid came back
+  (owned, buffer or cache hit; not when `grid_conv` refused the grid). `0x0932b070` reads it `exts.w` (the MK2's
+  `extu.w` made -100 read as 65436 until the next tick).
+* While editing, the DB confirms the sent offset into deck `+0x1640` and the core's event 3 re-applies it. The copied
+  core read the MK2's `+0x162c` (the base literal is relocated, an offset built in `r0` is not): 0, so every edit
+  snapped back at the confirmation. `DECK_FIX` puts the 700 twin's offset into the `add #imm,r0` at that site and at
+  the three other sites of the same kind: the load functions' clear of the deck grid word (MK2 `+0x187c` = 700
+  `+0x1854`; the MK2 offset wrote 0 into the object after the context) and the core tick's halfword read MK2 `+0x14b8`
+  = 700 `+0x1544` (written by the byte-identical setters MK2 `0x0943deec` / 700 `0x08cf3cd0`, the 700 one mapped).
+* `deckoffs.py` (verify_transplant's census) finds every "context base + fixed offset" access in the copied module and
+  compares MK2, the copy and the 700 twin (pairing.py): the four `DECK_FIX` sites are the only base-literal ones with an
+  offset >= 0x1400; field-literal sites (a literal pointing into the context, relocated by the literal map) use only
+  reviewed literals. The scan follows constants per register along the code, so it can miss an access it cannot
+  follow, never invent one.
 
 ## 6. Messages (`msg_copy`, on the deck poster's memcpy literal `0x08d2ecc8`)
 The 0x70-byte deck -> engine commands match the MK2's except:
@@ -258,7 +279,7 @@ The 0x70-byte deck -> engine commands match the MK2's except:
   This quantized engine path is the MK2's own code and was never run by the 700's engine: the quantized hot cue press
   `FUN_0933543e`'s target helpers `FUN_09345374` calls only `0x0934c5f4` directly (`0x0934c6b0` four calls deep), and
   both call the grid helpers `0x0934b2d0` / `0x0934b42a` / `0x0934b77e`.
-  Static audit: no CPU-exception site; a jump more than 1/32 beat (pool 187500/BPM100 at RB `0x080375a4` / `0x08037854`
+  Static check: no CPU-exception site; a jump more than 1/32 beat (pool 187500/BPM100 at RB `0x080375a4` / `0x08037854`
   / `0x08039510`) before its quantize point becomes a DSP-timed deferred request 0x10 (`+0x30` bit 0, ctx `+0x330` 1 ->
   2 -> 3, DSP status bit 0x800 at RB `0x11837bfc`): the 700's own engine sends the same request (`FUN_08c19378` /
   `FUN_08c1b894`), the DSP side is the 700's stock code (arm DSP `0xc005a128..`, trigger test `0xc0058000` = position
@@ -439,7 +460,7 @@ The 0x70-byte deck -> engine commands match the MK2's except:
       `FUN_08d39940` (`o8_hrec` unused). The 0x7da registration marks for hot 4..8 stay unset (two screen functions read
       only 11..13). The CD-type processor variant (track key byte 1 == 1, absent on a 700) is unchanged.
     Pitfalls: (1) the GUI lookup `FUN_08dc7c1a` reads the buffer word at +0x6b8, which is hot D's entry in the new
-    layout, unless it is moved: NO WAVEFORM at all (detail + overview, every colour mode: the stock request has no
+    layout, unless it is moved: NO WAVEFORM at all (detail + overview, every color mode: the stock request has no
     buffer, so 3Band / RGB / blue all fall through); a scan of every `mov #7 / shll8 / add #-72 / -68 / -64` in the stock
     image finds the users of the record size. (2) The staging base moves only together with the three busy checks
     reading base + 0xc0 (otherwise our hot-4 slot is read instead of the busy word). `verify_own8` covers every piece
@@ -471,7 +492,7 @@ The 0x70-byte deck -> engine commands match the MK2's except:
   sticks in the same slot with the same rekordbox track ID look alike.
 * **Hot cue carry-over** (`pre8.py` `carry_routines`, pe_jump's guards and `pj_for`, own8 `o8_keyon` / `o8_dlfill`, hc4.s's
   `VAR_COHOOK` calls). The XDJ-1000MK2 with HOT CUE AUTO LOAD off keeps every pad at a load: a pad whose cue belongs to
-  the previous track looks like an own cue (its colour, its loop arrow; never a marker on the new track's waveform) and
+  the previous track looks like an own cue (its color, its loop arrow; never a marker on the new track's waveform) and
   its press is the plain deck press (cmd 1 into the slot, which still holds that track's cue and pre-rolled audio). The
   DJcont then plays the slot's track, publishes its identity, and the deck follows (TRACK, BPM, waveform, its cue
   list). No load request, no 0x16 / 0x17. Route B does exactly this without any carry-over code: one cmd 1, the
@@ -482,7 +503,7 @@ The 0x70-byte deck -> engine commands match the MK2's except:
     builder's own key, before `VAR_REBUILT`) and `VAR_COHOOK` (= `co_hook`, written by transplant.py) live in
     hc4's zeroed template block (`0x080fbf2c..`); the rest in the CO block after the owned-grid registry (`pre8.CO_*`,
     0xe0 bytes, cleared by `init_shim`: nothing survives a power cycle, as on the MK2): per pad its cue's track key (2
-    words), colour, file type and loop bit; the switch window (pending, the carried pad's track, its start on hc4's
+    words), color, file type and loop bit; the switch window (pending, the carried pad's track, its start on hc4's
     panel frame counter); INFO's last key and when it changed; INFO's key at the last press let through and whether
     that press is a carried pad's (`CO_PKF`); counters.
   * **hc4's calls** (`r4` = the op, `r8..r14` kept; with the hook 0 every path is the stock one):
@@ -493,15 +514,15 @@ The 0x70-byte deck -> engine commands match the MK2's except:
     0x58 path - empties in the same refresh, as on the MK2); the MK2's 0x411 flags 0 / 0 / 0 with AUTO LOAD off. `CO_AUTO` (ui_dec): a load only for the
     latched load's own cue list (the load latch `CO_LDK`, see "The load latch" below), never for an engine switch (INFO's
     key != desc2 `0x0b6c4224`'s); with auto-load the carried pads go and every
-    stored cue takes its pad (key, loop bit, colour 0, type), the MK2's 0x411 `+0x54`. `CO_GUI` (every
+    stored cue takes its pad (key, loop bit, color 0, type), the MK2's 0x411 `+0x54`. `CO_GUI` (every
     refresh): a carried pad is lit outside CALL mode with its own loop bit; in CALL mode it is off (a stored cue of the
     loaded track on that letter shows instead - hc4's "stored & not loaded" = callable, as the MK2's type 2); the
     validity follower drops a carried pad once its deck slot lost the cue (`pe_fchk`: REG bit, no pair pending, deck pad
     state 1 / 2, the slot's track id = the pad's key) - so the deck's own clears decide (`o8_r837a`, `o8_r8536`, the
     0x4b4 AUTO LOAD ON batch, `FUN_08d2fdd4`'s error clear, the REC / loop-press link clear), as the MK2's
     `FUN_09483ecc` / `FUN_09484034`; kept while a switch is pending. `CO_COL` (paint_bars): a pad holding a cue shows
-    that cue's colour (the MK2 slot record's own, `FUN_09482e22`): the loaded track's word while that is its track and
-    COLCACHE is that track's (kept as its colour), else the colour it had; `get_colours`' words are never written (the
+    that cue's color (the MK2 slot record's own, `FUN_09482e22`): the loaded track's word while that is its track and
+    COLCACHE is that track's (kept as its color), else the color it had; `get_colours`' words are never written (the
     markers stage reads them). `CO_TOUCH` (tw_hit): the MK2's pad dispatch by type - a carried pad is pressed (normal
     mode, the REC case of an empty pad included: MK2 records only on type 0), deleted (DELETE mode: the pad empties and
     its deck slot record is cleared - pad state 0, track id 0, what `FUN_08d384fc` clears; not `FUN_08d379ac`, whose
@@ -539,7 +560,7 @@ The 0x70-byte deck -> engine commands match the MK2's except:
     and its raw pass-through when they run out (`MK2CORE_CARRYFLAC=1` treats FLAC like any other track). 24-bit PCM
     is carried (desc2 `+8` is 0xc for 16 and 24 bit alike) though it uses the same cpudec slots.
     `MK2CORE_CARRY=0`: the pads empty at every load (the guards stay). Carry-over is also off on an input whose
-    hc4 overview markers run (`ov_markers` reads COLTAB, where the carried colours go: the DSP mod's own route B UPD;
+    hc4 overview markers run (`ov_markers` reads COLTAB, where the carried colors go: the DSP mod's own route B UPD;
     the Combined markers stage turns them off). Combined's stage 2 has no
     overview layer at all (`HC4_OVERVIEW=0`, no `ov_markers` key): the gate reads `HC4_OVERVIEW` and `ov_markers` from
     the hc4 syms and asserts they agree (a missing key is never read as 'off'), and Combined make.sh stops after stage
@@ -561,7 +582,7 @@ The 0x70-byte deck -> engine commands match the MK2's except:
     (pad state 1 / 2, track id = INFO), `co_ectx` holds: an own pad whose engine record is another list's (CALL mode
     took a carried pad's letter, `co_fill`) registers again through the deck's queue (a CALL request) - the MK2's CALL
     rewrites the engine record with the current descriptor, so a later load through that list finds it
-    own and through the old list not. The switch window, colours, REC and DELETE stay key-based (as the MK2
+    own and through the old list not. The switch window, colors, REC and DELETE stay key-based (as the MK2
     engine's `0x09445c62`). `MK2CORE_LISTCTX=0` keeps the key-only rule.
   * **CALL registers through the deck's own queue (the XDJ-1000MK2's way).** The MK2's
     CALL (key handler `FUN_094923da`, CALL mode: a slot of type 2 -> `FUN_09485138`) only adds the slot to its deck's
@@ -733,7 +754,7 @@ The 0x70-byte deck -> engine commands match the MK2's except:
   never happens: its three callers `FUN_09479bac` / `FUN_09479c30` / `FUN_0947a634` pass r6 = 1; the real 1 is cmd 7
   subcommand 1, `FUN_0947aa1a` with r6 = 0.)
 * **Quantized BEAT JUMP / LOOP MOVE on route B** (section 6, cmd 24): MK2-faithful, but a quantized engine path
-  (`FUN_09345374`) that route B had never run before; the static audit in section 6 found no CPU-exception site.
+  (`FUN_09345374`) that the 700's engine never runs; the static check in section 6 found no CPU-exception site.
 
 ## 10a. Recorded hot loops on route B
 * **The recorded loop end**: the REC entry carries the loop end (98340 for the 96338..98340 loop) because `o8_mirror`
@@ -903,8 +924,8 @@ The 0x70-byte deck -> engine commands match the MK2's except:
     auto-advance's report came, INFO not following yet; also a cue list of the old track inside the AALOAD chain) -> 0,
     kept; else collapsed (the load's list was built, another came before the GUI decided) -> consumed, `CO_NLC`++, and
     with the flag the pads become exactly the deck slots that still hold that track's cue (`pe_fchk` with key = it: REG,
-    no pair pending, pad state 1 / 2, track id) - carried, colour 0 (never shown: paint_bars / co_col run on PERFORM
-    only, so a pad loaded and crossed while PERFORM was closed shows no colour until the deck plays its track again),
+    no pair pending, pad state 1 / 2, track id) - carried, color 0 (never shown: paint_bars / co_col run on PERFORM
+    only, so a pad loaded and crossed while PERFORM was closed shows no color until the deck plays its track again),
     type desc2 +8 when desc2 is it, loop bit = pad state 2, LOADED 0, the FLAC guards as co_load's; flag clear: co_load's
     result stands (that load loaded nothing). With PERFORM open all along the result is the same (verify_carry compares
     both).
@@ -1016,7 +1037,7 @@ Summary and evidence in `ROUTE_B.md` ("`MK2CORE_LIST8`").
   sites, imm}. `transplant.py`: `LIST8_ON`, the layout / routines / apply calls.
 * Verification: `verify_list8.py`; `verify_own8.py` (LIST8 note + pool word check), `verify_slot9.py` (the RN9 end is
   G's start when LIST8), `verify_transplant.py` (the list8 sites / immediates as hooks).
-* Not ported: the MK2's REC-time entry (flag 0x80, `FUN_09498cec`), its entry colour word and D..H column marker bits, its
+* Not ported: the MK2's REC-time entry (flag 0x80, `FUN_09498cec`), its entry color word and D..H column marker bits, its
   previous-state block; the 700's alternate handler `FUN_08dc57d8` keeps 3 slots (no MK2 twin).
 
 ## 13. The relocation residue: the dead MK2 runs in COPY

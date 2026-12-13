@@ -8,10 +8,11 @@ RGB branch as FUN_095345da (PWV5 max-height pick, height = h*3>>1, colour = r3<<
 background), only with 50 rows (0x32).  This build draws PERFORM_ROWS rows (default 55, see below).
 
 The RGB drawing itself is build_rgb.py's ONE shared body (RGB_BAND3 + 0x1800), the same code
-the detail screen runs.  This cave holds only this screen's ENTRY (the instructions the detour displaced, r11 = this
-screen's config, jmp to the body), its FINISH (the stock PERFORM loop's register state for the blue fallback: r13 fmask,
-r14 dest, r12 0, r11 PROWS) and its CONFIG p_cfg (bottom-row offset, PROWS, row step, EXIT, band3's RGB fallback, the
-finish).
+the detail screen runs, and so is the blue column: build_rgb.py's blue_fast (the far page), which p_cfg +20 points at
+as d_cfg +20 does.  This cave holds only this screen's ENTRY (the instructions the detour displaced, r11 = this
+screen's config, jmp to the body), its FINISH (the stock PERFORM loop's register state, then the stock loop: r13 fmask,
+r14 dest, r12 0, r11 PROWS; the reference route verify_blue.py runs side by side with blue_fast, no config points at it)
+and its CONFIG p_cfg (bottom-row offset, PROWS, row step, EXIT, band3's RGB fallback, blue_fast).
 
 Hook: literal 0x08dc2a18 (palette 0x0e735fa8, loaded only at 0x08dc2922) -> cave; 0x08dc2924 `shll r7` becomes
 `jmp @r6` (its delay slot is the existing `shll r9`); the cave redoes the displaced instructions.
@@ -48,6 +49,10 @@ EXIT = 0x08dc29a6                # first instruction after the 50-row loop
 PAL = 0x0e735fa8
 PROWS = int(os.environ.get('PERFORM_ROWS', '55'))   # 55 = the upper half of the main detail waveform; 50 = the MK2's layout
 assert PROWS in (50, 55), PROWS
+# p_cfg's rows feed the shared renderers' fixed-size parts (build_rgb.py): blue_fast's row block (BLUE_ROWS = 55 rows;
+# h is clipped to PROWS by the stock code, asserted below) and the background ramp table (RAMP_N = 64 entries)
+BLUE_ROWS, RAMP_N = 55, 64
+assert PROWS <= BLUE_ROWS and PROWS <= RAMP_N, PROWS
 BASE_OFF = 0x113a0 if PROWS == 55 else 0xfff0     # the bottom row of the drawn rows (row 70 / row 65) in the work bitmap
 
 # stock bytes this patch relies on
@@ -64,6 +69,13 @@ assert u16(RGB_BODY) & 0xf000 == 0xa000 and u16(RGB_BODY + 2) == 0x0009, \
     "the shared RGB body (build_rgb.py, 2026-11-14) is missing: build the input with the current build_rgb.py"
 assert u16(RGB_BODY + 4) >> 8 == 0xdb, \
     "rgb_b3fb (body + 4) must start with mov.l L_cfgsave,r11"
+# blue_fast (build_rgb.py, the far page): d_cfg +20, d_cfg = the detail entry's `mov.l D_cfg,r11` literal
+_dl = [pc for pc in range(0x080fc020, 0x080fc040, 2) if u16(pc) >> 8 == 0xdb]
+assert len(_dl) == 1, "the detail entry's config load (mov.l D_cfg,r11)"
+D_CFG = u32(((_dl[0] + 4) & ~3) + (u16(_dl[0]) & 0xff) * 4)
+BLUE_FAST = u32(D_CFG + 20)
+assert BAND3 <= BLUE_FAST < RGB_BODY and u16(BLUE_FAST) == 0x6cb2 and u32(D_CFG + 4) <= BLUE_ROWS, \
+    "blue_fast (build_rgb.py) is missing: build the input with the current build_rgb.py"
 TRKCOLP, DEVSET_COLOR = 0x080fc008, 0x0a8be93a              # build_rgb.py's header word -> the stock colour byte
 assert u32(TRKCOLP) == DEVSET_COLOR, "TRKCOLP missing: build the detail stage (build_rgb.py) with the current sources"
 assert set(img[0x080fe000 - B:CAVE - B]) == {0xff}
@@ -111,7 +123,7 @@ p_cfg:
     .long 0xfffffc10
     .long {EXIT:#x}
     .long {RGB_BODY + 4:#x}
-    .long p_finish
+    .long {BLUE_FAST:#x}            ; +20: the blue column (build_rgb.py's blue_fast, shared with the detail)
 """
 code_asm = Asm(CAVE)
 code_asm.src(asm)
@@ -184,12 +196,16 @@ if PROWS == 55:
     for a, old, new, why in STOCK55:
         struct.pack_into('<H', img, a - B, new)
 
+# blue_fast draws h rows of bar and PROWS - h rows of background: the stock clip must hold h to 1..PROWS
+assert [u16(0x08dc28fa), u16(0x08dc28fc), u16(0x08dc28fe), u16(0x08dc2910)] == [0xec01, 0x32c2, 0x8b07, 0xea01] and \
+    u16(0x08dc2902) == 0xec00 | PROWS and u16(0x08dc2904) == 0x32c6 and u16(0x08dc290e) == 0xea00 | PROWS, \
+    f"the PERFORM height clip: h < 1 -> 1, h > {PROWS} -> {PROWS}"
 open(sys.argv[2], 'wb').write(img)
 # the stage's addresses for later checks and for humans; the verifiers find p_cfg
 # through the entry's literal themselves
 json.dump({'stage': 'build_perform.py', 'CAVE': CAVE, 'CAVE_END': CAVE_END, 'CAVE_END_USED': CAVE + len(code),
            'rgb_perform': entry, 'p_cfg': code_asm.labels['p_cfg'], 'p_finish': code_asm.labels['p_finish'],
-           'RGB_BODY': RGB_BODY, 'BAND3': BAND3, 'PROWS': PROWS, 'BASE_OFF': BASE_OFF, 'RESUME': RESUME, 'EXIT': EXIT,
+           'RGB_BODY': RGB_BODY, 'BAND3': BAND3, 'blue_fast': BLUE_FAST, 'PROWS': PROWS, 'BASE_OFF': BASE_OFF, 'RESUME': RESUME, 'EXIT': EXIT,
            'GRAD14': GRAD14, 'BG_CALL': BG_CALL, 'BG_LIT': BG_LIT},      # (s04's table)
           open(sys.argv[2] + '.syms.json', 'w'), indent=1)
 print(f"PERFORM cave {len(code)} bytes at {CAVE:#x}..{CAVE + len(code):#x} (entry + finish + config; the shared body "

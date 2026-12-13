@@ -78,6 +78,15 @@ DPOST, DPOST_RES = 0x08dc3f4a, 0x08dc3f56             # main: strip overlay set-
 DPOST_STOCK = [0xec05, 0xd82f, 0x59f3, 0xda2f, 0xdd30, 0xde30]
 DPOST_LITS = (0x08dc400c, 0x08dc4010, 0x08dc4014, 0x08dc4018)   # r8 bottom strip, r10 top strip, r13 / r14 bottom rows
 PPOST, PPOST_RES = 0x08dc2cd4, 0x08dc2ce0             # PERFORM: strip overlay set-up (the column loop's exit)
+# (the cue walk) the post-passes resume after the strip overlays (main 0x08dc3f56..0x08dc3f9c, PERFORM 0x08dc2ce0..0x08dc2d08:
+# the strips hold no pixel); every register the rasterizers read after these points is loaded there first
+DPOST_SKIP, PPOST_SKIP = 0x08dc3f9e, 0x08dc2d0a
+# the per-column call blocks: mov.l GATE,r1 / mov.l @r1,r2 / tst / bt / two frame loads / bsr routine / its delay slot, then
+# the FPSCR mask (kept); `bra` to the mask + nop skips the gate test and the call
+DCALL, DCALL_STOCK = 0x08dc3ee8, [0xd144, 0x6212, 0x2228, 0x8907, 0x56f4, 0x54f7, 0xb11f, 0x55f9, 0x026a]
+PCALL, PCALL_STOCK = 0x08dc2cac, [0xd17e, 0x6212, 0x2228, 0x8907, 0x56f4, 0x54f7, 0xb0cd, 0x55f9, 0x026a]
+GATE = 0x0e734e00                                     # the flag builder's word: the frame's cue flags are valid
+QW_LIT_D, QW_LIT_P = 0x08dc3a60, 0x08dc27e8           # Tweaks stage 12's window routine literal in each rasterizer
 PPOST_STOCK = [0xed04, 0xecfc, 0x4d18, 0xe105, 0x7df0, 0xde73]
 PPOST_LIT, P_CANVAS_LIT = 0x08dc2eac, 0x08dc2e9c      # PERFORM strip / canvas
 CNT_VAR, FLAGS_OFF = 0x0ba3c050, 0x2ee10              # waveform entries: last index, +0x2ee10 -> 8-byte flags per entry
@@ -145,6 +154,14 @@ assert ZORDER in (0, 1), "MARKERS_ZORDER: 0 or 1"
 MK2CUES = int(os.environ.get('MARKERS_MK2CUES', '1'), 0)
 assert MK2CUES in (0, 1), "MARKERS_MK2CUES: 0 or 1"
 assert not MK2CUES or ZORDER, "MARKERS_MK2CUES=1 needs MARKERS_ZORDER=1 (mk_zpost replays the items)"
+# the cue walk (both knobs 1): every memory cue / cue point / box is drawn by mk_zpost straight onto the canvas, so nothing
+# needs the stock per-column cue routines any more (their strip images were all cleared again). The rasterizers' per-column
+# calls are skipped (FUN_08dc4136 / FUN_08dc2e56 keep their bytes, never called), and the post-pass walks the frame's cues
+# itself once per frame (mk_walk): the same letters, LOFF / CUEB and items as the per-column capture, in the same order.
+# The marker strips get no pixel then: no ERASE map, no region maps, no strip clears, and the post-pass resumes after the
+# stock strip overlays. The frame's first / end column come from Tweaks stage 12's window blocks (below): either knob 0, or
+# no stage 12 in front (the DSP mod's chain), keeps the per-column capture behind the stock routines.
+WALK = bool(ZORDER and MK2CUES)
 BOXPIX_RAM = 0x0952ca00                               # (MK2CUES) the 8 upper overview box images in runtime RAM (8 x 320 B, painted
 CUEPIX = 0x0952d400                                   # at the first use: LASTCOL starts at KEY) and the MK2 memory cue / cue point
 CUEPIX_LEN = 8 * 192 + 2 * 192 + 2 * 256              # images (painted once at run time): the free gap 0x0952ca00..0x09530000
@@ -195,6 +212,16 @@ if not DET_STOCK:                                     # stage 1's colour pre-hoo
     lits = [a for a in range(0x080f6000, 0x080fa000, 4) if u32(a) == DETAIL_CONT]
     assert len(lits) == 1, f"stage 1's detail continuation literal not unique: {lits}"
     DET_LIT = lits[0]
+QW_PREV = 0
+WALK = WALK and hw(0x08dc3a4e, 4) == [0x2f16, 0xd103, 0x410b, 0x0009] and hw(0x08dc27da, 4) == [0x2f16, 0xd102, 0x410b, 0x0009]
+if WALK:
+    assert hw(DCALL, 9) == DCALL_STOCK and hw(PCALL, 9) == PCALL_STOCK, "the rasterizers' per-column call blocks"
+    assert u32(0x08dc3ffc) == GATE and u32(0x08dc2ea8) == GATE, "the per-column gate literals"
+    # Tweaks stage 12 in front: its window blocks call qw_win through these literals (r1 pushed / popped by the caller)
+    assert hw(0x08dc3a4e, 4) == [0x2f16, 0xd103, 0x410b, 0x0009] and hw(0x08dc27da, 4) == [0x2f16, 0xd102, 0x410b, 0x0009], \
+        "the cue walk needs Tweaks stage 12's window blocks (mov.l r1,@-r15 / mov.l lit,r1 / jsr @r1 / nop)"
+    QW_PREV = u32(QW_LIT_D)
+    assert u32(QW_LIT_P) == QW_PREV and 0x080f6000 <= QW_PREV < AREA, f"stage 12's window routine literals {QW_PREV:#x}"
 PCOL_STOCK = hw(PCOL, 5) == PUSHES5
 if not PCOL_STOCK:
     assert hw(PCOL, 3) == list(ENTRY_PATCH)
@@ -258,7 +285,10 @@ def alloc(n, align=4):
 #   +17 LOOPS (stock flags only): bit k = a family that named letter k in this frame had its loop bit (byte +2
 #       bit 1 = the cue list's, bit 3 = the deck slots'); reset with SEEN by mk_erase
 #   +20 ERASE: 504-bit map of the columns with a stock hot cue triangle (63 bytes, + 1 pad)
+#   (the cue walk: no ERASE, the block ends at +20)
 COLS_SEEN, COLS_LOOPS, COLS_ERASE, COLS_SIZE = 16, 17, 20, 84
+if WALK:
+    COLS_SIZE = COLS_ERASE
 DCOLS = alloc(COLS_SIZE); put_bytes(DCOLS, b'\xff' * 16 + b'\0' * (COLS_SIZE - 16))
 PCOLS = alloc(COLS_SIZE); put_bytes(PCOLS, b'\xff' * 16 + b'\0' * (COLS_SIZE - 16))
 ENT = alloc(32); put_bytes(ENT, b'\0' * 32)             # 8-cue model: waveform entry of each letter
@@ -325,9 +355,19 @@ if ZORDER:
     DZ = alloc(ZB_SIZE); put_bytes(DZ, b'\0' * ZB_SIZE)
     PZ = alloc(ZB_SIZE); put_bytes(PZ, b'\0' * ZB_SIZE)
     ZEV = alloc(8 * (16 + ZITEMS)); put_bytes(ZEV, b'\0' * 8 * (16 + ZITEMS))
-    ZMAP = alloc(128); put_bytes(ZMAP, b'\0' * 128)
-    ZSD_D = alloc(16); put_bytes(ZSD_D, struct.pack('<4I', DZ, 0x0c0ca2cc, 0x0c0cb67c, MEMTAB_D))
-    ZSD_P = alloc(16); put_bytes(ZSD_P, struct.pack('<4I', PZ, 0x0c0a5c0c, 0, MEMTAB_P))
+    if WALK:                                          # no strips, no region maps: ZSD = {Z, 1 on the main screen}
+        ZSD_D = alloc(8); put_bytes(ZSD_D, struct.pack('<2I', DZ, 1))
+        ZSD_P = alloc(8); put_bytes(ZSD_P, struct.pack('<2I', PZ, 0))
+    else:
+        ZMAP = alloc(128); put_bytes(ZMAP, b'\0' * 128)
+        ZSD_D = alloc(16); put_bytes(ZSD_D, struct.pack('<4I', DZ, 0x0c0ca2cc, 0x0c0cb67c, MEMTAB_D))
+        ZSD_P = alloc(16); put_bytes(ZSD_P, struct.pack('<4I', PZ, 0x0c0a5c0c, 0, MEMTAB_P))
+# (the cue walk) per screen {pr, start, end}: s12's window routine qw_win called through mk_qwd / mk_qwp, which keep the
+# frame's first and end column for mk_walk (the rasterizer's own frame words do not tell an empty frame from a stale one)
+QWD = QWP = 0
+if WALK:
+    QWD = alloc(12); put_bytes(QWD, b'\0' * 12)
+    QWP = alloc(12); put_bytes(QWP, b'\0' * 12)
 # ------------------------------------------------------------------------------------------------ MK2 cue look
 # MARKERS_MK2CUES (stock XDJ-1000MK2 = the reference):
 # * MK2 main detail FUN_095351ba / PERFORM FUN_09532c62: a memory cue (element +0 bit 0, colour index +8 in 0..9) = the image
@@ -3449,6 +3489,464 @@ M_rec:
     .long {MREC:#x}
 """
 
+def _cut(s, lo, hi, new=''):
+    """ s with the text from the unique marker lo up to (not including) the marker hi after it replaced by new"""
+    assert s.count(lo) == 1, lo
+    i = s.index(lo)
+    j = s.index(hi, i)
+    return s[:i] + new + s[j:]
+
+
+# ------------------------------------------------------------------------------------------------ the cue walk
+if WALK:
+    sym.update(QWD=QWD, QWP=QWP)
+    # mk_cap stays for the frames whose last columns take the stock window's track-end rule (mk_win) - per column, as before:
+    # no ERASE any more, and the stock letters of an entry (HAVE = 0) move into wk_let, which mk_walk's scan calls too
+    asm = _sub(asm, """    mov #0,r12                  ; the window's byte +2 bits 0..3
+""", "")
+    _lo = asm.index("""    mov.b @(2,r3),r0
+    and #15,r0
+    or r0,r12
+    tst r13,r13
+    bf cp_sn
+""")
+    _hi = asm.index("cp_sn:\n", _lo)
+    _let = asm[_lo:_hi].split("    bf cp_sn\n", 1)[1]
+    for _l in ('cp_a1', 'cp_b1', 'cp_b', 'cp_c1', 'cp_cs', 'cp_c', 'cp_l1', 'cp_l2'):
+        _let = _let.replace(_l, 'wl_' + _l[3:])
+    assert 'cp_' not in _let and _let.count('    bsr mk_le                   ; LOFF / CUEB\n') == 6, _let
+    asm = asm[:_lo] + """    tst r13,r13
+    bf cp_sn
+    bsr wk_let                  ; the stock letters of this entry
+    nop
+""" + asm[_hi:]
+    asm = _cut(asm, "cp_mark:\n    tst r12,r12\n", "cp_8:\n", "cp_mark:\n")
+    asm = _sub(asm, """.align 2
+C_w504:
+    .word 504
+""", "")
+    # no per-column entry routines
+    asm = _cut(asm, "; mk_dcol: the main screen's per-column marker routine", "; ================================================================ drawing into the detail canvases")
+    # no strip clears (mk_clr, mk_erase)
+    asm = _cut(asm, "; mk_clr: r4 = marker strip", ".align 2\nX_w504:")
+    # mk_dpost / mk_ppost: the walk first; back after the strip overlays (no overlay registers to set up)
+    asm = _sub(asm, """mk_dpost:
+    mov.l @(12,r15),r8          ; canvas
+""", """mk_dpost:
+    mov.l P_dcols,r4
+    mov.l P_qw,r5
+    bsr mk_walk                 ; this frame's letters / items (r15 = the rasterizer's frame)
+    mov r15,r6
+    mov.l @(12,r15),r8          ; canvas
+""")
+    asm = _sub(asm, """    mov.l @r15+,r11
+    mov #5,r12
+    mov.l P_ov8,r8
+    mov.l @(12,r15),r9
+    mov.l P_ov10,r10
+    mov.l P_ov13,r13
+    mov.l P_ov14,r14
+    mov.l P_dres,r0
+""", """    mov.l @r15+,r11
+    mov.l P_dres,r0
+""")
+    asm = _cut(asm, "P_dstrip1:\n", "P_col:\n")
+    asm = _cut(asm, "P_botoff:\n", "P_entok:\n")
+    asm = _cut(asm, "P_ov8:\n", "P_dres:\n", f"P_qw:\n    .long {QWD:#x}\n")
+    asm = _sub(asm, f"P_dres:\n    .long {DPOST_RES:#x}\n", f"P_dres:\n    .long {DPOST_SKIP:#x}\n")
+    asm = _sub(asm, """mk_ppost:
+    mov.l r8,@-r15
+""", """mk_ppost:
+    mov.l Y_cols,r4
+    mov.l Y_qw,r5
+    bsr mk_walk
+    mov r15,r6
+    mov.l r8,@-r15
+""")
+    asm = _sub(asm, """    mov.l @r15+,r8
+    mov #4,r13
+    shll8 r13
+    add #-16,r13
+    mov #-4,r12
+    mov #5,r1
+    mov.l Y_ov14,r14
+    mov.l Y_res,r0
+""", """    mov.l @r15+,r8
+    mov.l Y_res,r0
+""")
+    asm = _cut(asm, "Y_strip:\n", "Y_col:\n")
+    asm = _cut(asm, "Y_ov14:\n", "Y_res:\n", f"Y_qw:\n    .long {QWP:#x}\n")
+    asm = _sub(asm, f"Y_res:\n    .long {PPOST_RES:#x}\n", f"Y_res:\n    .long {PPOST_SKIP:#x}\n")
+    # mk_zpost: no region maps / strip clears (D, E), the ERASE walk gone; SEEN / LOOPS reset; a box no longer clears a strip;
+    # ZSD +4 = the main screen flag (was the lower strip at +8)
+    asm = _cut(asm, """zc_e:
+    mov.l J_map,r4
+""", """zx_skip:
+    mov #0,r8
+""", f"""zc_e:
+    mov r8,r7
+    add #{COLS_SEEN},r7
+    mov #0,r0
+    mov.b r0,@r7
+    mov.b r0,@({COLS_LOOPS - COLS_SEEN},r7)
+""")
+    asm = _sub(asm, """zx_skip:
+    mov #0,r8
+""", """    mov #0,r8
+""")
+    asm = _sub(asm, f"""zf_box:
+    mov r10,r5
+    add #{BOX_DX},r5
+    mov.l @(4,r9),r4
+    cmp/eq #3,r0
+    bt zf_b1
+    mov.l @(8,r9),r4
+zf_b1:
+    bsr mk_clr
+    nop
+    mov.l J_col,r1
+""", f"""zf_box:
+    mov r10,r5
+    add #{BOX_DX},r5
+    mov.l J_col,r1
+""")
+    _zp0, _zp1 = asm.index("mk_zpost:\n"), asm.index("; za_put:")
+    assert asm[_zp0:_zp1].count("    mov.l @(8,r9),r0\n") == 3 and "@(4,r9)" not in asm[_zp0:_zp1]
+    asm = asm[:_zp0] + asm[_zp0:_zp1].replace("    mov.l @(8,r9),r0\n", "    mov.l @(4,r9),r0\n") + asm[_zp1:]
+    asm = _cut(asm, "; zm_span: r4 = a 504-bit column map", "; zc_blit:")
+    asm = _sub(asm, "J_504:\n    .word 504\n", "")
+    asm = _sub(asm, f"J_map:\n    .long {ZMAP:#x}\n", "")
+    asm = _sub(asm, """; mk_zpost: r4 = COLS, r5 = the screen's ZSD {{Z, upper strip, lower strip or 0, memory cue image table}}, r6 = the letters with a
+; lower box (main), r7 = canvas.""".format(), """; mk_zpost: r4 = COLS, r5 = the screen's ZSD {Z, 1 on the main screen}, r6 = the letters with a lower box (main), r7 = canvas.
+; (The cue walk: steps D / E below are gone - no strip holds a pixel - and a box clears nothing.)""")
+    asm += f"""
+; ================================================================ the cue walk
+; mk_qwd / mk_qwp: in place of Tweaks stage 12's window routine qw_win in each rasterizer's window block (the caller pushes r1,
+; loads the literal into it and pops it after): qw_win as before (the same r1 at its entry, every other register untouched),
+; then its start (r2) and end (r6) into the screen's block {{pr, start, end}}. pr kept in the block: qw_win reads the stack.
+mk_qwd:
+    mov.l K_qwd,r1
+    sts.l pr,@-r1
+    mov.l K_qw,r1
+    jsr @r1
+    nop
+    mov.l K_qwd,r1
+    mov.l r2,@r1
+    mov.l r6,@(4,r1)
+    add #-4,r1
+    lds.l @r1+,pr
+    rts
+    nop
+mk_qwp:
+    mov.l K_qwp,r1
+    sts.l pr,@-r1
+    mov.l K_qw,r1
+    jsr @r1
+    nop
+    mov.l K_qwp,r1
+    mov.l r2,@r1
+    mov.l r6,@(4,r1)
+    add #-4,r1
+    lds.l @r1+,pr
+    rts
+    nop
+.align 4
+K_qw:
+    .long {QW_PREV:#x}
+K_qwd:
+    .long {QWD + 4:#x}
+K_qwp:
+    .long {QWP + 4:#x}
+
+; mk_walk: r4 = COLS, r5 = the screen's {{pr, start, end}}, r6 = the rasterizer's frame (@(16) entries per column n, @(20) its
+; data offset: column c's entry = (c - start + offset) * n, its window [entry - n/2, + n)). Once per frame, what the per-column
+; capture (mk_cap on every column start..end-1, after the stock gate) left: the letters' columns (COLS), LOFF / CUEB, the
+; items, SEEN / LOOPS (stock letters). Only when the gate word is set and start < end (unsigned), as the column loop runs.
+; A frame where a column's window takes the track-end rule (mk_win: rem = count - entry - n/2 <= n, unsigned; the columns'
+; rem fall by n, so some column has it iff rem(start) <= (end - start) * n) or with an odd n (not 1..64, or more than 4096
+; columns) runs mk_cap per column. Else the windows tile [ws0, ws0 + span): one scan of the flag table over the entries the
+; items / letters can come from (8 hot cues table: columns 4..{491} only, the items' clip; stock letters: every column), an
+; entry with a flag bit of either -> its column by division, mk_item and (stock letters) wk_let as mk_cap calls them; the
+; 8-cue table's letters in O(8): the column whose window holds ENT[k], as mk_cap's per-column test.
+; Keeps r8..r15, macl, mach.
+mk_walk:
+    mov.l K_gate,r0
+    mov.l @r0,r0
+    tst r0,r0
+    bt wk_r                     ; no cue flags this frame: the stock routine was not called either
+    mov.l @(4,r5),r1            ; start
+    mov.l @(8,r5),r2            ; end
+    cmp/hs r2,r1
+    bf wk_go                    ; else no column (the rasterizer skips its loop)
+wk_r:
+    rts
+    nop
+wk_go:
+    mov.l r8,@-r15
+    mov.l r9,@-r15
+    mov.l r10,@-r15
+    mov.l r11,@-r15
+    mov.l r12,@-r15
+    mov.l r13,@-r15
+    mov.l r14,@-r15
+    sts.l pr,@-r15
+    sts.l macl,@-r15
+    sts.l mach,@-r15
+    mov r4,r7                   ; COLS (mk_item / mk_le / mk_cap)
+    mov r4,r14
+    add #{COLS_SEEN},r14              ; SEEN (wk_let)
+    mov r1,r12                  ; start
+    mov r2,r10                  ; end
+    mov.l @(20,r6),r0
+    mov.l @(16,r6),r6           ; n
+    mul.l r6,r0
+    sts macl,r8                 ; entry(start)
+    mov.l K_stk,r13             ; the scan's flag bits: items + the stock letters' families
+    mov.l K_have,r1
+    tst r1,r1
+    bt wk_h
+    mov.l @r1,r0
+    tst r0,r0
+    bt wk_h
+    mov #7,r13                  ; the 8-cue table: items only
+wk_h:
+    mov r10,r0
+    sub r12,r0                  ; columns
+    mov.l K_maxc,r1
+    cmp/hi r1,r0
+    bf wk_k1
+    bra wk_slow
+    nop
+wk_k1:
+    mul.l r6,r0
+    sts macl,r9                 ; span = columns * n
+    mov.l K_cnt,r1
+    mov.l @r1,r11               ; count (last valid entry)
+    mov r11,r0
+    sub r8,r0
+    mov r6,r1
+    shlr r1
+    sub r1,r0                   ; rem(start)
+    sub r1,r8                   ; r8 = ws0 = the first window's start
+    mov r6,r1
+    add #-1,r1
+    mov #63,r2
+    cmp/hi r2,r1
+    bt wk_k2                    ; n not in 1..64
+    cmp/hi r9,r0
+    bt wk_k3                    ; else some window takes the track-end rule
+wk_k2:
+    bra wk_slow0
+    nop
+wk_k3:
+    mov r8,r0
+    add r9,r0
+    mov.l r0,@-r15              ; ws0 + span: the end of the last window (the scan's hits use r9)
+    mov.l K_flg,r1
+    mov.l @r1,r3                ; the flag table
+    tst r3,r3
+    bt wk_8                     ; none: the 8-cue table's letters only (mk_cap: no entry scan)
+    mov r12,r4                  ; first column of the scan
+    mov r10,r5                  ; its end
+    mov r13,r0
+    cmp/eq #7,r0
+    bf wk_cs                    ; stock letters: every column
+    mov #4,r0
+    cmp/ge r0,r4
+    bt wk_c4
+    mov r0,r4
+wk_c4:
+    mov.l K_clip,r0
+    add #1,r0
+    cmp/gt r0,r5
+    bf wk_cs
+    mov r0,r5
+wk_cs:
+    cmp/ge r5,r4
+    bt wk_8
+    mov r4,r0
+    sub r12,r0
+    mul.l r6,r0
+    sts macl,r4
+    add r8,r4                   ; lo = ws(first)
+    mov r5,r0
+    sub r12,r0
+    mul.l r6,r0
+    sts macl,r5
+    add r8,r5                   ; hi = ws(end - 1) + n
+    cmp/pz r4
+    bt wk_lo
+    mov #0,r4
+wk_lo:
+    mov r5,r0
+    add #-1,r0
+    cmp/gt r11,r0
+    bf wk_hi
+    mov r11,r5
+    add #1,r5                   ; hi = count + 1
+wk_hi:
+    cmp/ge r5,r4
+    bt wk_8
+    mov r5,r11
+    sub r4,r11                  ; entries left
+    mov.l r5,@-r15              ; hi
+    shll2 r4
+    shll r4
+    add r3,r4
+    mov r4,r10                  ; &flags[lo]
+wk_l:
+    mov.w @r10,r0
+    tst r13,r0
+    bf wk_hit
+wk_n:
+    dt r11
+    bf/s wk_l
+    add #8,r10
+    bra wk_8
+    add #4,r15
+wk_hit:
+    mov.l @r15,r9
+    sub r11,r9                  ; e = hi - left
+    mov r9,r1
+    bsr wk_div
+    sub r8,r1                   ; (e - ws0) / n
+    mov r1,r4
+    add r12,r4                  ; its column
+    mul.l r6,r1
+    sts macl,r5
+    add r8,r5
+    mov r6,r0
+    shlr r0
+    add r0,r5                   ; the column's entry
+    bsr mk_item
+    mov r10,r3
+    mov r13,r0
+    cmp/eq #7,r0
+    bt wk_n
+    bsr wk_let
+    mov r10,r3
+    bra wk_n
+    nop
+wk_8:
+    mov r13,r0
+    cmp/eq #7,r0
+    bf wk_xf                    ; stock letters: taken in the scan
+    mov.l K_entok,r1
+    mov.l @r1,r0
+    tst r0,r0
+    bf wk_e
+    bsr mk_ent
+    nop
+wk_e:
+    mov.l K_mask,r1
+    mov.b @r1,r0
+    extu.b r0,r10
+    mov.l K_cnt,r1
+    mov.l @r1,r11
+    mov.l @r15,r5               ; ws0 + span
+    mov.l K_ent,r2
+    mov #0,r3
+wk_el:
+    mov r10,r0
+    tst #1,r0
+    bt wk_en
+    mov.l @r2,r1
+    cmp/ge r8,r1
+    bf wk_en
+    cmp/ge r5,r1
+    bt wk_en
+    cmp/gt r11,r1
+    bt wk_en                    ; the MK2 has no element past the last entry
+    bsr wk_div
+    sub r8,r1
+    mov r1,r4
+    add r12,r4                  ; its column
+    mul.l r6,r1
+    sts macl,r9
+    add r8,r9                   ; its window start
+    mov r3,r0
+    shll r0
+    mov.w r4,@(r0,r7)
+    bsr mk_le8
+    nop
+wk_en:
+    add #4,r2
+    shlr r10
+    add #1,r3
+    mov r3,r0
+    cmp/eq #8,r0
+    bf wk_el
+wk_xf:
+    bra wk_x
+    add #4,r15
+wk_slow0:
+    mov r6,r0
+    shlr r0
+    add r0,r8                   ; back to entry(start)
+wk_slow:
+    mov r12,r4
+    mov r8,r5
+wk_sl:
+    bsr mk_cap
+    nop
+    add #1,r4
+    cmp/hs r10,r4
+    bf/s wk_sl
+    add r6,r5
+wk_x:
+    lds.l @r15+,mach
+    lds.l @r15+,macl
+    lds.l @r15+,pr
+    mov.l @r15+,r14
+    mov.l @r15+,r13
+    mov.l @r15+,r12
+    mov.l @r15+,r11
+    mov.l @r15+,r10
+    mov.l @r15+,r9
+    rts
+    mov.l @r15+,r8
+
+; wk_div: r1 = r1 / r6 (unsigned; r6 = n in 1..64, the quotient below 65536). Clobbers r0.
+wk_div:
+    mov r6,r0
+    shll16 r0
+    .word 0x0019                ; div0u
+""" + "    .word 0x3104                ; div1 r0,r1\n" * 16 + f"""    .word 0x4124                ; rotcl r1
+    rts
+    extu.w r1,r1
+
+; wk_let: the stock letters (HAVE = 0) of one entry, as mk_cap took them: r3 = the entry's flags, r9 = the entry, r4 = its
+; column, r5 / r6 its window, r7 = COLS, r14 = SEEN. Clobbers r0..r3.
+wk_let:
+    sts.l pr,@-r15
+    mov.b @(2,r3),r0
+    and #15,r0
+{_let}    lds.l @r15+,pr
+    rts
+    nop
+.align 4
+K_stk:
+    .long 0x7e7
+K_maxc:
+    .long 4096
+K_clip:
+    .long 491
+K_gate:
+    .long {GATE:#x}
+K_have:
+    .long {sym['HAVE']:#x}
+K_cnt:
+    .long {CNT_VAR:#x}
+K_flg:
+    .long {CNT_VAR + FLAGS_OFF:#x}
+K_entok:
+    .long ENTOK
+K_mask:
+    .long {sym['MASK']:#x}
+K_ent:
+    .long ENT
+"""
+
 a = Asm(code_addr, sym)
 a.src(asm)
 code = a.assemble()
@@ -3464,12 +3962,21 @@ put_bytes(code_addr, code)
 L = a.labels
 
 # ------------------------------------------------------------------------------------------------ hooks
-if DET_STOCK:
+if WALK:
+    # the per-column calls skipped: bra to the FPSCR mask after the call (disp 6) + nop; the routines' entries untouched
+    for at in (DCALL, PCALL):
+        put16(at, 0xa006); put16(at + 2, 0x0009)
+        assert (at + 4 + 2 * 6) == at + 16 and u16(at + 16) == 0x026a          # -> sts fpscr,r2
+    put32(QW_LIT_D, L['mk_qwd'])
+    put32(QW_LIT_P, L['mk_qwp'])
+elif DET_STOCK:
     assert DETAIL % 4 == 2 and (DETAIL & ~3) + 8 == DETAIL + 6
     put_bytes(DETAIL, struct.pack('<HHH', *ENTRY_PATCH) + struct.pack('<I', L['mk_dcol']))
 else:
     put32(DET_LIT, L['mk_dcol'])
-if PCOL_STOCK:
+if WALK:
+    pass
+elif PCOL_STOCK:
     assert PCOL % 4 == 2 and (PCOL & ~3) + 8 == PCOL + 6
     put_bytes(PCOL, struct.pack('<HHH', *ENTRY_PATCH) + struct.pack('<I', L['mk_pcol']))
 else:
@@ -3497,7 +4004,8 @@ if HC8_OV:                                            # the 8 hot cues stage's o
     put16(om, 0x000b); put16(om + 2, 0x0009)          # rts / nop
 
 open(sys.argv[2], 'wb').write(img)
-syms = dict(labels=L, AREA=AREA, DCOLS=DCOLS, PCOLS=PCOLS, COLS_SEEN=COLS_SEEN, COLS_LOOPS=COLS_LOOPS, COLS_ERASE=COLS_ERASE, ENT=ENT, ENTOK=ENTOK, COL565=COL565, LASTCOL=LASTCOL, OVX=OVX,
+syms = dict(labels=L, AREA=AREA, DCOLS=DCOLS, PCOLS=PCOLS, COLS_SEEN=COLS_SEEN, COLS_LOOPS=COLS_LOOPS,
+            COLS_ERASE=None if WALK else COLS_ERASE, COLS_SIZE=COLS_SIZE, ENT=ENT, ENTOK=ENTOK, COL565=COL565, LASTCOL=LASTCOL, OVX=OVX,
             OVM=OVM, OVL=OVL, LOOPM=sym['LOOPM'], LOOPCOL=LOOPCOL, OVSAVE=OVSAVE, GLYPH=GLYPH, GLYPHS=GLYPHS, BOXPIX=BOXPIX, BOXREC=BOXREC, CTXPTR=CTXPTR,
             MASK=sym['MASK'], MSTAB=sym['MSTAB'], HAVE=sym['HAVE'], HC8=bool(HC8), HC8_OV=HC8_OV, HC8_OV_MARKERS=HC8['ov_markers'] if HC8_OV else None, DEFCOL=DEFCOL, INK=INK, BOT_ROW=BOT_ROW, BOX_DX=BOX_DX,
             # the knobs and their tables; LOWPIX (runtime RAM) only with MARKERS_LOWROW=1 (Combined ram_map region s14)
@@ -3514,11 +4022,16 @@ syms = dict(labels=L, AREA=AREA, DCOLS=DCOLS, PCOLS=PCOLS, COLS_SEEN=COLS_SEEN, 
             CPAINTED=CPAINTED or None, MSLOT=MSLOT or None, CPTR=CPTR or None, CDESC=CDESC or None, CMASK=CMASK or None,
             MREC=MREC or None, OCUREC=OCUREC or None, OCLREC=OCLREC or None,
             CUEOFF={(f'mem{k[1]}' if isinstance(k, tuple) else k): v for k, v in OFF.items()} if MK2CUES else None,
-            chain=dict(detail=None if DET_STOCK else DET_LIT, pcol=None if PCOL_STOCK else PCOL_NEXT,
+            # the cue walk: the per-column call blocks skipped, s12's two window literals -> mk_qwd / mk_qwp (QW_PREV = qw_win)
+            WALK=WALK, QWD=QWD or None, QWP=QWP or None, QW_PREV=QW_PREV or None, DCALL=DCALL if WALK else None,
+            PCALL=PCALL if WALK else None, QW_LITS=[QW_LIT_D, QW_LIT_P] if WALK else None,
+            DPOST_RES=DPOST_SKIP if WALK else DPOST_RES, PPOST_RES=PPOST_SKIP if WALK else PPOST_RES,
+            chain=dict(detail=None if (DET_STOCK or WALK) else DET_LIT, pcol=None if (PCOL_STOCK or WALK) else PCOL_NEXT,
                        ov=L['mk_ovtramp'] if OV_STOCK_ENTRY else OV_PREV))
 json.dump(syms, open(sys.argv[2] + '.syms.json', 'w'), indent=1)
 print(f"markers: code {code_addr:#x}..{code_addr + len(code):#x} ({len(code)} B), area {AREA:#x}..{AREA_END:#x}; detail "
-      f"{'own entry' if DET_STOCK else 'behind stage 1'}, PERFORM {'own entry' if PCOL_STOCK else 'chained'}, overview "
+      f"{'cue walk (per-column calls skipped)' if WALK else 'own entry' if DET_STOCK else 'behind stage 1'}, "
+      f"PERFORM {'cue walk' if WALK else 'own entry' if PCOL_STOCK else 'chained'}, overview "
       f"{'own entry' if OV_STOCK_ENTRY else f'in front of {OV_PREV:#x}'}{', 8-cue table' if HC8 else ''}"
       f"{', MK2 greens' if MK2GREEN else ''}{f', lower row (images {LOWPIX:#x}..{LOWPIX_END:#x})' if LOWROW else ''}"
       f"{', MK2 drawing order' if ZORDER else ''}"

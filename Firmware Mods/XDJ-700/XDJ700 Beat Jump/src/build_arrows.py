@@ -25,14 +25,17 @@ How (the GUI tree keeps its stock size, as always):
   state the arrow shows. The PERFORM panel draws the same arrow ids with its own 0x16b node at the same offset (the
   8 hot cues stage lengthens that one), so there the copy lands on the line already drawn.
 * Three images (normal / left lit / right lit): our own "1 BEAT" buttons (beat_art.py), compressed (img_lz) and unpacked by our image lookup into our own slot (the pads' slot is too
-  small). Our lookup goes in front of build_range's; ids FIRST.. = CMAX_R...
+  small). Our lookup goes in front of build_range's; ids FIRST.. = CMAX_R... Five more ids are the greyed looks (a
+  button whose 1-beat jump is not buffered yet): they share the three images' streams and the lookup dims the greyed
+  button(s) after the unpack (ma_dim).
 * ma_touch (the touch chain head, in front of whatever is installed): on the main screen (UI mode 1) a touch in a
   button's rectangle takes the region (0x27 left, 0x28 right) and sets the key bit while held; everything else goes on.
 * ma_ui (the screen table's MAIN entry refresh, in front of the stock 0x08dc4830 - the table in use found through the
   manager's literal 0x08dd2dc0, the ROM copy in a stock build, the Shortcut / Filter copy in Combined): after the
   previous refresh it calls build_range's refresh_jtab with multiplier 1 (a compare and return while the table already
-  is x1; the PERFORM refresh sets x1 / x8 for its pages), then SetImage node 56 to the image for the pressed button
-  when it differs.
+  is x1; the PERFORM refresh sets x1 / x8 for its pages), asks build_range's bj_avail for the beats buffered back /
+  forward (a track loaded) and greys a button whose count is more, then SetImage node 56 to the image for the pressed /
+  greyed buttons when it differs; the choice (0..7) also goes to SEL_A for the PHASE METER STACKED stage.
 Where it lives: the 56 KB unpack slot (536 x 53 x 2 = 56,816 B) in free RAM, BJA_SLOT (default 0x09500000: nothing of
 the stock or the other mods below 0x09520000, the Colored Waveforms' tables); the code, streams, records and two words in
 free 0xff runs of the cave before the image directory (0x080f4400..0x08100000), first fit - BJA_CAVE="lo-hi,lo-hi,.."
@@ -215,6 +218,34 @@ def compose(lit_left, lit_right):
 
 IMAGES = [compose(l, r) for l, r in ((0, 0), (1, 0), (0, 1))]
 assert IMG_W % 8 == 0
+# The greyed arrows (their 1-beat jump not buffered yet, as the PERFORM pads, build_range rg_grey): five more ids that
+# share the three images' streams and are dimmed by the lookup after the unpack (ma_dim): the button(s) at one third
+# brightness, each channel (c + 1) // 3 - the XDJ-1000MK2's faded pads are its normal ones at a third (its 765 -> 767:
+# (168, 200, 216) -> (56, 68, 72)). Per id (left, right) with 0 normal / 1 pressed / 2 greyed: the image whose
+# streams it uses and which side(s) are dimmed (bit 0 left, bit 1 right). A greyed button shows no pressed state.
+LOOKS = [(0, 0), (1, 0), (0, 1), (2, 0), (2, 1), (0, 2), (1, 2), (2, 2)]
+STREAM_OF = [0, 1, 2, 0, 2, 0, 1, 0]
+DIM_OF = [0, 0, 0, 1, 1, 2, 2, 3]
+SELTAB = [LOOKS.index((l, r)) if (l, r) != (1, 1) else 1 for r in range(3) for l in range(3)]   # [l + 3 r] -> id
+assert all(LOOKS[STREAM_OF[i]] == tuple(0 if v == 2 else v for v in LOOKS[i]) for i in range(len(LOOKS)))
+assert all(DIM_OF[i] == (LOOKS[i][0] == 2) | (LOOKS[i][1] == 2) << 1 for i in range(len(LOOKS)))
+RIGHT_N = IMG_W - RIGHT_IX                               # the right record's columns in the image (70)
+
+
+def dim565(v):
+    """one pixel at a third (rounded), the transparent key kept: as ma_dim"""
+    if v == KEY:
+        return v
+    return ((v >> 11) + 1) // 3 << 11 | (((v >> 5) & 63) + 1) // 3 << 5 | ((v & 31) + 1) // 3
+
+
+def look(i):
+    """the pixels the lookup leaves for arrow image i (0..7)"""
+    px = list(IMAGES[STREAM_OF[i]])
+    for y in range(IMG_H):
+        for x in list(range(REC_W) if DIM_OF[i] & 1 else []) + list(range(RIGHT_IX, IMG_W) if DIM_OF[i] & 2 else []):
+            px[y * IMG_W + x] = dim565(px[y * IMG_W + x])
+    return px
 
 # ---------------------------------------------------------------- the images in the image: streams, lists, records, slot
 SLOT_SZ = IMG_W * IMG_H * 2
@@ -245,16 +276,17 @@ lists = []
 for i in range(len(IMAGES)):
     ch = chain(i)
     l = alloc(4 * (len(ch) + 1)); put_bytes(l, b''.join(p32(saddr[k]) for k in ch) + p32(0)); lists.append(l)
-CTAB = alloc(4 * len(IMAGES)); put_bytes(CTAB, b''.join(p32(l) for l in lists))
-recs = bytearray(44 * len(IMAGES) + 4)
-for i in range(len(IMAGES)):
+CTAB = alloc(4 * len(LOOKS)); put_bytes(CTAB, b''.join(p32(lists[STREAM_OF[i]]) for i in range(len(LOOKS))))
+recs = bytearray(44 * len(LOOKS) + 4)
+for i in range(len(LOOKS)):
     r = 44 * i
     recs[r + 4:r + 6], recs[r + 6:r + 8] = p16(IMG_W), p16(IMG_H)
     recs[r + 24] = 2
     recs[r + 28:r + 32] = p32(i * 44)
     recs[r + 32:r + 36] = p32(SLOT - bm.IMGDIR_700)
 EXTDIR = alloc(len(recs)); put_bytes(EXTDIR, bytes(recs))
-CMAX = FIRST + len(IMAGES)
+CMAX = FIRST + len(LOOKS)
+SEL = alloc(4); put32(SEL, 0)                       # the arrows image shown (0..7; the PHASE METER STACKED stage reads it)
 LZ_BYTES = sum(len(s) for s in streams)
 
 # ---------------------------------------------------------------- the CALL arrow + line: slot, record, tag
@@ -276,6 +308,117 @@ _rr[32:36] = p32(LN_SLOT - IMGDIR)
 put_bytes(LN_REC, bytes(_rr))
 
 # ---------------------------------------------------------------- the code
+# our lookup: build_mod's chained template with the unpacker (img_lz, prefix ma) and, after an image's streams, the dim
+# pass of the greyed ids (DIM_OF[index]: ma_dim; r4 = the index, r5 = the pixels' end are kept for the write-back)
+MA_POST = """    mova    MD_dimof, r0
+    mov.b   @(r0,r4), r0
+    tst     r0, r0
+    bt      ma_nodim
+    bsr     ma_dim
+    nop
+ma_nodim:
+"""
+MA_DIM = f"""ma_dim:                             ; r0 = 1 left / 2 right / 3 both: those buttons of the image in the slot at a third of
+    sts.l   pr, @-r15               ; their brightness (each channel (c + 1) / 3 as (c + 1) * 86 >> 8, the key colour
+    mov.l   r4, @-r15               ; kept); r4, r5 kept
+    mov.l   r5, @-r15
+    mov.l   r8, @-r15
+    mov.l   r9, @-r15
+    mov     r0, r8
+    mov.l   MD_slot, r6             ; row 0
+    mov.w   MD_key, r4
+    extu.w  r4, r4
+    mov     #86, r5
+    mov     #{IMG_H}, r7
+md_row:
+    mov     r8, r0
+    tst     #1, r0
+    bt      md_right
+    mov     r6, r1
+    mov     #{REC_W}, r2            ; the left record's columns
+    bsr     md_run
+    nop
+md_right:
+    mov     r8, r0
+    tst     #2, r0
+    bt      md_next
+    mov.w   MD_rx, r1
+    add     r6, r1
+    mov     #{RIGHT_N}, r2          ; the right record's columns
+    bsr     md_run
+    nop
+md_next:
+    mov.w   MD_pitch, r0
+    add     r0, r6
+    dt      r7
+    bf      md_row
+    mov.l   @r15+, r9
+    mov.l   @r15+, r8
+    mov.l   @r15+, r5
+    mov.l   @r15+, r4
+    lds.l   @r15+, pr
+    rts
+    nop
+md_run:                             ; r1 = the first pixel, r2 = pixels
+    mov.w   @r1, r3
+    extu.w  r3, r3
+    cmp/eq  r4, r3
+    bt      md_skip                 ; transparent
+    mov     r3, r0
+    shlr8   r0
+    shlr2   r0
+    shlr    r0
+    add     #1, r0
+    mul.l   r5, r0
+    sts     macl, r9
+    shlr8   r9
+    shll8   r9
+    shll2   r9
+    shll    r9                      ; red
+    mov     r3, r0
+    shlr2   r0
+    shlr2   r0
+    shlr    r0
+    and     #63, r0
+    add     #1, r0
+    mul.l   r5, r0
+    sts     macl, r0
+    shlr8   r0
+    shll2   r0
+    shll2   r0
+    shll    r0
+    or      r0, r9                  ; green
+    mov     r3, r0
+    and     #31, r0
+    add     #1, r0
+    mul.l   r5, r0
+    sts     macl, r0
+    shlr8   r0
+    or      r0, r9                  ; blue
+    mov.w   r9, @r1
+md_skip:
+    dt      r2
+    bf/s    md_run
+    add     #2, r1
+    rts
+    nop
+    .align 4
+MD_slot:
+    .long {SLOT:#x}
+MD_key:
+    .word {KEY:#x}
+MD_rx:
+    .word {RIGHT_IX * 2}
+MD_pitch:
+    .word {IMG_W * 2}
+    .align 4
+MD_dimof:
+{chr(10).join('    .byte %d' % v for v in DIM_OF)}
+    .align 4
+"""
+MA_LOOKUP = bm.EXT_LOOKUP_CHAINED.replace(bm.UNPACK_MARK, img_lz.unpack_body('ma', post=MA_POST)).replace(
+    bm.UNPACK_SUB_MARK, img_lz.unpack_sub('ma') + MA_DIM)
+assert MA_LOOKUP != bm.EXT_LOOKUP_CHAINED and 'ma_dim' in MA_LOOKUP
 SRC = f"""
 ; ---- the lookup chain's head: the right CUE/LOOP CALL arrow's six ids come back as one 72 x 78 image in
 ; LN_SLOT, the arrow's own pixels (from the rest of the chain) with the stock connector line 0x16b's 72 x 25 below them
@@ -373,7 +516,7 @@ LN_ids:
 {chr(10).join('    .word %#x' % i_ for i_ in CALLR_IDS)}
     .align 4
 
-""" + bm.lookup_source(bm.EXT_LOOKUP_CHAINED, 'ma') + f"""
+""" + MA_LOOKUP + f"""
 ; ---- the touch chain head: r4 touching, r5 x, r6 y, r7 raw key buffer. On the main screen a touch in a button takes
 ; the region and presses the engine's beat jump key while held; everything else goes on to the previous handler.
 ma_touch:
@@ -462,7 +605,7 @@ ma_ui:
     mov.l   @r0, r8
     tst     r8, r8
     bt      ma_uret
-    mov     #0, r9
+    mov     #0, r9                  ; r9 = left state + 3 x right state (0 normal, 1 pressed, 2 greyed)
     mov.l   U_region, r0
     mov.l   @r0, r0
     cmp/eq  #{REG_L}, r0
@@ -471,8 +614,48 @@ ma_ui:
 ma_u2:
     cmp/eq  #{REG_R}, r0
     bf      ma_u3
-    add     #2, r9
+    add     #3, r9
 ma_u3:
+    mov.l   U_pstate, r0
+    mov.l   @r0, r0
+    tst     r0, r0
+    bt      ma_u5                   ; no track: no grey
+    mov     #1, r4                  ; back: greyed while its count (the table's 1-beat entry) is more than is buffered
+    mov.l   U_avail, r0
+    jsr     @r0
+    nop
+    mov.l   U_jt, r1
+    mov.l   @r1, r1
+    cmp/gt  r0, r1
+    bf      ma_u4
+    mov     r9, r0
+    cmp/eq  #1, r0                  ; (r9 1: the left pressed; 0 / 3: not)
+    mov     #2, r1                  ; normal -> greyed
+    bf      ma_u3a
+    mov     #1, r1                  ; pressed -> greyed
+ma_u3a:
+    add     r1, r9
+ma_u4:
+    mov     #0, r4                  ; forward
+    mov.l   U_avail, r0
+    jsr     @r0
+    nop
+    mov.l   U_jt, r1
+    mov.l   @(8,r1), r1
+    cmp/gt  r0, r1
+    bf      ma_u5
+    mov     #3, r0
+    cmp/hs  r0, r9                  ; (the left part is 0..2)
+    mov     #6, r1                  ; normal -> greyed
+    bf      ma_u4a
+    mov     #3, r1                  ; pressed -> greyed
+ma_u4a:
+    add     r1, r9
+ma_u5:
+    mova    U_seltab, r0
+    mov.b   @(r0,r9), r9            ; the arrows image (0..7)
+    mov.l   U_sel, r1
+    mov.l   r9, @r1                 ; (the PHASE METER STACKED stage shows the same)
     mov.w   U_first, r0
     add     r0, r9                  ; r9 = the image wanted
     mov     r8, r4
@@ -520,8 +703,19 @@ U_setimage:
     .long {SETIMAGE:#x}
 U_jtab:
     .long {REFRESH_JTAB:#x}
+U_pstate:
+    .long {SY['PSTATE']:#x}
+U_avail:
+    .long {SY['bj_avail']:#x}
+U_jt:
+    .long {SY['JTAB'] | 0xa0000000 | 8:#x}
+U_sel:
+    .long {SEL:#x}
 U_first:
     .word {FIRST}
+    .align 4
+U_seltab:
+{chr(10).join('    .byte %d' % v for v in SELTAB + [0] * (len(SELTAB) & 1))}
     .align 4
 """
 CODE = alloc(0x400, 4)
@@ -543,7 +737,8 @@ assert len(img) == len(src), "the image must not grow"
 open(sys.argv[2], 'wb').write(img)
 syms = dict(SY)
 syms.update({'FIRST_A': FIRST, 'CMAX_A': CMAX, 'EXTDIR_A': EXTDIR, 'CTAB_A': CTAB, 'SLOT_A': SLOT, 'SLOT_A_SZ': SLOT_SZ,
-             'LAST_A': LAST, 'TAG0_A': TAG0, 'CODE_A': CODE, 'labels3': L, 'ma_touch': L['ma_touch'], 'ma_ui': L['ma_ui'],
+             'LAST_A': LAST, 'TAG0_A': TAG0, 'SEL_A': SEL, 'LOOKS_A': LOOKS, 'STREAM_OF_A': STREAM_OF, 'DIM_OF_A': DIM_OF,
+             'SELTAB_A': SELTAB, 'CODE_A': CODE, 'labels3': L, 'ma_touch': L['ma_touch'], 'ma_ui': L['ma_ui'],
              'ma_lookup': L['ln_lookup'], 'ma_ext_lookup': L['ext_lookup'], 'LK_LIT_A': LK_LIT, 'TOUCH_PREV_A': TOUCH_PREV, 'UI_LIT_A': UI_LIT,
              'UI_PREV_A': UI_PREV, 'REC_A': REC, 'MAIN_NODE': MAIN_NODE, 'MAIN_SCREEN_VAR': MAIN_SCREEN_VAR,
              'REG_L': REG_L, 'REG_R': REG_R, 'ARROWS': dict(left=(LEFT_X, TOP_Y, BTN_W, IMG_H), right=(RIGHT_X, TOP_Y, BTN_W, IMG_H)),
@@ -551,7 +746,7 @@ syms.update({'FIRST_A': FIRST, 'CMAX_A': CMAX, 'EXTDIR_A': EXTDIR, 'CTAB_A': CTA
              'LN_SLOT': LN_SLOT, 'LN_SZ': LN_SZ, 'LN_WH': (LN_W, LN_H), 'LN_REC': LN_REC, 'LN_LAST': LN_LAST,
              'LN_IDS': CALLR_IDS, 'LN_LINE_IMG': LINE_IMG, 'LN_LINE_PIX': LINE_PIX, 'ln_lookup': L['ln_lookup']})
 json.dump(syms, open(sys.argv[2] + '.syms.json', 'w'), indent=0)
-print(f"arrows: images {FIRST}..{CMAX - 1} ({len(IMAGES)} x {IMG_W}x{IMG_H}, {LZ_BYTES} B compressed, slot {SLOT:#x}), "
+print(f"arrows: images {FIRST}..{CMAX - 1} ({len(LOOKS)} on {len(IMAGES)} images' streams, {IMG_W}x{IMG_H}, {LZ_BYTES} B compressed, slot {SLOT:#x}), "
       f"code {CODE:#x} ({len(code)} B): lookup {L['ln_lookup']:#x} / {L['ext_lookup']:#x} (lit {LK_LIT:#x} <- {PREV_LOOKUP:#x}), "
       f"CALL arrow ids {[hex(i) for i in CALLR_IDS]} + line {LINE_IMG:#x} -> {LN_W}x{LN_H} in {LN_SLOT:#x}, "
       f"touch {L['ma_touch']:#x} (<- {TOUCH_PREV:#x}), main refresh {L['ma_ui']:#x} (table {tbl:#x}, <- {UI_PREV:#x}), "

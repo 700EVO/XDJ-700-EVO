@@ -8,9 +8,9 @@ Here's the full list of new features:
 	- Single-beat jump arrows on the main playback screen
 	- BEAT JUMP pads in the PERFORM screen, on two pages: 1, 2 and 4 beats, or 8, 16 and 32 beats
 
-- Waveform colours: MONO, RGB and 3Band (as on the XDJ-1000MK2 and the CDJ-3000)
-	- The stock BLUE waveform becomes MONO, with a choice of colours
-	- Pick a fixed colour from the list, or follow the background colour of the USB stick
+- Waveform colors: MONO, RGB and 3Band (as on the XDJ-1000MK2 and the CDJ-3000)
+	- The stock BLUE waveform becomes MONO, with a choice of colors
+	- Pick a fixed color from the list, or follow the background color of the USB stick
 	- The setting loads correctly from a rekordbox USB stick (DEVSETTING.DAT), over LINK and so on
 
 - Key Shift
@@ -23,7 +23,7 @@ Here's the full list of new features:
 	- Hot cues A to H on 2 banks of 4 pads (A-D and E-H), with the XDJ-1000MK2 workflow: one combined DELETE/CALL button (long press to delete)
 	- Gated hot cues (GATE CUE)
 	- A full port of the XDJ-1000MK2's playback engine, including its 8 hot cue system
-	- Hot cue colours and XDJ-1000MK2-style hot cue flags on the overview waveform
+	- Hot cue colors and XDJ-1000MK2-style hot cue flags on the overview waveform
 	- The DSP memory has been reworked so all 8 hot cues are truly preloaded, for instant jumps
 
 - TRACK FILTER
@@ -35,7 +35,7 @@ Here's the full list of new features:
 	- HOT CUE AUTO LOAD
 	- QUANTIZE beat value
 	- MY SETTINGS load
-	- Waveform colour
+	- Waveform color
 	- Playhead position
 
 - FLAC playback

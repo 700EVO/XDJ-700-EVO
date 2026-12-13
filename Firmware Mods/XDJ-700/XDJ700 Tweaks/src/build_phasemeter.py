@@ -33,8 +33,9 @@ accessor FUN_08b29708 rebuilds a record's pixel pointer from record+0x20 on ever
     Pixels are written through the uncached P2 mirror, the cached lines invalidated (ocbi) and synco'd, like stage 1's clones.
     TYPE 1 restores the stock record offsets.
   * own deck: the MidManager beat grid (object *(0x09d24340 + 0x3a8): count @+4, 16-byte entries @+0x10 = {bpm100 << 16 |
-    beat in bar, ms, -1, -1}), the position in ms (GUI state copy 0x0c0e6b84) and the BPM shown (x10, 0x0c0e6b74):
-    x = 108 + (beat_ms - pos) * grid_bpm100 / (bpm10 * 200).
+    beat in bar, ms, -1, -1}), the GRID offset (ms, ctx +0x3b4: a GRID edit shifts every beat by it, as the waveform's
+    ticks and the needle countdown take it), the position in ms (GUI state copy 0x0c0e6b84) and the BPM shown (x10,
+    0x0c0e6b74): x = 108 + (beat_ms + offset - pos) * grid_bpm100 / (bpm10 * 200).
   * master: the stock beat-packet handler FUN_08d40c14 keeps the master's last beat (0x0b6c3f10: +4 ms to the next beat =
     the beat length, +0x14 beat in bar, +0x15 player) and its arrival time (0x0b6c3f44, get_tim ms):
     beat k at x = 108 + (k * len - (now - arrival)) / 20.  More than two beat lengths without a packet (master stopped):
@@ -663,9 +664,10 @@ do_linked:
     mov.l E_ctx,r1
     mov.w E_gridoff,r0
     mov.l @(r0,r1),r9           ; beat grid object
-    mov r9,r0
+    add #12,r0
+    mov.l @(r0,r1),r13          ; the GRID offset (ms, ctx +0x3b4): a beat lies at its entry's ms + this offset
     bsr is_ram
-    nop
+    mov r9,r0
     bf do_mark
     mov.l @(4,r9),r10           ; count
     tst r10,r10
@@ -674,12 +676,12 @@ do_linked:
     cmp/hi r1,r10
     bt do_mark
     mov.l @(16,r9),r11          ; entries
-    mov r11,r0
     bsr is_ram
-    nop
+    mov r11,r0
     bf do_mark
     mov.l E_pos,r1
     mov.l @r1,r12               ; position (ms)
+    sub r13,r12                 ; - the GRID offset: the entries' ms compare with it as they are
     mov #0,r1                   ; binary search: first entry with ms > pos
     mov r10,r2
 bs_loop:
@@ -727,7 +729,7 @@ do_ci:
     bsr udiv                    ; (bpm100 << 16) / (bpm10 * 200)
     sts macl,r5
     mov r0,r14
-    mov.w E_smax,r1
+    mov.w E_cmax,r1             ; (the scale limit: 0x4000 as the count limit)
     cmp/hi r1,r14
     bf do_scale
     mov r1,r14
@@ -767,10 +769,9 @@ do_loop:
     bt do_bar
     mov r8,r4
     mov #1,r6
-    mov #8,r7
     mov.w E_lav,r0
     bsr cv_vline
-    nop
+    mov #8,r7
     bra do_next
     nop
 do_bar:
@@ -836,8 +837,6 @@ E_def:
     .word 3277
 E_200:
     .word 200
-E_smax:
-    .word 0x4000
 E_dtmax:
     .word 10000
 E_216:

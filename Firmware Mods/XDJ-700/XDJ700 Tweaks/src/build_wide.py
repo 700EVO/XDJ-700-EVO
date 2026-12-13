@@ -17,20 +17,27 @@ Geometry (the 1-beat arrows' visible pixels span x 99..632, the stock detail win
   main canvas           0x0c0a6fbc (143 rows)             0x0c0a6e0c (= the PERFORM canvas' new end), ends 0x0c0cc4dc
   PERFORM canvas        0x0c09408c (72 rows)              same base, ends 0x0c0a6e0c
   marker strips (5 rows) A 0x0c0ca2cc, B 0x0c0cb67c,       A 0x09517000, B 0x095184f0, P 0x095199e0 (free RAM gap
-                        P 0x0c0a5c0c                      0x09516ee0..0x09520000; 0x14f0 B each, end 0x0951aed0)
+                        P 0x0c0a5c0c                      0x09516ee0..0x09520000; 0x14f0 B each, end 0x0951aed0): no reader
+                                                          any more (stage 14's cue walk), their memsets are 0 bytes long
 
 Every renderer that writes the detail canvases follows:
 * stock sites (SITES): the main rasterizer FUN_08dc39b6 and its per-column cue routine FUN_08dc4136, the PERFORM rasterizer
-  FUN_08dc2754 and FUN_08dc2e56, the two refreshes that make the surfaces (x, width): canvas / strip literals and clears,
-  row steps (-0x3f0), grid line rows (11 / 14 rows down), the mirror (rows 70 / 71), the strip overlay (252 -> 268 pairs, rows
-  137 / 0), the cue routines' strip row 4 (0xfc0) and last column (499 -> 533), the half window 250 -> 267 (a mov.w of a
-  halfword this stage puts in Tweaks stage 12's dead window-block nops), the two canvas -> surface copies (column-major
-  stock loops -> one row-major copy in the cave, aligned 32-bit moves when the surface allows: faster than stock);
+  FUN_08dc2754 and FUN_08dc2e56, the two refreshes that make the surfaces (x, width): canvas / strip literals and clears
+  (the strips' memsets 0 bytes: stage 14 walks the cues itself, nothing reads a strip), row steps (-0x3f0), grid line rows
+  (11 / 14 rows down), the mirror (rows 70 / 71), the strip overlay (252 -> 268 pairs, rows 137 / 0; skipped since stage 14's
+  cue walk, kept in step), the cue routines' strip row 4 (0xfc0) and last column (499 -> 533; the routines are no longer
+  called, kept in step), the half window 250 -> 267 (a mov.w of a halfword this stage puts in Tweaks stage 12's dead
+  window-block nops), the two canvas -> surface copies (column-major stock loops -> one row-major copy in the cave, aligned
+  32-bit moves 4 x unrolled when the surface allows: faster than stock);
+* grid speed-ups in the same two rasterizers (stock sites too, pixel for pixel the stock drawing): the 14 beat-grid / tick
+  line loops (7 each) call the RGB565 packer once per line instead of once per row (their 7-word tails rewritten in place),
+  and the per-column beat-grid window scan jumps to gs_scan in the cave (one clipped backward scan; main 0x08dc3c14 ->
+  0x08dc3ce6, PERFORM 0x08dc29c0 -> 0x08dc2ab6);
 * CROSS writes into the stages that own the rest: Colored Waveforms s04 / s07 (the RGB / 3Band configs' bottom-row offset and
   row step, the fallback finishes' offset), Tweaks s12 (PLAYHEAD POSITION's line offsets / row words, the main line's 2-row
-  step), Tweaks s14 (MK2 markers: strip / canvas widths and pitch, the strips, the overlay post-passes, the box clip 491 ->
-  525 / column + 8 < 534, the sort key column << 22 (533 << 23 would not fit 32 bits), the ERASE / region maps 63 -> 67 B
-  (DCOLS / PCOLS 84 -> 88 B and ZMAP 128 -> 136 B moved into this stage's cave, every reference re-pointed)).
+  step), Tweaks s14 (MK2 markers: canvas width and pitch, the box clip 491 -> 525 / column + 8 < 534, the cue walk's item
+  clip 491 -> 525, the sort key column << 22 (533 << 23 would not fit 32 bits); its column tables need no room per column
+  any more: no ERASE / region maps since the cue walk).
 Asserted: every old value, before it is replaced.  Not changed: the overview (its own 504-px surface), the RGB / 3Band body
 (it takes its offsets from the configs), the waveform data, the DSP program (none of it).
 
@@ -124,38 +131,40 @@ def movl_pc(frm, lit, rn):
 assert u32(0x08dc3b4c) == 143 * ROW0, "the main canvas size is not the stock one: wide stage twice?"
 
 # ------------------------------------------------------------------------------------------------ cave: the two copies,
-# the markers' relocated column / region tables
+# the grid scans (gs_scan, after them)
 CAVE, CAVE_END = 0x080ff000, 0x080ff400
 assert set(img[CAVE - B:CAVE_END - B]) == {0xff}, "cave not free"
 assert CAVE_END <= S04['CC'], "the RGB stage's CC block"
-DCOLS0, PCOLS0, ZMAP0 = S14['DCOLS'], S14['PCOLS'], S14['ZMAP']
-COLS0, COLS = 84, 88                                    # +20 ERASE: 63 -> 67 bytes (504 -> 536 columns)
-ZMAP_SZ0, ZMAP_SZ = 128, 136                            # two maps, +0 upper strip, +64 -> +68 lower
-assert (S14['COLS_SEEN'], S14['COLS_LOOPS'], S14['COLS_ERASE']) == (16, 17, 20) and PCOLS0 == DCOLS0 + COLS0
 assert S14.get('ZORDER') and S14.get('MK2CUES') and S14.get('LOWROW'), "s14 not in the Combined form (ZORDER / MK2CUES / LOWROW)"
-TAB = CAVE + 0x100
-DCOLS, PCOLS, ZMAP = TAB, TAB + COLS, TAB + 2 * COLS
-TAB_END = ZMAP + ZMAP_SZ
+# stage 14's cue walk: its column tables (COLS: 8 letters + SEEN / LOOPS) hold nothing per column, no region maps (ZMAP)
+assert S14.get('WALK') and S14['COLS_ERASE'] is None and S14['COLS_SIZE'] == 20 and S14.get('ZMAP') is None, \
+    "s14 without its cue walk (the wide stage no longer widens ERASE / ZMAP)"
+assert (S14['COLS_SEEN'], S14['COLS_LOOPS']) == (16, 17) and S14['PCOLS'] == S14['DCOLS'] + 20
 asm = f"""
 ; xb_copy: the canvas -> the locked surface, row by row (r4 canvas, r5 surface, r6 its pitch in bytes, r7 rows; {W} px a
-; row; 32-bit moves when the surface and its pitch are 4-aligned).  Clobbers r0..r7.
+; row; 32-bit moves, 4 a loop, when the surface and its pitch are 4-aligned: the canvas pointer runs on from row to row, a
+; canvas row being {W} px exactly).  Clobbers r0..r7.
 xb_copy:
     mov r5,r0
     or r6,r0
     tst #3,r0
     bf xb_w
-xb_lr:
     mov r4,r1
+xb_lr:
     mov r5,r2
-    mov.w XB_nl,r3
+    mov #{W // 8},r3
 xb_l:
     mov.l @r1+,r0
-    dt r3
+    mov.l @r1+,r4
     mov.l r0,@r2
+    mov.l r4,@(4,r2)
+    mov.l @r1+,r0
+    mov.l @r1+,r4
+    mov.l r0,@(8,r2)
+    mov.l r4,@(12,r2)
+    dt r3
     bf/s xb_l
-    add #4,r2
-    mov.w XB_row,r0
-    add r0,r4
+    add #16,r2
     dt r7
     bf/s xb_lr
     add r6,r5
@@ -201,8 +210,6 @@ p_blit:
     jmp @r0
     nop
 .align 2
-XB_nl:
-    .word {W // 2}
 XB_nw:
     .word {W}
 XB_row:
@@ -217,33 +224,28 @@ DB_pcanvas:
 DB_pret:
     .long 0x08dc2e38
 """
+assert W % 8 == 0 and W // 8 <= 127 and 2 * W == ROW, "xb_copy: 8 px a loop (mov #W/8), the canvas rows back to back"
 a = Asm(CAVE)
 a.src(asm)
 code = a.assemble()
 LC = a.labels
-assert CAVE + len(code) <= TAB, hex(len(code))
 img[CAVE - B:CAVE - B + len(code)] = code
-# the relocated tables, initialised as s14's (their static bytes are the boot state)
-img[DCOLS - B:DCOLS - B + COLS] = bytes(img[DCOLS0 - B:DCOLS0 - B + COLS0]) + b'\0' * (COLS - COLS0)
-img[PCOLS - B:PCOLS - B + COLS] = bytes(img[PCOLS0 - B:PCOLS0 - B + COLS0]) + b'\0' * (COLS - COLS0)
-img[ZMAP - B:ZMAP - B + ZMAP_SZ] = b'\0' * ZMAP_SZ
-assert bytes(img[DCOLS0 - B:DCOLS0 - B + 16]) == b'\xff' * 16 and bytes(img[ZMAP0 - B:ZMAP0 - B + ZMAP_SZ0]) == b'\0' * ZMAP_SZ0
 _note('wd19', CAVE, len(code))
-_note('wd19', TAB, TAB_END - TAB)
 
 # ================================================================================================ stock sites
 # ---- main rasterizer FUN_08dc39b6
 l32(0x08dc3b48, MAIN0, MAIN)                           # canvas (memset base, frame +12)
 l32(0x08dc3b4c, 143 * ROW0, 143 * ROW)                 # its size (memset)
-l32(0x08dc3b54, STRIP0['A'], STRIP['A'])               # strip A memset
+l32(0x08dc3b54, STRIP0['A'], STRIP['A'])               # strip A memset (0 bytes below: the base kept in step)
 l32(0x08dc3b60, STRIP0['B'], STRIP['B'])               # strip B memset
 for m, ad in ((0x08dc39e0, 0x08dc39e8), (0x08dc39f6, 0x08dc39fc)):   # strip size mov #20 / shll8 / add #-80 = 0x13b0
-    imm(m, 20, 21)
-    imm(ad, -80, -16)                                  # -> 0x14f0
+    imm(m, 20, 0)
+    imm(ad, -80, 0)                                    # -> 0: no reader (the cue routines / overlays skipped, s14 walks)
 # half window: `mov #-6,r4` (+ extu.b in the second division's delay slot) = 250 -> mov.w of HALF from s12's dead nop
 D_HALF = 0x08dc3a64
-assert [u16(0x08dc3a64 + 2 * i) for i in range(8)] == [NOP] * 8 and u32(0x08dc3a60) == L12['qw_win'], \
-    "s12's detail window block (its literal at 0x08dc3a60, nops after it)"
+assert [u16(0x08dc3a64 + 2 * i) for i in range(8)] == [NOP] * 8 and u32(0x08dc3a60) == L14['mk_qwd'] and \
+    u32(L14['K_qw']) == L12['qw_win'] and S14['QW_PREV'] == L12['qw_win'], \
+    "s12's detail window block (its literal at 0x08dc3a60 -> s14's mk_qwd -> qw_win, nops after it)"
 h16(D_HALF, NOP, HALF, 's12')
 h16(0x08dc3a40, 0xe4fa, movw_pc(0x08dc3a40, D_HALF, 4))
 h16(0x08dc3a44, 0x644c, NOP)
@@ -264,7 +266,7 @@ imm(0x08dc3f2c, -16, 48)                               # r10 = row (memcpy lengt
 l32(0x08dc4000, 70 * ROW0, 70 * ROW)
 l32(0x08dc4004, 71 * ROW0, 71 * ROW)
 imm(0x08dc3f40, 16, -48)                               # r7 = -row (src step)
-# strip overlay (s14's mk_dpost comes back to 0x08dc3f56 with r8 / r10 / r13 / r14 from its own literals): 252 -> 268 pairs
+# strip overlay (skipped: s14's mk_dpost comes back after it, at 0x08dc3f9e; kept in step): 252 -> 268 pairs
 h16(0x08dc3f56, 0xe7fc, 0xe700 | (W // 8))             # mov #67,r7
 h16(0x08dc3f5a, 0x677c, 0x4708)                        # extu.b r7,r7 -> shll2 r7 (268)
 l32(0x08dc400c, STRIP0['B'], STRIP['B'])               # (dead behind s14: kept in step)
@@ -302,15 +304,15 @@ h16(0x08dc48f8, 0x4d08, NOP)                           # shll2 r13 (jsr delay sl
 imm(0x08dc25b6, X0, X)                                 # mov #116,r8 -> #99
 P_W = 0x08dc27f0                                       # a 4-aligned word in s12's dead PERFORM window-block nops
 P_HALF = 0x08dc27ec
-assert [u16(0x08dc27ec + 2 * i) for i in range(8)] == [NOP] * 8 and u32(0x08dc27e8) == L12['qw_win'], \
-    "s12's PERFORM window block (its literal at 0x08dc27e8, nops after it)"
+assert [u16(0x08dc27ec + 2 * i) for i in range(8)] == [NOP] * 8 and u32(0x08dc27e8) == L14['mk_qwp'] and \
+    u32(L14['K_qw']) == L12['qw_win'], "s12's PERFORM window block (its literal at 0x08dc27e8 -> s14's mk_qwp, nops after it)"
 l32(P_W, 0x00090009, W, 's12')
 h16(0x08dc25c2, 0xe67e, movl_pc(0x08dc25c2, P_W, 6))   # mov #126,r6 -> mov.l (536)
 h16(0x08dc25c4, 0x4608, NOP)                           # shll2 r6
 
 # ---- the PERFORM rasterizer FUN_08dc2754 (P55: 55 rows up from row 70, s07)
 l32(0x08dc2830, 72 * ROW0, 72 * ROW)                   # canvas size (memset; the base 0x08dc282c is kept)
-imm(0x08dc277c, 20, 21); imm(0x08dc2786, -80, -16)     # strip P size 0x13b0 -> 0x14f0
+imm(0x08dc277c, 20, 0); imm(0x08dc2786, -80, 0)       # strip P size 0x13b0 -> 0 (no reader)
 l32(0x08dc2838, STRIP0['P'], STRIP['P'])
 h16(P_HALF, NOP, HALF, 's12')
 h16(0x08dc27ba, 0xe4fa, movw_pc(0x08dc27ba, P_HALF, 4))
@@ -324,7 +326,7 @@ for a_ in (0x08dc2ba2, 0x08dc2c08, 0x08dc2c3c, 0x08dc2c94):
 for m, ad in ((0x08dc2bf0, 0x08dc2bfe), (0x08dc2c26, 0x08dc2c32), (0x08dc2c7a, 0x08dc2c88)):
     imm(m, 55, 59)
     imm(ad, 32, -96)
-h16(0x08dc2ce0, 0x6ccc, 0x4c08)                        # strip overlay count: extu.b r12,r12 -> shll2 r12 (s14: r12 = 67)
+h16(0x08dc2ce0, 0x6ccc, 0x4c08)                        # strip overlay count: extu.b r12,r12 -> shll2 r12 (skipped; in step)
 l32(0x08dc2eac, STRIP0['P'], STRIP['P'])               # (dead: s14's mk_ppost sets r14; kept in step)
 l32(0x08dc2eb4, P_CANVAS + 2 * (HALF0 - 1), P_CANVAS + 2 * (HALF - 1))   # (dead behind s12's line block; in step)
 h16(0x08dc2db8, 0x62f2, movl_pc(0x08dc2db8, 0x08dc2dc0, 0))
@@ -342,6 +344,155 @@ for a_ in (0x08dc2fc6, 0x08dc3094, 0x08dc3162, 0x08dc3276):
     imm(a_, 16, -48)
 l32(0x08dc3194, STRIP0['P'], STRIP['P'])
 l32(0x08dc32ac, STRIP0['P'], STRIP['P'])
+
+# ================================================================================================ grid speed-ups (stock sites)
+# Both rasterizers draw the beat-grid / tick lines with 7 loops each: [constant arguments] jsr @rJ (the RGB565 packer
+# FUN_08db6cd4) [slot]; sts fpscr,r2; mov.w r0,@rX; dt rC; add rS,rX; and rM,r2; bf.s top; lds r2,fpscr.  The arguments
+# are immediates or r10, which the loop never writes, and the packer is register-only (no memory, no FPU, r0..r2 / r4..r7
+# only): one call gives the colour of every row.  The 7-word tail is rewritten in place (same 14 bytes, the first word
+# kept): sts fpscr,r2; and rM,r2; lds r2,fpscr; L: mov.w r0,@rX; dt rC; bf.s L; add rS,rX.  Same rows written, and the
+# same registers, FPSCR and T at the exit (the last call's r0..r7, the masked FPSCR in r2, T = 1 from dt).
+PACKER = 0x08db6cd4
+PACKER_HEX = '5c6263674c61fde421420be64c4121421c6005e12c656c401c455c307c654c455c650b005c30'
+assert bytes(img[PACKER - B:PACKER - B + len(PACKER_HEX) // 2]).hex() == PACKER_HEX, "the RGB565 packer is not the stock one"
+_L1 = '00e5ac640b4853666a02012d104ebc3d9922f58f6a42'          # main: mov #0,r5 / extu.b r10,r4 / jsr @r8 / mov r5,r6 / tail
+_L1P = '00e5ac640b4853666a02012c104edc3c9922f58f6a42'
+_LR = '00e5{}ac640b4153666a02012e104{}9c3e8922f48f6a42'      # the 0x2e10-row loop: its callee in r1 (mov.l in the loop)
+_LF = 'ac6443660b4843656a02012e104{}{}3e9922f58f6a42'        # extu.b r10,r4 / mov r4,r6 / jsr @r8 / mov r4,r5 / tail
+_L6 = 'f8e660e46c6663650b48c8756a02012e104{}ac3e9922f38f6a42'  # mov #-8,r6 / mov #96,r4 / extu.b / mov / jsr / add #-56,r5
+# (loop top, its tail, the callee's mov.l (the register loaded before the loop, or inside it), the loop's stock bytes)
+GRID_LOOPS = [
+    (0x08dc3d4c, 0x08dc3d54, 0x08dc3d46, _L1), (0x08dc3d7a, 0x08dc3d82, 0x08dc3d74, _L1),
+    (0x08dc3dc6, 0x08dc3dce, 0x08dc3dc0, _L1), (0x08dc3dfc, 0x08dc3e06, 0x08dc3dfe, _LR.format('7dd1', 'd')),
+    (0x08dc3e62, 0x08dc3e6a, 0x08dc3e54, _LF.format('d', 'cc')), (0x08dc3e96, 0x08dc3ea2, 0x08dc3e86, _L6.format('d')),
+    (0x08dc3ed2, 0x08dc3eda, 0x08dc3ec6, _LF.format('d', 'cc')),
+    (0x08dc2b18, 0x08dc2b20, 0x08dc2b12, _L1P), (0x08dc2b46, 0x08dc2b4e, 0x08dc2b40, _L1P),
+    (0x08dc2b6e, 0x08dc2b76, 0x08dc2b68, _L1P), (0x08dc2ba4, 0x08dc2bae, 0x08dc2ba6, _LR.format('33d1', 'c')),
+    (0x08dc2c0a, 0x08dc2c12, 0x08dc2bfc, _LF.format('c', 'bc')), (0x08dc2c3e, 0x08dc2c4a, 0x08dc2c2e, _L6.format('c')),
+    (0x08dc2c96, 0x08dc2c9e, 0x08dc2c8a, _LF.format('c', 'bc'))]
+for top, s, ld, pin in GRID_LOOPS:
+    assert bytes(img[top - B:s + 14 - B]).hex() == pin, f"grid loop {top:#x}: not the stock bytes"
+    t = [u16(s + 2 * i) for i in range(7)]
+    assert t[0] == 0x026a and t[6] == 0x426a and t[1] & 0xf0ff == 0x2001 and t[2] & 0xf0ff == 0x4010
+    assert t[3] & 0xf00f == 0x300c and t[4] & 0xff0f == 0x2209 and t[5] == 0x8f00 | ((top - (s + 14)) // 2 & 0xff)
+    rx, rc, rs, rm = t[1] >> 8 & 15, t[2] >> 8 & 15, t[3] >> 4 & 15, t[4] >> 4 & 15
+    assert t[3] >> 8 & 15 == rx and min(rx, rc, rs, rm) >= 8 and len({rx, rc, rs, rm}) == 4, f"{top:#x}: loop registers"
+    jsr = u16(s - 4)
+    rj = jsr >> 8 & 15
+    assert jsr & 0xf0ff == 0x400b and u16(ld) >> 8 == 0xd0 | rj and rj not in (rx, rc), f"{top:#x}: the callee load"
+    assert u32(((ld + 4) & ~3) + 4 * (u16(ld) & 0xff)) == PACKER, f"{top:#x}: the callee is not the packer"
+    # nothing between the callee's load and the jsr names rJ as its first register field (so nothing writes it)
+    assert all(u16(x) >> 8 & 15 != rj for x in range(ld + 2, s - 4, 2)), f"{top:#x}: rJ written before the jsr"
+    new = [t[0], t[4], t[6], t[1], t[2], 0x8ffc, t[3]]     # sts / and / lds / L: mov.w / dt / bf.s L / add
+    for i in range(1, 7):
+        struct.pack_into('<H', img, s + 2 * i - B, new[i])
+    _note('stock', s + 2, 12)
+
+# Per column, the beat-grid byte of the column's window (n = @(16,r15) entries from s - n/2, those inside [0, count)):
+# the stock code tests every entry's bounds in a forward loop and keeps the last nonzero byte.  gs_scan clips the window
+# once and scans it backwards from its end to the first nonzero byte (the same byte, sign-extended as stock); n == 1 is
+# the single bounds test.  Hooked at the scan's head (12 bytes: mov.l / jmp / nop / nop / .long; the n == INT_MIN path
+# behind it is unreachable), back at the scan's end.  Main: s = r12, the byte into r13 (zeroed before); PERFORM: s = r11,
+# into r12.  r0..r7 only (the stock scan uses r0..r8 / r14; none of them is read after it before being set).
+GS_SITES = dict(
+    main=dict(hook=0x08dc3c14, ret=0x08dc3ce6, s=12, r=13, pins=[(0x08dc3c00, 0x08dc3ce8, '1f4d560b329b188c')],
+              lits=(0x08dc3da0, 0x08dc3db0)),
+    perf=dict(hook=0x08dc29c0, ret=0x08dc2ab6, s=11, r=12,
+              pins=[(0x08dc29a8, 0x08dc2a0c, 'd59f083c279ddc0b'), (0x08dc2a30, 0x08dc2ab8, '7b453625e96ab2f6')],
+              lits=(0x08dc2a0c, 0x08dc2a2c)))
+GS_WF, GS_GRIDOFF = 0x0ba3c050, 0x2ee14
+GS = (CAVE + len(code) + 3) & ~3
+gs_src = ''
+for k, g in GS_SITES.items():
+    for lo, hi, hx in g['pins']:
+        assert hashlib.sha256(bytes(img[lo - B:hi - B])).hexdigest()[:16] == hx, f"gs {k}: {lo:#x}..{hi:#x} not stock"
+    assert (u32(g['lits'][0]), u32(g['lits'][1])) == (GS_WF, GS_GRIDOFF)
+    assert u16(g['ret']) == 0x620d | g['r'] << 4, f"gs {k}: extu.w r{g['r']},r2 at the return"
+    p, S, R = 'gs' + k[0], 'r%d' % g['s'], 'r%d' % g['r']
+    gs_src += f"""
+{p}_scan:
+    mov.l @(16,r15),r1       ; n
+    mov r1,r0
+    cmp/eq #1,r0
+    bt {p}_one
+    cmp/pl r1
+    bf {p}_out               ; n <= 0: no entry
+    mov.l {p}_wf,r5
+    mov r1,r2
+    shlr r2                  ; n / 2 (n > 0)
+    mov {S},r3
+    sub r2,r3                ; lo = s - n/2
+    mov r3,r4
+    add r1,r4                ; hi = lo + n
+    mov.l @r5,r6             ; count
+    cmp/gt r6,r4
+    bf {p}_c1
+    mov r6,r4                ; hi = min(hi, count)
+{p}_c1:
+    cmp/pz r3
+    bt {p}_c2
+    mov #0,r3                ; lo = max(lo, 0)
+{p}_c2:
+    cmp/gt r3,r4
+    bf {p}_out               ; empty
+    mov.l {p}_go,r0
+    mov.l @(r0,r5),r7        ; grid
+    mov r7,r6
+    add r4,r6                ; grid + hi
+    add r3,r7                ; grid + lo
+{p}_l:
+    add #-1,r6
+    mov.b @r6,r0
+    tst r0,r0
+    bf {p}_hit               ; the last nonzero byte of the window
+{p}_cmp:
+    cmp/hi r7,r6
+    bt {p}_l
+    bra {p}_out
+    nop
+{p}_one:
+    cmp/pz {S}
+    bf {p}_out
+    mov.l {p}_wf,r5
+    mov.l @r5,r6
+{p}_cnt:
+    cmp/gt {S},r6            ; s < count
+    bf {p}_out
+    mov.l {p}_go,r0
+    mov.l @(r0,r5),r7
+    mov {S},r0
+    mov.b @(r0,r7),r0
+    tst r0,r0
+    bt {p}_out
+{p}_hit:
+    mov r0,{R}
+{p}_out:
+    mov.l {p}_ret,r0
+    jmp @r0
+    nop
+.align 4
+{p}_wf:
+    .long {GS_WF:#x}
+{p}_go:
+    .long {GS_GRIDOFF:#x}
+{p}_ret:
+    .long {g['ret']:#x}
+"""
+ga = Asm(GS)
+ga.src(gs_src)
+gs_code = ga.assemble()
+GS_END = GS + len(gs_code)
+assert GS_END <= CAVE_END and set(img[GS - B:GS_END - B]) == {0xff}, "gs_scan does not fit the cave"
+img[GS - B:GS_END - B] = gs_code
+_note('wd19', GS, len(gs_code))
+LC.update(ga.labels)
+for k, g in GS_SITES.items():
+    h = g['hook']
+    old = [u16(h + 2 * i) for i in range(4)]
+    assert old == [0x5ef4, 0x65e3, 0x75ff, 0x3e57], f"gs {k}: the scan's head"
+    for i, v in enumerate((movl_pc(h, h + 8, 0), 0x402b, NOP, NOP)):     # mov.l @(4,pc),r0 / jmp @r0 / nop / nop
+        h16(h + 2 * i, old[i], v)
+    l32(h + 8, u32(h + 8), ga.labels['gs%s_scan' % k[0]])
 
 # ================================================================================================ CROSS: s04 / s07 (RGB / 3Band)
 D_CFG, P_CFG = S04['d_cfg'], S07['p_cfg']
@@ -364,7 +515,7 @@ assert u32(L12['W_pcanvas']) == P_CANVAS
 imm(0x08dc4048, -32, 96, 's12')                        # the main line's 2-row step 0x7e0 -> 0x860 (mov #8 / shll8 / add)
 
 # ================================================================================================ CROSS: s14 (MK2 markers)
-for lbl in ('C_w504', 'X_w504', 'J_504'):
+for lbl in ('X_w504',):
     h16(L14[lbl], W0, W, 's14')
 for lbl in ('X_pitch', 'J_pitch'):
     h16(L14[lbl], ROW0, ROW, 's14')
@@ -372,25 +523,11 @@ BOT = S14['BOT_ROW']
 assert BOT == 132
 l32(L14['J_bot'], BOT * ROW0, BOT * ROW, 's14')
 l32(L14['J_cbot'], (BOT + 3) * ROW0, (BOT + 3) * ROW, 's14')
-l32(L14['P_botoff'], BOT * ROW0, BOT * ROW, 's14')     # (dead since ZORDER; kept in step)
-for lbl, old, new in (('P_ov8', STRIP0['B'], STRIP['B']), ('P_ov10', STRIP0['A'], STRIP['A']),
-                      ('P_ov13', 137 * ROW0, 137 * ROW), ('P_ov14', 137 * ROW0 + 2, 137 * ROW + 2),
-                      ('P_dstrip1', STRIP0['A'], STRIP['A']), ('P_dstrip2', STRIP0['B'], STRIP['B']),
-                      ('Y_ov14', STRIP0['P'], STRIP['P']), ('Y_strip', STRIP0['P'], STRIP['P'])):
-    l32(L14[lbl], old, new, 's14')
 assert u32(L14['Y_canvas']) == P_CANVAS
-l32(S14['ZSD_D'] + 4, STRIP0['A'], STRIP['A'], 's14')
-l32(S14['ZSD_D'] + 8, STRIP0['B'], STRIP['B'], 's14')
-l32(S14['ZSD_P'] + 4, STRIP0['P'], STRIP['P'], 's14')
-assert u32(S14['ZSD_P'] + 8) == 0
-# mk_ppost's tail: r13 = row (mov #4 / shll8 / add #-16), r12 = -4 (-> 0x08dc2ce0: 252 pairs) -> 67 (shll2 there: 268)
-pp = L14['mk_ppost']
-hit = [x for x in range(pp, pp + 0x80, 2) if [u16(x + 2 * i) for i in range(4)] == [0xed04, 0x4d18, 0x7df0, 0xecfc]]
-assert len(hit) == 1, hit
-imm(hit[0] + 4, -16, 48, 's14')
-h16(hit[0] + 6, 0xecfc, 0xec00 | (W // 8), 's14')
-# the MK2 box clip: columns 5..491 (column + 8 < 500) -> 5..525 (column + 8 < 534)
+# the MK2 box clip: columns 5..491 (column + 8 < 500) -> 5..525 (column + 8 < 534); the items' clip 4..491 -> 4..525 (mk_item
+# and the cue walk's scan, which takes the same clip)
 h16(L14['U_491'], LAST0 - 8, LAST - 8, 's14')
+l32(L14['K_clip'], LAST0 - 8, LAST - 8, 's14')
 zl = L14['za_l']
 assert [u16(zl + 0x18 + 2 * i) for i in range(4)] == [0xe37d, 0x4308, 0x6213, 0x7208], \
     "za_l: mov #125,r3 / shll2 r3 / mov r1,r2 / add #8,r2"
@@ -402,47 +539,23 @@ for lbl, base in (('mi_z', L14['mi_z']), ('za_l', zl)):
     assert len(hit) == 1, (lbl, hit)
     h16(hit[0] + 8, u16(hit[0] + 8), NOP, 's14')
 l32(L14['U_l2'], 0x00400000, 0x00200000, 's14')
-# the region maps: 2 x 64 -> 2 x 68 bytes (cleared as 32 -> 34 words; the lower map at +64 -> +68)
-ze = L14['zc_e']
-h16(ze + 2, 0xe020, 0xe000 | (ZMAP_SZ // 4), 's14')
-zp, zf = L14['mk_zpost'], L14['zf_l']
-hit = [x for x in range(zp, zf, 2) if u16(x) in (0x7440, 0x7540)]
-assert len(hit) == 3, [hex(x) for x in hit]
-for x in hit:
-    imm(x, 64, ZMAP_SZ // 2, 's14')
-# the ERASE byte loops: 63 -> 67 bytes (ze_nb in mk_zpost; me_nb in mk_erase, dead since ZORDER: kept in step)
-for lbl in ('ze_nb', 'me_nb'):
-    assert u16(L14[lbl] + 4) == 0x883f, lbl
-    imm(L14[lbl] + 4, 63, (W + 7) // 8, 's14')
-# DCOLS / PCOLS / ZMAP -> the cave (every literal of them in the image; asserted to be the known labels)
-REFS = {}
-for j, (v,) in enumerate(struct.iter_unpack('<I', bytes(img[:len(img) & ~3]))):
-    if not DCOLS0 <= v < ZMAP0 + ZMAP_SZ0:
-        continue
-    i = 4 * j
-    for k, (lo, n) in dict(D=(DCOLS0, COLS0), P=(PCOLS0, COLS0), Z=(ZMAP0, ZMAP_SZ0)).items():
-        if lo <= v < lo + n and not (CAVE <= i + B < CAVE_END):
-            REFS.setdefault(k, []).append((i + B, v - lo))
-want = dict(D=sorted([(L14['D_cols'], 0), (L14['P_dcols'], 0), (L14['U_dcols'], 0), (L14['P_lpd'], 17)]),
-            P=sorted([(L14['Q_cols'], 0), (L14['Y_cols'], 0), (L14['Y_lpp'], 17)]), Z=[(L14['J_map'], 0)])
-assert {k: sorted(v) for k, v in REFS.items()} == want, REFS
-NEWB = dict(D=DCOLS, P=PCOLS, Z=ZMAP)
-OLDB = dict(D=DCOLS0, P=PCOLS0, Z=ZMAP0)
-for k, lst in want.items():
-    for at, off in lst:
-        l32(at, OLDB[k] + off, NEWB[k] + off, 's14')
+# the cue walk's column tables stay where s14 put them (20 bytes each, nothing per column)
+DCOLS, PCOLS = S14['DCOLS'], S14['PCOLS']
 
 # ------------------------------------------------------------------------------------------------ out
 assert len(img) == SRC_LEN, "the image must not grow (Key Shift: the Filter's SLOT is the input's zero tail)"
 open(outp, 'wb').write(img)
 SITES = sorted(WRITES.get('stock', []))
 CROSS = {k: sorted(v) for k, v in WRITES.items() if k not in ('stock', 'wd19')}
-syms = dict(stage='build_wide.py', GEOM=GEOM, CAVE=CAVE, CAVE_END=TAB_END, CODE_END=CAVE + len(code), labels=LC,
-            DCOLS=DCOLS, PCOLS=PCOLS, ZMAP=ZMAP, COLS=COLS, ZMAP_SZ=ZMAP_SZ, DCOLS0=DCOLS0, PCOLS0=PCOLS0, ZMAP0=ZMAP0,
+syms = dict(stage='build_wide.py', GEOM=GEOM, CAVE=CAVE, CAVE_END=GS_END, CODE_END=CAVE + len(code), labels=LC,
+            GS=GS, GS_END=GS_END, GS_SITES={k: dict(hook=g['hook'], ret=g['ret'], s=g['s'], r=g['r'])
+                                                             for k, g in GS_SITES.items()},
+            GRID_LOOPS=[[top, s] for top, s, ld, pin in GRID_LOOPS],
+            DCOLS=DCOLS, PCOLS=PCOLS,
             STRIPS=[STRIP['A'], STRIP_END], SITES=SITES, CROSS=CROSS, OWN=sorted(WRITES['wd19']),
             D_HALF=D_HALF, P_HALF=P_HALF, P_W=P_W, D_W=0x08dc4a16)
 json.dump(syms, open(outp + '.syms.json', 'w'), indent=1)
 print(f"wide: window {2 * HALF} columns (x {X}..{X + 2 * HALF - 1}), canvas row {ROW:#x}, main canvas {MAIN:#x}, strips "
-      f"{STRIP['A']:#x}..{STRIP_END:#x}, cave {CAVE:#x}..{TAB_END:#x}; {len(SITES)} stock sites, cross "
+      f"{STRIP['A']:#x}..{STRIP_END:#x}, cave {CAVE:#x}..{GS_END:#x}; {len(SITES)} stock sites, cross "
       + ', '.join(f"{k} {len(v)}" for k, v in sorted(CROSS.items())))
 print("sha256", hashlib.sha256(img).hexdigest())

@@ -124,8 +124,9 @@ def marker(cv):
         vline(cv, x, 0, 19, WHITE)
 
 
-def model_own(valid, grid, pos, bpm10):
+def model_own(valid, grid, pos, bpm10, off=0):
     cv = model_base(BLUE)
+    pos -= off                                       # the GRID offset: beat k at grid[k] ms + off
     if valid and grid:
         i = sum(1 for _, ms in grid if ms <= pos) - 1
         bpm100 = grid[max(i, 0)][0] >> 16
@@ -208,8 +209,9 @@ check(all(SY['AREA2'] <= SY[k] < SY['AREA2'] + 0x600 for k in ('pm_pack', 'pm_un
 GRID_OBJ, GRID_ENT = 0x0cdc0c28, 0x0cdc0c3c
 
 
-def own_rig(grid, pos, bpm10, beat=2, obj=GRID_OBJ, ent=GRID_ENT, cnt=None, mnum=1, self_master=0):
+def own_rig(grid, pos, bpm10, beat=2, obj=GRID_OBJ, ent=GRID_ENT, cnt=None, mnum=1, self_master=0, off=0):
     c = cpu()
+    c.poke32(MIDCTX + 0x3b4, off & 0xffffffff)      # the GRID offset (ms)
     c.wb(MASTER_NUM, mnum)
     c.poke32(SELF_MASTER, self_master)
     c.poke32(STATE, beat)
@@ -252,6 +254,17 @@ for name, grid, pos, bpm10, beat, valid in CASES:
     check(kept(c), f"draw_own {name}: registers kept")
     ticks = sum(1 for x in range(216) if got[0][x] == RED) + sum(1 for x in range(216) if got[4][x] == LAV)
     check(ticks > 0 if valid else ticks == 0, f"draw_own {name}: {ticks} tick columns")
+# a GRID edit (ctx +0x3b4, signed ms) moves every own beat by the offset: the same ticks as the grid shifted
+for off in (250, -100, 530, -280, 12):
+    c = own_rig(G120, 6508, 1200, 2, off=off)
+    c.call(SY['draw_own'], (O0 | 0xa0000000,), max_steps=400000)
+    got = canvas(c, O0)
+    d = diff(got, model_own(True, G120, 6508, 1200, off))
+    shifted = [(w, ms + off) for w, ms in G120]
+    d2 = diff(got, model_own(True, shifted, 6508, 1200))
+    moved = diff(got, model_own(True, G120, 6508, 1200))
+    check(not d and not d2 and moved and kept(c), f"draw_own GRID offset {off} ms: = the model with the offset and the "
+          f"grid shifted by it ({len(d)} / {len(d2)} differ), not the unshifted grid ({len(moved)} differ)")
 # spacing at 120 BPM = 25 px, at 110.6 shown = 27 px (the NXS2 measurement)
 for bpm10, gap in ((1200, 25), (1106, 27)):
     c = own_rig(G120, 20000, bpm10)

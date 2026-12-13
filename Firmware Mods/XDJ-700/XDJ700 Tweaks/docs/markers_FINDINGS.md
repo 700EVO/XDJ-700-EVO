@@ -4,15 +4,15 @@ Notes behind the stage. The reference is a stock XDJ-1000MK2.
 
 ## What the MK2 draws
 
-* Each hot cue is an **11 x 10 box** filled with the cue colour. The MK2 letter image (964 + letter, A..H = 964..971, 16 x 9
-  RGB565, colour 0x0841, key 0xf81f) is drawn over it at the same top-left corner. Row 0 and columns 0-1 / 9-10 of the image
+* Each hot cue is an **11 x 10 box** filled with the cue color. The MK2 letter image (964 + letter, A..H = 964..971, 16 x 9
+  RGB565, color 0x0841, key 0xf81f) is drawn over it at the same top-left corner. Row 0 and columns 0-1 / 9-10 of the image
   are transparent, so the black letter sits inside a 1 px top / 2 px side border.
 * **Detail waveform, main screen:** one box above and one below the waveform at the cue (screen rows 170..179 and
   302..311). The 2 px bar tick under a box on a bar sits at box columns 4..5.
 * **PERFORM detail:** above only (rows 64..73).
 * **Overview:** one box above and one below the waveform.
 * Memory cues and the cue point are drawn in the MK2's look as well (section "The MK2's memory cue / cue point look").
-* The MK2's HOT CUE COLOR option only drives the pad LEDs: its on-screen boxes always use the rekordbox colour. This stage
+* The MK2's HOT CUE COLOR option only drives the pad LEDs: its on-screen boxes always use the rekordbox color. This stage
   does the same. The pads follow HOT CUE COLOR.
 
 ## Why "above and below"
@@ -62,7 +62,7 @@ The MK2 does the same with boxes, and on PERFORM it draws the top row only. Thes
 ## The stage
 
 * **Capture.**
-  * The main column routine's entry belongs to stage 1 (its colour pre-hook). The stage chains behind it: stage 1's
+  * The main column routine's entry belongs to stage 1 (its color pre-hook). The stage chains behind it: stage 1's
     continuation literal (0x08dc4140) points at `mk_dcol`.
   * FUN_08dc2e56 gets its own entry hook (5 pushes displaced, replayed).
   * `mk_cap` notes, per letter, the column whose window holds the cue. Without an 8-cue table that is the stock flag bits;
@@ -97,17 +97,17 @@ The MK2 does the same with boxes, and on PERFORM it draws the top row only. Thes
   * It runs the drawer, then restores the flags.
   * It draws the box images at (x + 4, 0) and (x + 4, 50): column 0 black, the box in columns 1..11, so the box covers
     x + 5 .. x + 15. This is the MK2's overview drawer FUN_09527926: a black 12 x 10 rect at x + 4 (0x09527c1a / 0x09527c22
-    `mov.l @(4,r9),r2` / `add #4,r2`), the colour 11 x 10 at x + 5 (0x09527daa `add #1`), and the letter image at x + 5
+    `mov.l @(4,r9),r2` / `add #4,r2`), the color 11 x 10 at x + 5 (0x09527daa `add #1`), and the letter image at x + 5
     (0x09527de0 / 0x09527dec `add #5,r5`). The triangle's centre is x + 8.
   * The boxes go through the helper body after its image lookup (entered at 0x08db5c9a with r0 = our record). The record is a
     copy of the stock record 469 with w 16, h 10, pitch 32 and our pixels. No new image ids are needed.
   * Each box image (16 x 10: column 0 black, the box in columns 1..11, columns 12..15 transparent) is repainted only when
-    the letter's colour changes, through P2 + ocbi + synco.
+    the letter's color changes, through P2 + ocbi + synco.
   * Last, it draws the cue point markers again on top.
-* **Colours.** `mk_colours` reads the loaded track's hot cue list itself (ctx = *(0x09826be4); count at ctx + 0x1388, entries
-  of 0x38 bytes at *(ctx + 0x138c): +14 hot cue number, +48 tail size, +52 tail pointer -> colour index, R, G, B, the PCP2
-  colour block). This is the same parsing as stage 1, without its option and palette.
-  * A hot cue 1..8 with a colour block gets that RGB as RGB565.
+* **Colors.** `mk_colours` reads the loaded track's hot cue list itself (ctx = *(0x09826be4); count at ctx + 0x1388, entries
+  of 0x38 bytes at *(ctx + 0x138c): +14 hot cue number, +48 tail size, +52 tail pointer -> color index, R, G, B, the PCP2
+  color block). This is the same parsing as stage 1, without its option and palette.
+  * A hot cue 1..8 with a color block gets that RGB as RGB565.
   * A cue without one (made on the player), or with 0,0,0, is green 0x1fe0 (24,255,0).
   * The transparency key 0xf81f is moved one step off.
 * **Eight cues** (`TW_HC8_SYMS=<the 8 hot cues stage's .syms.json>`, used by `XDJ700 Combined`):
@@ -134,14 +134,14 @@ The loop look is copied from the MK2. For the markers that means:
   964 + k, the same places (detail above / below, PERFORM above, overview above / below). No loop span and no loop-end
   marker for a stored loop; the orange span appears only while a loop plays (live-loop range bits, not the marker code).
   (On the stock MK2 a loop B is magenta and E red with no span when not looping; a G recorded during the E loop is orange.)
-* **The only difference: the colour of a loop without a stored colour.** The MK2's detail routines FUN_095351ba (main) /
+* **The only difference: the color of a loop without a stored color.** The MK2's detail routines FUN_095351ba (main) /
   FUN_09532c62 (PERFORM) fill a loop box (kind byte bit 1 / bit 3) with 0xfb80 (literals 0x0953552c / 0x095357b8 /
-  0x095330b0) and a plain box with 0x07e0, unless the entry's colour word is type 9 (RGB). Its overview FUN_09527926:
-  loop -> colour type 3 (255,113,0) = 0xfb80, plain -> type 5 (0,227,0). 0xfb80 is also the stock 700's own orange loop
+  0x095330b0) and a plain box with 0x07e0, unless the entry's color word is type 9 (RGB). Its overview FUN_09527926:
+  loop -> color type 3 (255,113,0) = 0xfb80, plain -> type 5 (0,227,0). 0xfb80 is also the stock 700's own orange loop
   triangles 467 / 483.
-* **The change (`LOOPCOL = 0xfb80`).** `mk_colours` takes the loop letters in r4: a letter without a stored colour gets
-  LOOPCOL when it is a loop, DEFCOL when not; a stored colour always wins (the get_colours form tests the loop bit only on
-  its "no colour" path; the list form pre-fills LOOPCOL / DEFCOL and the list walk overwrites). It saves r4 itself.
+* **The change (`LOOPCOL = 0xfb80`).** `mk_colours` takes the loop letters in r4: a letter without a stored color gets
+  LOOPCOL when it is a loop, DEFCOL when not; a stored color always wins (the get_colours form tests the loop bit only on
+  its "no color" path; the list form pre-fills LOOPCOL / DEFCOL and the list walk overwrites). It saves r4 itself.
   The plain-cue default DEFCOL stays 0x1fe0 (the MK2's 0x07e0 / (0,227,0) is a separate decision).
 * **Where the loop letters come from (`mk_lp`, r5 = the stock byte).**
   * With the 8-cue table (VAR_HAVEEXT non-zero, the same test as `mk_cap` / `mk_ov`): the 8 hot cues stage's
@@ -155,10 +155,10 @@ The loop look is copied from the MK2. For the markers that means:
   * Callers: `mk_dpost` (DCOLS + 17), `mk_ppost` (PCOLS + 17), `mk_ov` at ov_have (OVL), each right before `mk_colours`.
 * **Safety.** Only the drawing path changes: fixed addresses (VAR_HAVEEXT word, VAR_LOOPMASK byte, OVL, COLS + 17, list
   entry + 8, which the stock drawer reads too), fixed 8-step loops, no new pointers, nothing in the hot cue registration
-  path. A one-frame colour flicker is possible while hc4's stub rebuilds VAR_LOOPMASK at a load.
+  path. A one-frame color flicker is possible while hc4's stub rebuilds VAR_LOOPMASK at a load.
 * **Limits.** The stock-DSP 8-cue builds (full / flac) keep no D..H bits in VAR_LOOPMASK (they play D..H loops as plain
-  cues), so a colourless rekordbox loop on D..H stays green there (matches their pads / playback, not the MK2). The MK2
-  colours its rows from two families: in the same session its lower rows of a REC-recorded colourless loop are
+  cues), so a colorless rekordbox loop on D..H stays green there (matches their pads / playback, not the MK2). The MK2
+  colors its rows from two families: in the same session its lower rows of a REC-recorded colorless loop are
   (255,141,0) (the record message's default), ours 0xfb80 on every row; what the MK2 shows there after a reload is not
   known. A loop recorded with HOT CUE COLOR ON gets whatever stage 1's rc_hook stores (the MK2: always orange).
 
@@ -175,51 +175,51 @@ The loop look is copied from the MK2. For the markers that means:
 * the recorded-on-the-player cases: slot family alone, list and slot apart;
 * both post-passes pixel by pixel (boxes, clipping, strip clears) and their register replay;
 * 25 random overview lists: what the drawer sees, the restore, the draw calls, the box pixels, the cue point redraw;
-* repaint only on a colour change;
+* repaint only on a color change;
 * with the 8-cue table: 200 capture cases, 20 overview cases, the ov_markers patch, `mk_ent` at the 20-ms edges and
   `mk_ovx8` at the x steps;
 * hot loops: `mk_colours` with r4 = 0 / 0xff / 0x12 / 0xa5 / 0x80 / 0xffffffa5 (mk_lp's sign-extended byte): a loop without
-  a stored colour LOOPCOL, a stored colour wins, r4 kept; the stage's LOOPCOL = the MK2's 0xfb80 (fixed in the verifier,
+  a stored color LOOPCOL, a stored color wins, r4 kept; the stage's LOOPCOL = the MK2's 0xfb80 (fixed in the verifier,
   not read from the syms); the capture model's LOOPS (byte +2 bit 1 = the list's letters, bit 3 = the slots'); the
   post-passes with (loops, have): VAR_LOOPMASK against COLS + 17 holding the opposite bits; the overview's +8 bits (OVL
   value, box pixels, the drawer sees +8 unchanged, a stale OVL from the previous frame cleared); with the 8-cue table a
-  random VAR_LOOPMASK decides the box colours and a stock +8 loop bit is ignored; mk_lp's literals = hc4's VAR_LOOPMASK
+  random VAR_LOOPMASK decides the box colors and a stock +8 loop bit is ignored; mk_lp's literals = hc4's VAR_LOOPMASK
   (VAR_MASK + 4) / VAR_HAVEEXT.
 
-Mutation checks: a wrong letter colour, a 1 px detail shift, a 1 px overview shift, the slot family not read, the list
+Mutation checks: a wrong letter color, a 1 px detail shift, a 1 px overview shift, the slot family not read, the list
 family's priority dropped, ERASE not marked, ERASE columns not cleared, a wrong LOOPCOL constant, a loop default over a
-stored colour, the list's loop bit read from bit 3 / bits 1 and 3 swapped, byte +2 not kept, LOOPS not reset, mk_lp always
+stored color, the list's loop bit read from bit 3 / bits 1 and 3 swapped, byte +2 not kept, LOOPS not reset, mk_lp always
 the stock byte / always VAR_LOOPMASK, OVL not zeroed, mk_colours not saving r4, a nopped push in `mk_ovtramp`.
 
-## MK2 default colours and the lower row
+## MK2 default colors and the lower row
 
 Reference: the stock XDJ-1000MK2 (the MK2's track hot cue list 0x0e31f5ec, its deck-slot list 0x0e31f4cc = R<<24|G<<16|B<<8|9, slot records 0x0d5adf68 + s * 0x6c).
 
 * The overview has two families: the UPPER row = the track's hot cue list (FUN_09527926: type 9 = stored RGB, else type 3
   (255,113,0) 0xfb80 for a loop, type 5 (0,227,0) 0x0700 for a plain cue); the LOWER row = the deck slots that hold the
-  LOADED track's cues (the handler drops another track's slot, 0x09538522..46), in the slot's colour: the stored RGB, else
+  LOADED track's cues (the handler drops another track's slot, 0x09538522..46), in the slot's color: the stored RGB, else
   (0,255,0) 0x07e0 (code 0x15) for a plain cue and (255,140,0) 0xfc60 (code 0x24, on screen (255,141,0)) for a loop - for
-  every cue without a stored colour, recorded on the player or a colourless stick cue (the slots rebuilt from the stick get
+  every cue without a stored color, recorded on the player or a colorless stick cue (the slots rebuilt from the stick get
   the same defaults; the MK2's own "recorded on the player" state plays no part, so no VAR_SLOTREC).
 * Main detail (both rows) and PERFORM: the stored RGB, else 0x07e0 / 0xfb80. A column shared by the two families shows the
-  hot cue list's colour (the list pass rewrites element +8).
+  hot cue list's color (the list pass rewrites element +8).
 * HOT CUE AUTO LOAD off, pads carried from another track, a track loaded: lower overview row and main detail lower row empty;
   upper rows and PERFORM show the loaded track's stored cues.
-* What the MK2 stores: a plain cue recorded with COLOR ON = the palette colour; with OFF = none; a loop recorded with ON or
+* What the MK2 stores: a plain cue recorded with COLOR ON = the palette color; with OFF = none; a loop recorded with ON or
   OFF = none (its slot alone holds (255,140,0)). Stage 1 stores the same (COLPEND) - no stage 1 change.
 
 The port (GUI only; knobs default 1, both 0 = the plain look):
-* `MARKERS_MK2GREEN=1`: a plain cue without a colour 0x07e0 on the detail / PERFORM (COL565), 0x0700 on the overview's upper
+* `MARKERS_MK2GREEN=1`: a plain cue without a color 0x07e0 on the detail / PERFORM (COL565), 0x0700 on the overview's upper
   row, 0x07e0 on its lower row (0 = DEFCOL 0x1fe0 = (24,255,0) everywhere).
-* `MARKERS_LOWROW=1`: the overview's lower row from its own 8 box images (they are colour-baked and read by DMA, so they
+* `MARKERS_LOWROW=1`: the overview's lower row from its own 8 box images (they are color-baked and read by DMA, so they
   cannot be repainted between the two blits): LOWPIX 0x0952c000..0x0952ca00 in runtime RAM (free gap after stage 10's PMS,
-  below route B's NEWREC; Combined ram_map region s14), records BOXREC2 and painted colours LASTCOL2 (start KEY: the first
+  below route B's NEWREC; Combined ram_map region s14), records BOXREC2 and painted colors LASTCOL2 (start KEY: the first
   frame paints them) in this stage's area, mk_pix -> mk_pixr with two table sets (PIXSET), P2 writes + ocbi + synco as for
-  the upper images; a colourless loop 0xfc60 there. With the 8-cue table (HAVE) mk_lowm = VAR_MASK & VAR_LOADED (hc4: the
+  the upper images; a colorless loop 0xfc60 there. With the 8-cue table (HAVE) mk_lowm = VAR_MASK & VAR_LOADED (hc4: the
   pads holding this track's cue; = VAR_MASK with AUTO LOAD on, 0 for carried pads): the lower overview blit and the main
   detail's lower box (and the clearing of the bottom strip under it) only for those letters; on the stock flags every
   letter, as before.
-* "Stored colour" = the 0x80000000 valid bit of stage 1's get_colours words (`cmp/pz`), never a 565 compare (a stored
+* "Stored color" = the 0x80000000 valid bit of stage 1's get_colours words (`cmp/pz`), never a 565 compare (a stored
   (26,255,0) is 0x1fe0 = DEFCOL); the stage-1-less form keeps its RGB 0,0,0 rule. COL565 is computed as before; COLOV +0 /
   +16 are the overview's upper / lower tables.
 * Area: Combined s14 code 0x091e7f90..0x091e8820, in the area 0x091e7000..0x091e9000.
@@ -227,8 +227,8 @@ The port (GUI only; knobs default 1, both 0 = the plain look):
 verify_markers covers both knob settings, each with and without the 8-cue table and in the form built on the stock input.
 Mutation checks: presence from MASK only / LOADED only / without the HAVE test / ignored on the overview / ignored on the
 detail / bit order k+1 (both), the bottom strip cleared without a lower box, lower loop 0xfb80, loop / cue defaults swapped
-below, the lossy DEFCOL test, the upper default over a stored colour, the valid bit as a non-zero test, wrong upper /
-detail / lower defaults, the lower blit from BOXREC, mk_pix2 reading the upper colours, the upper reading the lower colours,
+below, the lossy DEFCOL test, the upper default over a stored color, the valid bit as a non-zero test, wrong upper /
+detail / lower defaults, the lower blit from BOXREC, mk_pix2 reading the upper colors, the upper reading the lower colors,
 LASTCOL2 aliased to LASTCOL, the sentinel = DEF_L, no ocbi, LOWPIX inside NEWREC.
 
 ### The lower rows on the load path
@@ -263,7 +263,7 @@ in two families; the 700's static 540,000 x 8 B array at 0x0bc74f30, set up in F
 literal scans): apart from the frame builders, the allocation and the waveform bodies
 (flags 8 / 16 only: orange loop, grey rows; Colored Waveforms the same) the hot cue bits are read only by the per-column marker
 routines (700 FUN_08dc4136 / FUN_08dc2e56, MK2 FUN_095351ba / FUN_09532c62) and, on the 700, by this stage's capture and
-stage 1's colour pre-hook; the overview uses the marker list. Nothing outside the drawing (beat jump, needle, LINK) reads them.
+stage 1's color pre-hook; the overview uses the marker list. Nothing outside the drawing (beat jump, needle, LINK) reads them.
 Since this stage draws D..H from the 8-cue table, the bits themselves change nothing; what matters are the places
 where the drawing differs from the MK2's per-column drawing:
 
@@ -292,7 +292,7 @@ area; code 0x091e8210..0x091e8f64 on the Combined chain (in the area 0x091e7000.
 * `mk_win` (after both window set-ups in `mk_cap`): the stock window.
 * `mk_le` / `mk_le8`: wherever a letter's column is noted, its entry - window start (LOFF) and its element's cue point bits
   (CUEB). With the 8-cue table no letter past the last entry.
-* `mk_item` (in the window scan): what the stock routine draws there - a memory cue (bit 0, colour index 0..8), the cue point
+* `mk_item` (in the window scan): what the stock routine draws there - a memory cue (bit 0, color index 0..8), the cue point
   above (bit 1) and below (bit 2) - as items {key, column, type, arg}, columns 4..491, at most 12 (a full list keeps the rest
   as before: cleared under a box).
 * `mk_zpost` (in place of the box loop + `mk_erase` of `mk_dpost` / `mk_ppost`): box events for the letters at columns 5..491
@@ -306,7 +306,7 @@ area; code 0x091e8210..0x091e8f64 on the Combined chain (in the area 0x091e7000.
   the MK2 draws it at both overlapping windows (1 px wider box at the very end); more than 12 memory cues / cue points in
   one frame's view (the 13th behaves as before).
 
-Tests: the capture's window, LOFF / CUEB / items (random windows with memory colour indexes 0 / 3 / 8 / 9 / -1), 14 fixed
+Tests: the capture's window, LOFF / CUEB / items (random windows with memory color indexes 0 / 3 / 8 / 9 / -1), 14 fixed
 post-pass cases per screen (order of overlapping / same-column / same-element boxes, edges 4 / 5 / 491 / 492, memory cue
 right / left / same element / later entry, cue points in the column / one column left, the cue point's element, ERASE +
 memory cue, an item off every region, an item between two boxes), 120 random frames per screen against the model, and end
@@ -322,14 +322,14 @@ cue. Reference: the stock XDJ-1000MK2.
 
 | element | screen / row | stock XDJ-1000MK2 | stock XDJ-700 |
 |---|---|---|---|
-| memory cue (element +0 bit 0, colour index 0..8) | main detail, above | images *(0x13bcad48 + 4 i) = 3bf 3bd 3bf 3bc 3c3 3bb 3c0 3ba 3be (RAM table; ROM init 0x095f4bc0): 11 x 6 down-triangle in the index colour (f800, f818, f800, fb80, ffe0, 0700, 061f, 029f, 985f), canvas rows 0..5, left = column - 4 | *(0x0e736128 + 4 i) = 1e6 1e4 1e6 1e3 1ef 1e2 1e7 1e1 1e5: 9 x 5, rows 0..4 (upper strip), left = column - 4 |
+| memory cue (element +0 bit 0, color index 0..8) | main detail, above | images *(0x13bcad48 + 4 i) = 3bf 3bd 3bf 3bc 3c3 3bb 3c0 3ba 3be (RAM table; ROM init 0x095f4bc0): 11 x 6 down-triangle in the index color (f800, f818, f800, fb80, ffe0, 0700, 061f, 029f, 985f), canvas rows 0..5, left = column - 4 | *(0x0e736128 + 4 i) = 1e6 1e4 1e6 1e3 1ef 1e2 1e7 1e1 1e5: 9 x 5, rows 0..4 (upper strip), left = column - 4 |
 | memory cue | main detail, below | nothing (FUN_095351ba draws no lower image for bit 0) | nothing |
 | memory cue | PERFORM | the same 11 x 6 (*(0x13bcac48 + 4 i)), rows 0..5 | the same 9 x 5 (*(0x0e736100 + 4 i)) |
 | memory loop | detail / PERFORM | a plain memory cue at its start (no loop-specific mark); the orange span only while it plays | the same |
 | cue point above (bit 1: the memory list's entry that is the cue point) | main + PERFORM | 0x3c1: white 11 x 6, rows 0..5 (loop 1 and loop 2) | 0x1e8: white 9 x 5, rows 0..4 |
 | cue point below (bit 2: the deck's cue record, one element) | main only | 0x3ac: orange 0xfb80 in a white outline, 11 x 6 with a white base row, lower strip rows 3..8 = canvas 135..140 | 0x1d4: plain orange 9 x 5, canvas rows 137..141 |
-| memory cue | overview | spans: the same 11 x 6 triangle in the index colour at (x + 4, 4) (colour types 0 / 2 / >= 10 red, 1 (255,0,198), 3 (255,113,0), 4 (255,255,0), 5 (0,227,0), 6 (0,195,255), 7 (0,81,255), 8 (156,8,255)) | 9 x 5 image (table 0x0e7355f8) at (x + 4, 4) |
-| cue point above | overview | white 15 x 8 down-triangle at (x + 2, 2) (inner colour only for a colour code 1..9; the builder leaves +0xc 0 for these entries: solid white) | 0x1e9: white 13 x 7 at (x + 2, 2) |
+| memory cue | overview | spans: the same 11 x 6 triangle in the index color at (x + 4, 4) (color types 0 / 2 / >= 10 red, 1 (255,0,198), 3 (255,113,0), 4 (255,255,0), 5 (0,227,0), 6 (0,195,255), 7 (0,81,255), 8 (156,8,255)) | 9 x 5 image (table 0x0e7355f8) at (x + 4, 4) |
+| cue point above | overview | white 15 x 8 down-triangle at (x + 2, 2) (inner color only for a color code 1..9; the builder leaves +0xc 0 for these entries: solid white) | 0x1e9: white 13 x 7 at (x + 2, 2) |
 | cue point below | overview | white 15 x 8 up-triangle with an orange (255,113,0) 11 x 6 inside, at (x + 2, 51) | 0x1d4: orange 9 x 5 at (x + 4, 51) |
 | order | all | per column / entry with the boxes (item (c)); overview: memory entries come before the hot cue entries in the list (builder order: deck cue, memory list, A..C, deck slots), so boxes lie over memory cues; bits 1 / 2 in a last pass on top | the same order; images as above |
 
@@ -345,9 +345,9 @@ cue record +4 & 0x40, the memory list sets bits 0 / 1).
   >= the most a frame holds (10 memory records + the deck cue point, each in at most two windows), so no item falls back to
   the stock look.
 * Overview: `mk_ov` hides bits 0..2 from the stock drawer too (mask 0xf818), `mk_ovmem` draws the memory cues before the boxes
-  (records `MREC` by colour slot `MSLOT`, index > 8 -> 0 = red), the cue point pass draws `OCUREC` at (x + 2, 2) and `OCLREC`
+  (records `MREC` by color slot `MSLOT`, index > 8 -> 0 = red), the cue point pass draws `OCUREC` at (x + 2, 2) and `OCLREC`
   at (x + 2, 51) through `mk_blit`.
-* Images: `mk_cpaint` paints them once (`CPAINTED`) into runtime RAM `CUEPIX` 0x0952d400..0x0952dd80 from masks + colours
+* Images: `mk_cpaint` paints them once (`CPAINTED`) into runtime RAM `CUEPIX` 0x0952d400..0x0952dd80 from masks + colors
   taken at build time from the MK2's own images (3ba..3c3, 3c1, 3ac; asserted to be exact) and, for the two overview cue point
   shapes, from FUN_09527926's spans (its span words asserted); P2 writes, then ocbi over every line + synco (the 2D engine
   reads the overview images by DMA). To make room in the stage's area the 8 upper overview box images moved to RAM
@@ -357,11 +357,62 @@ cue record +4 & 0x40, the memory list sets bits 0 / 1).
 Tests: the RAM placement, `mk_cpaint` (every image = the MK2's own pixels read from the MK2 app, P2 writes, CPAINTED, no
 second paint, ocbi on every line after the last write then synco), the post-pass model with the MK2 images on the canvas
 and the item spans cleared in the strips (14 fixed cases + 120 random frames per screen + the 24-frame end to end against
-the MK2 painter), a 22-item frame per screen, the overview trials with memory cues (colour indexes incl. 9 / 12 / 17 /
+the MK2 painter), a 22-item frame per screen, the overview trials with memory cues (color indexes incl. 9 / 12 / 17 /
 0x100 / -1), cue points, order and pixels, the RAM box images painted over garbage and not repainted. Mutation checks: the
-lower cue point at rows 137.., item spans not in the region, wrong colour slot, the stock drawer still drawing bits 0..2,
+lower cue point at rows 137.., item spans not in the region, wrong color slot, the stock drawer still drawing bits 0..2,
 memory cues after the boxes, overview cue point x / y off, no ocbi, KEY not transparent, 12 items, cue points above /
 below swapped, index not clamped, repaint every frame, P1 writes, a 5-row memory cue, the lower cue point drawn above.
+
+## The cue walk (once per frame instead of once per column)
+
+With `MARKERS_ZORDER=1` and `MARKERS_MK2CUES=1` (the defaults) every box, memory cue and cue point on the detail waveforms is
+drawn by `mk_zpost` straight onto the canvas, and every image the stock per-column routines drew into the marker strips was
+cleared again by the post-pass (items' spans, the ERASE columns). So the stock routines FUN_08dc4136 / FUN_08dc2e56 only
+cost time: about two thirds of a main-screen frame at zoom 0. With both knobs on (and Tweaks stage 4, PLAYHEAD POSITION, in
+front - s12 in the Combined build: its window blocks give the frame's columns) the stage no longer calls them:
+
+* **The calls.** Each rasterizer's per-column call block (main 0x08dc3ee8, PERFORM 0x08dc2cac: the gate word load / test,
+  two frame loads, the `bsr`, its delay slot) starts with `bra` to the FPSCR mask after the call + `nop` (4 bytes each; the
+  rest of the block stays stock and is never reached). The routines keep their bytes; the main routine's entry stays as
+  stage 1 left it (its color pre-hook, never reached), the PERFORM routine's entry stays stock. Stage 1's per-column
+  pre-scan (`w_detail`, its result ST+8 read only by `acc_hook` for the two image lookups inside the stock body) is not
+  reached either.
+* **The frame's columns.** Stage 4's window routine `qw_win` returns the frame's first column (r2) and end column (r6). Its
+  two literals in the rasterizers' window blocks (0x08dc3a60 / 0x08dc27e8) point at `mk_qwd` / `mk_qwp`, which call
+  `qw_win` with the same registers and stack and keep start / end per screen (QWD / QWP). The rasterizer's own frame words
+  cannot tell an empty frame from a stale one (@(32) / @(36) are written on the loop path only).
+* **`mk_walk`** (first in `mk_dpost` / `mk_ppost`, with the rasterizer's frame: @(16) = n, @(20) = the data offset) gives
+  what `mk_cap` on every column start..end-1 gave, in the same order: the letters' columns (COLS), LOFF / CUEB, the items,
+  SEEN / LOOPS (stock letters), ENT / ENTOK. Only when the gate word 0x0e734e00 is set and start < end (unsigned), as the
+  column loop calls the routine (the gate is read once per frame: only the flag builder writes it, in the same task).
+  * Column c's entry is (c - start + offset) * n and its window [entry - n/2, entry - n/2 + n): the windows tile one span,
+    so every entry belongs to at most one column.
+  * Items (and stock letters): one scan of the flag table over the entries the windows of columns max(start, 4) ..
+    min(end - 1, 525) can hold (stock letters: every column), clipped to 0 .. count; an entry with u16 & 7 (stock letters:
+    also the hot cue families, `K_stk` 0x7e7) gives its column by division and runs `mk_item` (and `wk_let`, the stock
+    letters taken out of `mk_cap`) as `mk_cap` ran them. Five instructions per entry without a hit.
+  * The 8-cue table's letters: per letter, the column whose window holds ENT[k] (mask bit, ENT <= count), then `mk_le8`.
+  * A frame where some column's window takes the stock track-end rule (`mk_win`: fewer than n entries left after it), an
+    n outside 1..64 or more than 4096 columns runs `mk_cap` per column (the old capture, kept). On the player the last
+    column's entry is (loaded / n - 2) * n, so the rule never fires there; the fallback is for safety only.
+* **No strip work.** Nothing draws into the marker strips any more, so the ERASE map (`cp_mark`, the walk in `mk_zpost`),
+  the region maps (ZMAP), the strip clears (`mk_clr`, `mk_erase`) and the per-column entry routines (`mk_dcol`, `mk_pcol`)
+  are not built; the post-passes return after the stock strip overlays (main 0x08dc3f9e, PERFORM 0x08dc2d0a; every
+  register the rasterizers read after them is loaded there first). In the Combined build the wide stage sets the strips'
+  memsets to 0 bytes.
+* **Unchanged:** the boxes, items and their order (`mk_zpost`), the colors (`mk_colours` / stage 1's `get_colours`, called
+  in the post-pass), the overview, the hot cue / CALL blink. A frame with more than `ZITEMS` items (more than 10 memory
+  records in view: the flag builder cannot make it) now shows the extra items not at all, where it showed their stock
+  9 x 5 image before.
+* Either knob 0, or no stage 4 in front, builds the per-column capture behind the stock routines as before.
+
+Tests (`verify_markers.py`, cue walk section): 160 random frames per screen and letter source (track start / end / past
+it, n 0..65, no column, gate 0, no flag table, stale ENT) against the per-column capture model over every column, with
+r8..r15 / MACL / MACH kept and no write outside COLS / Z / ENT / ENTOK; fixed edges (extended / empty windows at the track
+end, 30 items, more than 4096 columns, letters at the item clip's columns, every cue deleted); the 24-frame end to end per
+screen through the post-pass with its walk (strips filled with a pattern: never written, never shown). The Combined chain's
+marker bench runs 165 frames (edges, overlaps, loops, 8 letters, track start / end, short / long tracks, random) of the
+whole rasterizers against the build before the walk: identical.
 
 ## VAR_HAVEEXT from boot
 The 8 hot cues stage puts VAR_HAVEEXT (syms HAVE) = 1 in the image, so on the 8-cue chains the markers come from the 8-cue

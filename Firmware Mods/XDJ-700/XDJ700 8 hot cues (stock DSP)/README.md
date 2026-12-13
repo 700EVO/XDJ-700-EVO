@@ -22,13 +22,13 @@ PERFORM screen, hot cue row:
   pad loads and jumps. A short press leaves CALL mode.
 * Hot loops are shown on all 8 pads (the MK2's loop pad art). A REC while a loop plays records a hot loop.
 * Pressing a pad without a loaded track shows the pressed look and does nothing else, as on the MK2.
-* Pad look = the MK2's: the same art, and a colour bar per pad. The bar is navy on an empty pad, else the cue's stored colour.
-  A cue with no stored colour shows green (a loop: orange). HOT CUE COLOR changes only the colour a newly recorded cue gets.
-* Overview waveform: markers for all present cues A-H, with their letters, in the cue colour (standalone build only, see
+* Pad look = the MK2's: the same art, and a color bar per pad. The bar is navy on an empty pad, else the cue's stored color.
+  A cue with no stored color shows green (a loop: orange). HOT CUE COLOR changes only the color a newly recorded cue gets.
+* Overview waveform: markers for all present cues A-H, with their letters, in the cue color (standalone build only, see
   "Overview markers").
 * The cues are written to the USB stick at once by the player's own database task, like a stock hot cue: `ANLZ0000.DAT`
   (A-C) and `ANLZ0000.EXT` (all 8, PCO2), plus `export.pdb` / `exportExt.pdb`. E-H are written as hot cue 5..8.
-* Tracks loaded over LINK show their hot cues and colours too (A-H).
+* Tracks loaded over LINK show their hot cues and colors too (A-H).
 * Utility rows HOT CUE AUTO LOAD (rekordbox SETTING / ON / OFF) and HOT CUE COLOR (stage 1).
 
 ## Build
@@ -37,18 +37,18 @@ PERFORM screen, hot cue row:
 BANK and DELETE-CALL art is copied from its app), and the sibling project `XDJ700 Tweaks` (stage 1). `PY` selects the Python.
 Stages and checks, in order:
 1. **Stage 1, HOT CUE COLOR + HOT CUE AUTO LOAD** = `../XDJ700 Tweaks/src/build_hotcue.py` (the one source; its checks are
-   `verify_hotcue.py` there and `src/verify_static.py` here). It adds the two Utility rows, the MK2 colour model and the saved
+   `verify_hotcue.py` there and `src/verify_static.py` here). It adds the two Utility rows, the MK2 color model and the saved
    options. It is built with `TW_COLOURS_FROM_LIST=1`: its `get_colours` has no reader of the deck's ANLZ cue block, because the
-   colours come with every track's cue list (stage 2's `col_link` fills COLCACHE). Stage 2 refuses a stage 1 that still has the
+   colors come with every track's cue list (stage 2's `col_link` fills COLCACHE). Stage 2 refuses a stage 1 that still has the
    reader. Code cave 0x080f6000..0x080fa000. Details: `docs/hotcue_color_FINDINGS.md`.
 2. **Stage 2, 8 hot cues** = `src/build_hc4.py` + `src/hc4.s` (assembled with `sh4asm.py`). Code cave 0x080fa000..0x080fc000
    (the 700's 0xFF padding). Usage: `build_hc4.py <stage 1 app> <xdj1000mk2 app> <out app>`. It also writes `<out>.syms.json`
    with every label and RAM address that the stages above it (Beat Jump, the DSP mod) need.
    Stage 2 can be built on the stock app alone; it then hooks the image accessor itself. Chained after stage 1 it redirects
-   stage 1's "not a colour image" continuation to its own extended-image lookup, so both hooks run on every image fetch.
+   stage 1's "not a color image" continuation to its own extended-image lookup, so both hooks run on every image fetch.
 3. Interpreter checks on the built app (SH-4 emulator `sh4emu.py`): `verify_ov.py` (overview markers), `verify_padstate.py`
    (pad states, banks, touch regions, DELETE-CALL button, CALL blink, no-track look), `verify_delete.py` (record, delete, cue
-   chain, LINK, colours, hot loops), `verify_ident.py` (register-on-press identity, `col_link`), `verify_unpack.py` (compressed
+   chain, LINK, colors, hot loops), `verify_ident.py` (register-on-press identity, `col_link`), `verify_unpack.py` (compressed
    images and bars against the MK2 art).
 4. `tools/pack_upd.py` packs `build/XDJ700M.UPD`, `src/verify_upd.py` checks it, `build/SHA256SUMS` holds the hashes.
 
@@ -68,10 +68,10 @@ owns pads and markers for every track from boot on (`VAR_HAVEEXT` = 1 in the ima
 the stock chain drops hot cues 4..8 and how the mod gets them back.
 
 **Cue source (`stub`).** A hook in the deck-list builder `FUN_08d8dc90` (0x08d8e05a) fills the model on every track load. A-C come
-from the stock cue slots at 0x0ba2a52c. D-H and all colours come from `LINKEXT` / `LINKCOL`. The patched cue service
-(`lk_memset`, `lk_colour`, early stop 0x08b7a12c `mov #3` -> `mov #8`) keeps hot 1..8 and their colours in its reply, and `lk_deck`
-copies them out in the deck task. This is one path for the player's own USB and for LINK tracks. `col_link` publishes the colours
-as the track's remembered colours (`COLCACHE`). Half-frames are the stock rule, `floor(3 * ms / 20)`.
+from the stock cue slots at 0x0ba2a52c. D-H and all colors come from `LINKEXT` / `LINKCOL`. The patched cue service
+(`lk_memset`, `lk_colour`, early stop 0x08b7a12c `mov #3` -> `mov #8`) keeps hot 1..8 and their colors in its reply, and `lk_deck`
+copies them out in the deck task. This is one path for the player's own USB and for LINK tracks. `col_link` publishes the colors
+as the track's remembered colors (`COLCACHE`). Half-frames are the stock rule, `floor(3 * ms / 20)`.
 
 **Pad press (`tw_hit`, `eng_jump`, `press_pump`).** A press on a cue that sits in one of the 3 DSP slots is handed to the deck's own
 pad logic (the stock key bit of that slot), so QUANTIZE and play-on-pause behave as stock. A press on a cue in no slot first
@@ -84,18 +84,18 @@ Presses that arrive while the deck still waits for an engine reply are supersede
 **Record, delete, call.**
 * Record (`rec_cue`, `rec_pump`, `rec_send`): an empty pad takes an LRU slot and runs the stock REC chain. The record task's send
   thunk literal 0x08d90ef0 points at `rec_send`, which rewrites the hot number to letter + 1 before the database write and
-  books the cue in the model. A recorded cue shows its colour at once (HOT CUE COLOR stage, `rc_hook` / `COLPEND`).
+  books the cue in the model. A recorded cue shows its color at once (HOT CUE COLOR stage, `rc_hook` / `COLPEND`).
 * Delete (`del_cue`, `del_send`, `del_chk`): posts deck command 0x7d7. `del_send` (literal 0x08d81adc) rewrites the hot number.
   `del_chk` (literal 0x08d817e8) makes the deck forward the delete to the database even when the deck holds no slot record of the
   cue, which is the case for D-H and for A-C after they were deleted.
-* Call mode (`tw_heldc`, `ui_wrapper`): stored cues that are not loaded blink between their colour and black (300 ms phase of the
+* Call mode (`tw_heldc`, `ui_wrapper`): stored cues that are not loaded blink between their color and black (300 ms phase of the
   stock 1 ms counter 0x0b31048c).
 * Load decision (stage 1 `w_autold`, then `ui_wrapper`): the pads show loaded cues only. The option HOT CUE AUTO LOAD and the track's own
   auto-load flag (export.pdb, descriptor byte 0x0b6c41e4 + 0x3c) decide whether a track's cues are loaded at once or only by
   CALL mode. A folder track (no rekordbox flag) auto-loads with rekordbox SETTING, as on the MK2.
 
 **Hot loops.** The stub sets `VAR_LOOPMASK` from each record's +0 bit 0 (A-C from the slots, D-H from `LINKEXT`). The loop pad
-shows the MK2 loop art and a hot loop's pad bar is orange when no colour is stored. `LINKEXT` keeps the full 0x38-byte record of
+shows the MK2 loop art and a hot loop's pad bar is orange when no color is stored. `LINKEXT` keeps the full 0x38-byte record of
 each D-H cue (loop end, half-frames), so a registration can send a loop (0x17 +0x28 = loop end). In the stock-DSP builds D-H
 are registered as plain cues.
 
@@ -112,14 +112,14 @@ row the MK2's no-track look. The DELETE-CALL button images follow the MK2's grou
 **Compressed images.** The 64 large images (48 pads, BANK x3, DELETE-CALL and CALL x12, the connector) are stored LZ/delta compressed
 (`src/img_lz.py`; format and cache rule: `XDJ700 Beat Jump` README, "Compressed images"). The image lookup `ext_lookup` unpacks an
 id of ours into one buffer `SLOT` unless `LAST` says it holds that image already. A pad of letter B..H is a delta on the pad
-A image of the same state. The lookup then paints the bar of a lit pad in its `COLTAB` colour (`BAR_POST`; black while its
+A image of the same state. The lookup then paints the bar of a lit pad in its `COLTAB` color (`BAR_POST`; black while its
 `VAR_BLKMASK` bit is set in CALL mode). The 2D engine reads the buffer by DMA and the operand cache is copy-back, so the written
-lines go to RAM (`ocbp`, `synco`) before `LAST` is set. `paint_bars` only stores the colours in `COLTAB` and empties the buffer
+lines go to RAM (`ocbp`, `synco`) before `LAST` is set. `paint_bars` only stores the colors in `COLTAB` and empties the buffer
 when one changed.
 
 **Overview markers.** With `HC4_OVERVIEW=1` (the standalone build) `ov_wrapper` hooks the overview drawer `FUN_08dbab58`. It strips
 the stock hot cue flags and draws triangles and letters A-H for all present cues with the stock placement rule. Images are 24
-raw marker images, recoloured in place through `ov_recolour` / `MKTAB`. With `HC4_OVERVIEW=0` (the Combined build) the blocks
+raw marker images, recolored in place through `ov_recolour` / `MKTAB`. With `HC4_OVERVIEW=0` (the Combined build) the blocks
 between `; @OV_BEGIN` and `; @OV_END`, the marker images, `MKTAB` and `OVSCR` are not built, the drawer entry stays stock and the
 Tweaks MK2 markers stage draws the boxes. `verify_ov.py` / `verify_unpack.py` then take `--hc4-overview=0`.
 
@@ -135,7 +135,7 @@ Cave 0x080fa000 (`CAVE`), from the top:
 | CAVE + 0x1f20 .. 0x1f3f | `VAR_HAVEEXT`, `VAR_P8`, `VAR_DCDIS`, carry-over words `VAR_COHOOK` / `VAR_FOREIGN` / `VAR_MODELKEY` |
 | CAVE + 0x1f40 | `MSGBUF`, scratch for engine commands |
 | CAVE + 0x1fc0 .. 0x1fdf | `SLOTCUE`, `SLOTUSE`, `SLOTCTR`, `VAR_PRESSPEND`, `VAR_PRESSWAIT` |
-| CAVE + 0x1fe0 | `COLTAB`: 8 RGB565 bar colours |
+| CAVE + 0x1fe0 | `COLTAB`: 8 RGB565 bar colors |
 | CAVE + 0x1ff0 .. 0x1fff | `VAR_RECLET`, `VAR_DELLET`, `VAR_DELMODE`, `VAR_DCFRAMES` |
 
 The tables and the compressed images are appended to the app image (pixel data from 0x091bd800): the image directory, `MKTAB` /
@@ -166,10 +166,10 @@ stick.
 
 ## Docs
 
-* `docs/cue_chain_FINDINGS.md` - the hot cue chain of the 700 vs the XDJ-1000MK2, and how the mod gets D-H and colours (USB and LINK).
+* `docs/cue_chain_FINDINGS.md` - the hot cue chain of the 700 vs the XDJ-1000MK2, and how the mod gets D-H and colors (USB and LINK).
 * `docs/8cue_FINDINGS.md` - reverse-engineering notes of the 8-cue stage: pad architecture, banking, record / delete / call, auto
   load, pad look, DELETE-CALL button, half-frame rule.
-* `docs/hotcue_color_FINDINGS.md` - the MK2 colour model and the saved option.
+* `docs/hotcue_color_FINDINGS.md` - the MK2 color model and the saved option.
 * `docs/8cue_PLAN.md` - the original plan for the PERFORM redesign.
 
 ## Variants that are not built

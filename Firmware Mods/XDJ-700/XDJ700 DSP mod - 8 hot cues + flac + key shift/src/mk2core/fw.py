@@ -48,6 +48,14 @@ FLAC_COPY = [(0x0924cda8, 0x0924e3dc), (0x09256bc0, 0x09256d38), (0x0938c5a4, 0x
 # Relocated as rodata pointers they would copy two 8 KB 'objects' and give wrong MD5 sums.  inventory.build
 # classes them const (kept as they are), by pool address: {pool: value}.
 FLAC_CONSTS = {0x0942de58: 0xa8304613, 0x0942de6c: 0x895cd7be}
+# words outside the copied code that inventory.trace's 'code pointer anywhere in the image' scan would take as entries
+# but that are instructions, {address: value}.  0x09567578 (mov.b r3,@-r0 ; bt) reads as 0x89313420, a word inside
+# the literal pool 0x09313408..0x09313453 of FUN_09312f76.  As an entry the pool decoded as code, its halfword
+# 0x09313434 (da30) as mov.l @(0xc0,pc),r10, and the live instruction pair at 0x093134f8 (6ba2 0d86) became a 'glob'
+# literal: relocated, it was 0x08c06342 in the copy, an illegal instruction where the servicer sends an active memory
+# loop to the DSP (every track with one crashed at load).  inventory.build refuses any relocated literal read only
+# from inside other literal words.
+NOT_PTRS = {0x09567578: 0x89313420}
 FLAC = os.environ.get('MK2CORE_FLAC') == '1'
 if FLAC:
     COPY = COPY + FLAC_COPY

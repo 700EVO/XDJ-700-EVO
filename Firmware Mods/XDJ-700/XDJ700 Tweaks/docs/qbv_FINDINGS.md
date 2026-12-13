@@ -80,9 +80,9 @@ The MK2 uses the subdivision in these MidManager handlers (700 twins found by or
 
 ## Storage
 
-* Settings record byte 5 bits 3..5 (see above): packer hook `qb_pack` writes them into the current record buffer
-  (`0x0b707dd0 + index * 40`, index `0x0e7341ec`) and continues into the previous hook (stage 2's); the reader `qb_unpack`
-  sets the value at boot (r5 = 0 or a value > 3: 1 Beat). After picking 1/4 both buffers read byte 5 = 0x14.
+* Settings record byte 5 bits 3..4 (bit 5 is stage 16's BPM WITH TWO DECIMALS): packer hook `qb_pack` writes them into
+  the current record buffer (`0x0b707dd0 + index * 40`, index `0x0e7341ec`; clear mask `0xe7`) and continues into the
+  previous hook (stage 2's); the reader `qb_unpack` sets the value at boot (`and #3`; r5 = 0: 1 Beat). After picking 1/4 both buffers read byte 5 = 0x14.
 * MYSETTING.DAT: the builder `FUN_08d994a8` writes body `+0x18..+0x1f` = 0 (`0x08d99530..`) and the stick / LINK appliers
   (`FUN_08d995b6`, `FUN_08da4de0`) never read `+0x18`. `qb_save_tail` (the literal of the stage 2 tail patch at `0x08d995ac`)
   writes `+0x18 = 0x80 | v` and jumps on to stage 2's tail; `qb_load` / `qb_link` wrap the stage 2 wrappers and apply 0x80..0x83

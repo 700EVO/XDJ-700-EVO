@@ -251,6 +251,11 @@ def build_owners(sy):
     s15i = sy.get('s15i')
     GATE = s15i is not None
     VAR_GATE = s15i['VAR_GATE'] if GATE else None
+    # BPM WITH TWO DECIMALS: the Tweaks stage bp19 (build_bpm2.py), when built; its packer heads the chain (in front of
+    # GATE CUE's)
+    bp19 = sy['bp19']['bp'] if 'bp19' in sy else None
+    BPM2 = bp19 is not None
+    VAR_BP = bp19['VAR_BP'] if BPM2 else None
     PMS, VALID = s10['PMS'], s10['VALID']
     # TW_PM_STACKED=0 (s10 syms "PM_STACKED": 0, Combined dspcpuflac): TYPE 1 / TYPE 2 only - byte 5 bit 6
     # stays s10's (pm_pack clears it on every pack: an old STACKED record self-heals), always 0, ignored by the reader
@@ -279,6 +284,12 @@ def build_owners(sy):
               range(2), W(VAR_RANGE), R(VAR_RANGE), lambda v: {7: v << 7}, 0, 'rg_pack', 'rg_unpack',
               decode=lambda r: r[7] >> 7, addrs=((VAR_RANGE, 4),)),
     ] + ([
+        # BPM WITH TWO DECIMALS (the tap on the info bar's BPM box): byte 5 bit 5, 0 = OFF (the stock bottom half); the
+        # packer takes bit 0 of the word
+        Owner('BPM TWO DECIMALS', 'bp19 Tweaks build_bpm2.py bp_pack / bp_unpack (word VAR_BP)', {5: 0x20},
+              range(2), W(VAR_BP), R(VAR_BP), lambda v: {5: (v & 1) << 5}, 0, 'bp_pack', 'bp_unpack',
+              decode=lambda r: (r[5] >> 5) & 1, mvalues=range(4), addrs=((VAR_BP, 4),)),
+    ] if BPM2 else []) + ([
         # GATE CUE (the UTILITY row = the PERFORM GATE button): byte 5 bit 7, WAVEFORM COLOR's
         # last spare bit (wc_pack keeps the whole byte); old flash / the ROM default 0x04 -> 0 = OFF
         Owner('GATE CUE', 's15i Tweaks build_gate.py gt_pack / gt_unpack (word VAR_GATE)', {5: 0x80},
@@ -303,10 +314,10 @@ def build_owners(sy):
         Owner('PHASE METER TYPE', 's10 Tweaks build_phasemeter.py pm_pack / pm_unpack (PMS +0, valid +1; TW_PM_STACKED=0)',
               {7: 0x04, 5: 0x40}, range(2), pm_put, lambda c: c.rb(PMS), lambda v: {7: v << 2, 5: 0}, 0, 'pm_pack',
               'pm_unpack', decode=lambda r: 1 if r[7] & 4 else 0, addrs=((PMS, 2), (PMS + 4, 2)), zero={5: 0x40}),
-        # QV: the packer takes the low 3 bits (codes 4..7 never set; the reader turns them into 0 = 1 Beat)
-        Owner('QUANTIZE BEAT VALUE', 's11 Tweaks build_qbv.py qb_pack / qb_unpack (word QV)', {5: 0x38}, range(4),
-              W(QV), R(QV), lambda v: {5: (v & 7) << 3}, 0, 'qb_pack', 'qb_unpack',
-              decode=lambda r: 0 if (r[5] >> 3) & 7 > 3 else (r[5] >> 3) & 7, mvalues=range(8), addrs=((QV, 4),)),
+        # QV: bits 3..4, the packer takes the low 2 bits of the word (codes 0..3; bit 5 is BPM WITH TWO DECIMALS')
+        Owner('QUANTIZE BEAT VALUE', 's11 Tweaks build_qbv.py qb_pack / qb_unpack (word QV)', {5: 0x18}, range(4),
+              W(QV), R(QV), lambda v: {5: (v & 3) << 3}, 0, 'qb_pack', 'qb_unpack',
+              decode=lambda r: (r[5] >> 3) & 3, mvalues=range(8), addrs=((QV, 4),)),
         # no player copy: no record bit (byte 7 bit 3 is MONO's; wp_pack leaves it alone);
         # PLAYER_COPY = True: byte 7 bit 3 - and with MONO the two owners clash ([3], and [8] says why)
         Owner('PLAYHEAD POSITION', 's12 Tweaks build_wcp.py wp_pack / wp_unpack (byte WS: 1 CENTER / 2 LEFT)',
@@ -351,7 +362,10 @@ def build_owners(sy):
     if GATE:                                        # gt_* at the head, then s15h's mn_*
         pk['gt_pack'], up['gt_unpack'] = s15i['labels']['gt_pack'], s15i['labels']['gt_unpack']
         nxt_p[pk['gt_pack']], nxt_u[up['gt_unpack']] = s15i['chain']['pack'], s15i['chain']['unpack']
-    env = dict(PM_ST=PM_ST, S10=s10, MC=MC, MONO=s15h, VAR_GATE=VAR_GATE, GATE=GATE, WC_COPY=WC_COPY, WP_COPY=WP_COPY, ST=ST, AUTOLD=AUTOLD, VAR_RANGE=VAR_RANGE, PMS=PMS, VALID=VALID, QV=QV, WS=WS, BV=BV, K_LIT=K_LIT, KOF=KOF,
+    if BPM2:                                        # bp_* in front of gt_*
+        pk['bp_pack'], up['bp_unpack'] = bp19['labels']['bp_pack'], bp19['labels']['bp_unpack']
+        nxt_p[pk['bp_pack']], nxt_u[up['bp_unpack']] = bp19['chain']['pack'], bp19['chain']['unpack']
+    env = dict(PM_ST=PM_ST, S10=s10, MC=MC, MONO=s15h, VAR_GATE=VAR_GATE, GATE=GATE, VAR_BP=VAR_BP, BPM2=BPM2, WC_COPY=WC_COPY, WP_COPY=WP_COPY, ST=ST, AUTOLD=AUTOLD, VAR_RANGE=VAR_RANGE, PMS=PMS, VALID=VALID, QV=QV, WS=WS, BV=BV, K_LIT=K_LIT, KOF=KOF,
                pk=pk, up=up, nxt_p=nxt_p, nxt_u=nxt_u, K_STOCK=s13['K_STOCK'])
     return owners, env
 
@@ -820,7 +834,7 @@ def run_checks(img, stock, owners, env, seeds, known, quiet=False, loader=True, 
               'K': "VINYL BRAKE LENGTH: the code and the brake constant K at 0x08d3714c come back",
               'stockset': "the stock settings, +0xa0 and the name come back = the stock app's unpacker",
               'name': "the HISTORY name comes back",
-              'decode': "random record bytes decode as documented (AUTO LOAD 3, QV 4..7, colour code 3, MONO unused -> defaults)"}
+              'decode': "random record bytes decode as documented (AUTO LOAD 3, colour code 3, MONO unused -> defaults)"}
     for k, lab in labels.items():
         chk(not fails[k], lab + ("" if not fails[k] else f": {len(fails[k])} seeds, e.g. " + "; ".join(fails[k][:2])))
 
@@ -887,6 +901,8 @@ def run_checks(img, stock, owners, env, seeds, known, quiet=False, loader=True, 
             'MONO WAVEFORM COLOR': img[env['MC'] - B]}
     if env['GATE']:
         init['GATE CUE'] = u32(img, env['VAR_GATE'])
+    if env['BPM2']:
+        init['BPM TWO DECIMALS'] = u32(img, env['VAR_BP'])
     dflt2 = dict(dflt); dflt2['VINYL BRAKE LENGTH'] = (0, env['K_STOCK'])
     bad = {n: v for n, v in init.items() if v != dflt2[n]}
     chk(not bad, "power-on values in the image = the defaults" + ("" if not bad else f": {bad}"))
@@ -982,6 +998,9 @@ def section8(rep, img, stock, owners, env, seeds, loader=True):
             for h in hc.values:
                 grid.append({n: v for n, v in (('MONO WAVEFORM COLOR', k), ('VINYL BRAKE LENGTH', bk), ('HOT CUE COLOR', h))
                              if v is not None})
+    if env.get('BPM2'):                                   # BPM WITH TWO DECIMALS off and on across the grid
+        for i, g in enumerate(grid):
+            g['BPM TWO DECIMALS'] = (i >> 1) & 1
     grid += [{} for _ in range(max(20, seeds // 10))]     # (+ random states: 30 at the default 300 seeds; ~50 ms a cycle)
     fails = {k: [] for k in ('flash', 'shadow', 'states', 'stockset', 'rule')}
     lost = {}
@@ -1134,6 +1153,14 @@ def mutations(img, env):
         ('mn_unpack: and #8 -> and #0 (byte 7 bit 3 dropped: YELLOW / GREEN / AQUA / PURPLE decode as e = 0)',
          up['mn_unpack'], [[0xc908]], [[0xc900]]),
     ] + ([] if env['WP_COPY'] else [('wp_unpack: boot playhead CENTER (1) -> LEFT (2)', up['wp_unpack'], [[0xe001]], [[0xe002]])])
+    if env['BPM2']:                                     # BPM WITH TWO DECIMALS (bp19) and its neighbour QBV's old mask
+        specs += [('bp_pack: clear mask 0xdf -> 0xff (an OFF never clears the stored ON)', pk['bp_pack'], [[0xc9df]], [[0xc9ff]]),
+                  ('bp_pack: << 5 -> << 4 (the BPM bit onto QUANTIZE BEAT VALUE)', pk['bp_pack'],
+                   [[0x4308, 0x4308, 0x4300]], [[0x4308, 0x4308, 0x0009]]),
+                  ('bp_unpack: >> 5 -> >> 6 (BPM read from the WAVEFORM COLOR bit 6)', up['bp_unpack'],
+                   [[0x4009, 0x4009, 0x4001]], [[0x4009, 0x4009, 0x4009]]),
+                  ('qb_pack: the old clear mask 0xc7 back (QUANTIZE BEAT VALUE clears the BPM bit 5)', pk['qb_pack'],
+                   [[0xc9e7]], [[0xc9c7]])]
     if env['GATE']:                                     # the GATE CUE hooks (s15i)
         specs += [('gt_pack: clear mask 0x7f -> 0xff (an OFF never clears the stored ON)', pk['gt_pack'], [[0xc97f]], [[0xc9ff]]),
                   ('gt_unpack: >> 7 -> >> 6 (GATE read from the STACKED bit 6)', up['gt_unpack'],

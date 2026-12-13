@@ -11,7 +11,7 @@ Ghidra function entries, the code pointers anywhere in the image, and the in-ran
 `python3 -I inventory.py` prints the summary and writes build/mk2core/inventory.json."""
 import json, os, sys, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fw import FW, B, PROJ, COPY, phys, FLAC, FLAC_CONSTS
+from fw import FW, B, PROJ, COPY, phys, FLAC, FLAC_CONSTS, NOT_PTRS
 from sh4trace import Trace
 
 
@@ -43,12 +43,16 @@ def classify(fm, v):
     return 'glob', a
 
 
-def trace(fw):
-    """recursive descent over the copied code; returns the Trace"""
+def trace(fw, scan=True):
+    """recursive descent over the copied code; returns the Trace.  scan=False: the reference trace - Ghidra entries
+    and code pointers in traced literals only, without the image-wide pointer scan (whose lone matches can be any
+    two instructions or data that happen to read as an address)"""
     ent = set(e for e in fw.fn if copied(e))
-    for p in range(B, B + len(fw.d) - 3, 4):
+    for p, v in NOT_PTRS.items():
+        assert fw.u32(p) == v and not copied(p) and copied(phys(v)), 'NOT_PTRS %#x = %#x' % (p, fw.u32(p))
+    for p in range(B, B + len(fw.d) - 3, 4) if scan else ():
         v = phys(fw.u32(p))
-        if copied(v) and not v & 1 and not copied(p):
+        if copied(v) and not v & 1 and not copied(p) and p not in NOT_PTRS:
             ent.add(v)
     tr = Trace(fw.d, COPY)
     while True:
@@ -60,8 +64,8 @@ def trace(fw):
         ent |= new
 
 
-def build(fm):
-    tr = trace(fm)
+def literals(fm, tr):
+    """the literal words the trace reads, classified"""
     words = []
     for pa in sorted(tr.pool32):
         v = fm.u32(pa)
@@ -70,8 +74,32 @@ def build(fm):
             assert v == FLAC_CONSTS[pa], 'FLAC const word %#x = %#x' % (pa, v)
             c, a = 'const', v
         words.append({'pool': pa, 'pcs': tr.pool32[pa], 'v': v, 'cls': c, 'a': a, 'fn': fm.owner(tr.pool32[pa][0])})
-    return tr, words
+    return words
 
+
+def pool_guard(tr, words):
+    """a literal is only real if some real instruction reads it: one read only by halfwords that are themselves literal
+    words came from a pool decoded as code (a false entry) and may be live code; relocating it would rewrite code"""
+    pool = set(tr.pool32)
+    bad = [w['pool'] for w in words if w['cls'] != 'const' and all((r & ~3) in pool for r in w['pcs'])]
+    assert not bad, 'literals read only from inside literal words (a pool decoded as code): %s' % [hex(p) for p in bad]
+
+
+def code_guard(fm, tr, words):
+    """no relocated literal may lie on code the reference trace decodes (instructions reached from Ghidra entries and
+    literal code pointers only): a relocated word there rewrites two live instructions"""
+    ref = trace(fm, scan=False)
+    assert ref.code <= tr.code, 'reference trace not contained in the full trace'
+    oncode = [w['pool'] for w in words if w['cls'] != 'const' and (w['pool'] in ref.code or w['pool'] + 2 in ref.code)]
+    assert not oncode, 'relocated literals on reference-traced code: %s' % [hex(p) for p in oncode]
+
+
+def build(fm):
+    tr = trace(fm)
+    words = literals(fm, tr)
+    pool_guard(tr, words)
+    code_guard(fm, tr, words)
+    return tr, words
 
 if __name__ == '__main__':
     fm = FW('mk2')

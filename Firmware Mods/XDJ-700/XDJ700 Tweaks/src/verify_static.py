@@ -1,6 +1,8 @@
 """Static check of the built app against the stock app: only the intended byte ranges may differ.
-usage: verify_static.py <stock app> <built app>"""
-import sys, os, struct
+usage: verify_static.py <stock app> <built app> [stage 16 syms]
+(the stage 16 syms, BPM with two decimals: its create / move literals and zero-filled art are read from them;
+verify_bpm2 checks each word's old and new value)"""
+import sys, os, struct, json
 B = 0x08000000
 a = open(sys.argv[1], 'rb').read()
 b = open(sys.argv[2], 'rb').read()
@@ -15,10 +17,18 @@ def chk(c, m):
 
 # stages 3+ append their code after the stock image end (0x091bd788): the built app may be longer, the extra bytes form the
 # appended region; everything up to the stock end is compared byte for byte
-APPEND_LO, APPEND_HI = 0x091bd788, 0x091f1000      # (incl. stage 13's MY SETTINGS engine page, stage 15's page and its GATE button's 6 more pages)
+APPEND_LO = 0x091bd788
+# (incl. stage 13's MY SETTINGS engine page, stage 15's page and its GATE button's 6 more pages; stage 16's area after them)
+APPEND_HI = 0x091f1000
+BP = json.load(open(sys.argv[3]))['bp'] if len(sys.argv) > 3 else None
+if BP:
+    APPEND_HI = BP['AREA_END']
 chk(len(a) == APPEND_LO - B and len(a) <= len(b) <= APPEND_HI - B,
     f"stock size {len(a)} bytes, built {len(b)} bytes (appended region {APPEND_LO:#x}..{B + len(b):#x})")
 diff = [i for i in range(len(a)) if a[i] != b[i]]
+# stage 6's cue walk (MARKERS_ZORDER + MARKERS_MK2CUES with stage 4 in front): the rasterizers' per-column call blocks skipped
+# (bra to their FPSCR mask / nop), the PERFORM routine's entry stock; else that entry is hooked
+WALK = b[0x08dc3ee8 - B:0x08dc3eec - B] == bytes.fromhex('06a00900')
 ranges = []
 for i in diff:
     if ranges and i <= ranges[-1][1] + 1:
@@ -71,8 +81,12 @@ allowed = {
     'detail waveform playhead line block (34 bytes)': (0x08dc402e, 0x08dc4050),
     'PERFORM waveform window block (FUN_08dc2754, 40 bytes)': (0x08dc27d4, 0x08dc27fc),
     'PERFORM waveform playhead line block (24 bytes)': (0x08dc2d6e, 0x08dc2d86),
-    # stage 6: MK2 HOT CUE MARKERS (build_markers.py); the main column routine is reached through stage 1's entry hook
-    'PERFORM marker routine entry (FUN_08dc2e56, 10 bytes)': (0x08dc2e56, 0x08dc2e60),
+    # stage 6: MK2 HOT CUE MARKERS (build_markers.py); the main column routine is reached through stage 1's entry hook, or
+    # (the cue walk) neither column routine is called: the two call blocks' first 4 bytes; stage 4's window literals
+    # (inside its window blocks above) -> the walk's window wrappers
+    **({'detail / PERFORM rasterizers: the per-column call blocks (bra / nop, 4 bytes each)':
+        [(0x08dc3ee8, 0x08dc3eec), (0x08dc2cac, 0x08dc2cb0)]} if WALK else
+       {'PERFORM marker routine entry (FUN_08dc2e56, 10 bytes)': (0x08dc2e56, 0x08dc2e60)}),
     'detail marker strip overlay set-up (10 bytes)': (0x08dc3f4a, 0x08dc3f54),
     'PERFORM marker strip overlay set-up (12 bytes)': (0x08dc2cd4, 0x08dc2ce0),
     'overview drawer entry (FUN_08dbab58, 12 bytes)': (0x08dbab58, 0x08dbab64),
@@ -145,6 +159,26 @@ allowed = {
     'GATE CUE button: the PERFORM touch literal 0x08d5278c': (0x08d5278c, 0x08d52790),
     'GATE CUE button: the PERFORM refresh word 0x08e63804 (the ROM screen table, the one the manager reads here)': (0x08e63804, 0x08e63808),
 }
+if os.environ.get('TW_TEMPO_FINE', '1') != '0':
+    # stage 17: FINE TEMPO (build_tempo.py): the fader handler's steps table (= its clamp table) and its two range
+    # blocks, rewritten in place (on stage 16's setting: ON the 0.00 band, then the fine value; OFF the stock value; each
+    # block's MUL table and setting word inside it; verify_tempo checks each old and new value)
+    allowed['FINE TEMPO: the fader steps table 0x080b7d50 (4 longs)'] = (0x080b7d50, 0x080b7d60)
+    allowed['FINE TEMPO: the two range blocks of FUN_08d49e68 (fresh / recompute, 79 halfwords)'] = \
+        [(0x08d4a03a, 0x08d4a08a), (0x08d4a3e6, 0x08d4a434)]
+if BP:
+    # stage 16: BPM WITH TWO DECIMALS (build_bpm2.py); its lookup entry goes through the accessor entry above, its info
+    # pass through stage 3's info-bar pool word, its tap through the touch literal above, its record field through the
+    # packer / unpack entries above; every node record, touch word and plane immediate stays stock (OFF is the image: the
+    # code applies ON at run time); here: the overview's 8 plane create literals and the position lines' move literal
+    # (one pool word each), the stock art of the images it stores wide (zero-filled; the instant doubles art in stage 9's
+    # area likewise, inside APPEND)
+    allowed['BPM with two decimals: the 8 overview plane create literals'] = \
+        [(x, x + 4) for x in BP['CREATE_LITS']]
+    allowed['BPM with two decimals: the position lines\' move literal 0x08dbd720'] = (BP['MOVE_LIT'], BP['MOVE_LIT'] + 4)
+    allowed['BPM with two decimals: the narrow SYNC / MASTER / BPM frame art it stores wide (zero-filled)'] = \
+        [tuple(z) for z in BP['ZERO']]
+    assert len(BP['CREATE_LITS']) == 8 and BP['MOVE_LIT'] == 0x08dbd720
 flat = []
 for k, v in allowed.items():
     for r in (v if isinstance(v, list) else [v]):

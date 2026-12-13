@@ -205,24 +205,28 @@ assert set(img[CAVE - B:CAVE_END - B]) == {0xff}, "detail cave (0x080fc000..0x08
 # ---- ONE RGB renderer body for the detail and the PERFORM screen.  The body (fs1 .. draw_rgb)
 # lives in the far page at RGB_BODY (RGB_BAND3 + 0x1800) and is driven by a per-screen CONFIG pointer in r11, as band3 is
 # by its r14.  Each screen's low cave keeps only its ENTRY (the instructions the detour displaced, then r11 = its config,
-# jmp RGB_BODY) and its FINISH (the stock loop's register state for the blue fallback: the two screens count rows in other
-# registers).  build_perform.py writes the PERFORM screen's entry / finish / config as its own code.
+# jmp RGB_BODY) and its FINISH (the stock loop's register state, then the stock loop: the two screens count rows in other
+# registers).  build_perform.py writes the PERFORM screen's entry / finish / config as its own code.  The blue column itself
+# is blue_fast (the far page, see there): both configs' +20 point at it, so the finishes and the stock loops are not run; a
+# finish stays as the reference route (verify_blue.py runs it side by side with blue_fast, and the wide stage keeps its
+# bottom-row literal in step).
 #
 # Config (24 B, one per screen; band3 reads +0..+16 with the same meaning, so its contract is unchanged):
 #   +0  work-buffer offset of the bottom drawn row (detail 0x113a0; PERFORM 0x113a0, 0xfff0 with PERFORM_ROWS=50)
-#   +4  rows (55 / PERFORM_ROWS), also the background ramp's k at row 0
+#   +4  rows (55 / PERFORM_ROWS), also the background ramp's k at row 0; <= BLUE_ROWS (blue_fast's block) and <= RAMP_N (the
+#       ramp table), asserted by both config writers
 #   +8  row step 0xfffffc10 (-0x3f0: one bitmap row up)
 #   +12 EXIT: the first instruction after the screen's stock row loop
 #   +16 band3's RGB fallback = rgb_b3fb (RGB_BODY + 4): 3Band -> RGB -> blue
-#   +20 the screen's blue FINISH (in its low cave): the stock loop's register state, then the loop head (RET)
+#   +20 the screen's blue column: blue_fast (the far page; both screens)
 # Register contract at the body (both screens, after the entry): r2 = &palette[shade], r8 = flags index (idx * 8),
 # r9 = column * 2 + work base, r11 = config, @(36,r15) = s, @(16,r15) = n; the caller's register the stock epilogue reloads
 # is already in @(8,r15) (detail r11, PERFORM r13).  The body may leave r11 (the config) and r2 changed at EXIT: both are
-# rewritten by the stock code after EXIT before any read (0x08dc3bfe.. / 0x08dc29a6..), and every finish sets r11.
+# rewritten by the stock code after EXIT before any read (0x08dc3bfe.. / 0x08dc29a6..).
 # The cave header word +4 is a reserved zero word.
 #
-# The detail screen's low cave: entry rgb_detail at CODE (the detour literal's target), d_finish (the stock
-# finish), d_cfg; then the refresh routine (cc_refresh / band7_refresh).
+# The detail screen's low cave: entry rgb_detail at CODE (the detour literal's target), d_finish (the stock finish, the
+# reference route: no config points at it), d_cfg; then the refresh routine (cc_refresh / band7_refresh).
 asm_stub_detail = f"""
 rgb_detail:
     shll r9
@@ -265,15 +269,19 @@ d_cfg:
     .long 0xfffffc10
     .long {EXIT:#x}
     .long {RGB_BODY + 4:#x}
-    .long d_finish
+    .long 0                    ; +20: blue_fast (the far page), patched in after assembly
 """
 # The shared body (far page, RGB_BODY), entered by jmp from a screen's entry with r11 = that screen's config:
 #   +0 rgb_body: bra rb_main ; nop (the marker words build_perform.py and verify_rgb.py assert)
 #   +4 rgb_b3fb: band3's RGB fallback (config +16): r11 = the config band3 saved (BL_cfgsave), then the RGB path fs1
-#   rb_main: the mode dispatch through TRKCOLP: 3 -> fs1; 4 -> band3 with r14 = the config; anything else -> the finish
+#   rb_main: the mode dispatch through TRKCOLP: 3 -> fs1; 4 -> band3 with r14 = the config; anything else -> finish
+#            (config +20 = blue_fast)
 #   fs1 .. the pick: (request cache, refresh, MK2 max-height pick, RGB565 colour in r5); draw_rgb follows
-#   draw_rgb: the config's rows from its bottom-row offset, its row step, then its EXIT
-def body_src(refresh, band3, cfgsave):
+#   draw_rgb: the config's rows from its bottom-row offset, its row step, then its EXIT: the bar run, then one background
+#            run (the column's flag word tested once: orange / grey fill, else band3's ramp table), two rows a step.
+#            The exit registers are a row loop's (r0 = EXIT, r3 = step, r4 = 0 after a ramp / the entry word, r5 colour,
+#            r6 flags base, r7 flag word, r10 = h, r12 past the top row, r13 = 0, r14 = rows); r1: scratch
+def body_src(refresh, band3, cfgsave, rampend):
     return f"""
 rgb_body:
     bra rb_main
@@ -299,6 +307,24 @@ finish:
     jmp @r0
     nop
 fs1:
+    mov.l L_cc,r0              ; the steady state first: colour cached (state != 0) for exactly this request.  A nonzero
+    mov.l @(12,r0),r3          ; state means the refresh wrote CC +4 after fs2 / fs3 below had range-checked that very
+    tst r3,r3                  ; object, so an equal object pointer may be read at once (no address-0 read with an empty
+    bt fs1o                    ; cache: the state is tested before anything is read through the request)
+    mov.l L_req,r4
+    mov.l @(12,r4),r5
+    mov.l @(4,r0),r3
+    cmp/eq r5,r3
+    bf fs1o
+    mov.l @(8,r4),r7
+    mov.l @r0,r3
+    cmp/eq r7,r3
+    bf fs1o
+    mov.l @r5,r6
+    mov.l @(8,r0),r3
+    cmp/eq r6,r3
+    bt cc_use
+fs1o:                          ; anything else: the full request check, unchanged
     mov.l L_req,r4
     mov.l @(12,r4),r5
     mov.l L_ramlo,r3
@@ -369,12 +395,6 @@ n_ok:
     nop
 fs15:
     add r6,r3
-    mov.b @(1,r3),r0
-    extu.b r0,r0
-    shlr2 r0
-    and #31,r0
-    mov r0,r4
-    mov r3,r1
     shll r5
     add r3,r5
     mov r6,r0
@@ -383,23 +403,25 @@ fs15:
     bf end_ok
     mov r0,r5
 end_ok:
-    add #2,r3
+    mov.w L_hmask,r13          ; the max-height pick on whole entries: an entry (BE b0 b1, 2-aligned) read as a LE
+    mov.w @r3+,r4              ; halfword is b1 << 8 | b0, h5 = its bits 10..14; comparing h5 << 10 (the mask 0x7c00)
+    and r13,r4                 ; strictly picks the same first maximum.  r1 = the pick + 2
+    mov r3,r1
 pool_loop:
     cmp/hs r5,r3
     bt pool_done
-    mov.b @(1,r3),r0
-    extu.b r0,r0
-    shlr2 r0
-    and #31,r0
+    mov.w @r3+,r0
+    and r13,r0
     cmp/hi r4,r0
-    bf pool_next
+    bf pool_loop
     mov r0,r4
-    mov r3,r1
-pool_next:
     bra pool_loop
-    add #2,r3
+    mov r3,r1
 pool_done:
     mov r4,r0
+    shlr8 r0
+    shlr2 r0                   ; h5
+    mov r0,r4
     shll r0
     add r4,r0
     shlr r0
@@ -408,12 +430,10 @@ pool_done:
     mov #1,r0
 h_ok:
     mov r0,r10
-    mov.b @r1,r4
-    extu.b r4,r4
-    shll8 r4
-    mov.b @(1,r1),r0
-    extu.b r0,r0
-    or r0,r4
+    add #-2,r1
+    mov.w @r1,r4
+    swap.b r4,r4
+    extu.w r4,r4               ; r4 = the picked entry b0 << 8 | b1
     mov.w L_rmask,r5
     and r4,r5
     mov r4,r0
@@ -428,53 +448,92 @@ h_ok:
     shlr r0
     and #28,r0
     or r0,r5                   ; r5 = the RGB565 colour
-draw_rgb:
+draw_rgb:                      ; runs: the bar (c = min(h, rows) rows, h >= 1), then ONE background run (rows - c rows)
     mov.l @r11,r12             ; config +0: the bottom drawn row's work-buffer offset
     add r9,r12
     mov.l L_flags,r0
     mov.l @r0,r6
     mov r8,r0
-    mov.w @(r0,r6),r7
+    mov.w @(r0,r6),r7          ; r7 = the column's flag word (one per column)
     mov.l @(8,r11),r3          ; config +8: the row step
-    mov #0,r14
-    mov.l @(4,r11),r13         ; config +4: rows (= the ramp's k at row 0)
-row_loop:
-    cmp/ge r10,r14
-    bt row_bg
-    bra row_store
-    mov r5,r0
-row_bg:
+    mov.l @(4,r11),r13         ; config +4: rows
+    mov r10,r14
+    cmp/gt r13,r14
+    bf bar_n
+    mov r13,r14
+bar_n:
+    sub r14,r13                ; r14 = bar rows, r13 = background rows
+    shlr r14                   ; every run two rows a step, an odd row first
+    bf bar_even
+    mov.w r5,@r12
+    add r3,r12
+bar_even:
+    tst r14,r14
+    bt bar_end
+    mov r3,r0
+bar_loop:
+    mov.w r5,@r12
+    mov.w r5,@(r0,r12)
+    add r3,r12
+    dt r14
+    bf/s bar_loop
+    add r3,r12
+bar_end:
+    tst r13,r13
+    bt row_done
     mov r7,r0
-    tst #8,r0
+    tst #8,r0                  ; the flag word decides the whole background run: orange, grey, else the ramp
     bf row_f8
     tst #16,r0
     bf row_f16
-    mov r13,r4
-    shlr2 r4
-    shlr r4
+    mov.l L_rampend,r1         ; row r: ramp(rows - r) from band3's table (RAMP(64) .. RAMP(1), read downwards)
     mov r13,r0
-    shlr2 r0
-    shll2 r0
-    shll2 r0
-    shll r0
-    or r4,r0
-    shll8 r4
-    shll2 r4
-    shll r4
-    bra row_store
-    or r4,r0
+    add r0,r0
+    sub r0,r1
+    mov #0,r4                  ; (r4 at the exit as the row loop left it: ramp(1)'s red part = 0)
+    shlr r13
+    bf bg_even
+    mov.w @r1+,r0
+    mov.w r0,@r12
+    add r3,r12
+bg_even:
+    tst r13,r13
+    bt row_done
+bg_loop:
+    mov.w @r1+,r0
+    mov.w @r1+,r14
+    mov.w r0,@r12
+    add r3,r12
+    mov.w r14,@r12
+    dt r13
+    bf/s bg_loop
+    add r3,r12
+    bra row_done
+    nop
 row_f8:
     mov.w L_c8,r0
-    bra row_store
+    bra fill
     nop
 row_f16:
     mov.w L_c16,r0
-row_store:
+fill:
+    shlr r13
+    bf fill_even
     mov.w r0,@r12
     add r3,r12
-    add #1,r14
+fill_even:
+    tst r13,r13
+    bt row_done
+fill_loop:
+    mov.w r0,@r12
+    add r3,r12
+    mov.w r0,@r12
     dt r13
-    bf row_loop
+    bf/s fill_loop
+    add r3,r12
+row_done:
+    mov #0,r13                 ; the exit state of a row loop: r13 = 0, r14 = rows
+    mov.l @(4,r11),r14
     mov.l @(12,r11),r0         ; config +12: the screen's EXIT
     jmp @r0
     nop
@@ -501,12 +560,16 @@ L_band3:
     .long {band3:#x}
 L_cfgsave:
     .long {cfgsave:#x}
+L_rampend:
+    .long {rampend:#x}
 L_rmask:
     .word 0xe000
 L_c8:
     .word 0xb300
 L_c16:
     .word 0x3186
+L_hmask:
+    .word 0x7c00
 """
 
 
@@ -620,14 +683,34 @@ R_desc7:
     .long 3
 """
 # ---- band3 (device byte == 4): the PWV7 renderer that the detail dispatch jumps to.  It fills CC7/BUF7 through the refresh
-# routine's PWV7 entry band7_refresh (in the detail cave, see above).  The draw loop reuses draw_rgb's 55-row /
-# background-ramp / flag / exit contract exactly; only waveform rows differ: colour = COLOUR8[(lo>row)<<2|(mi>row)<<1|(hi>row)],
+# routine's PWV7 entry band7_refresh (in the detail cave, see above).  It keeps draw_rgb's rows / background-ramp / flag /
+# exit contract exactly; only waveform rows differ: colour = COLOUR8[(lo>row)<<2|(mi>row)<<1|(hi>row)],
 # lo/mi/hi = SCALE[max raw band byte over the zoom window].  BL_refresh7 is patched in after assembly.  The configs are
 # the screens' own (d_cfg here, p_cfg in build_perform.py; both give band3 the shared body's rgb_b3fb as the RGB fallback).
+# The column is drawn as runs, not row by row: the window's maxima in one pass (rotated loop, bytes compared sign-extended
+# with cmp/hs = their unsigned order), then at most three band runs (one COLOUR8 load each: the band mask is constant
+# between two band tops), then ONE background run whose kind the column's flag word decides once (orange / grey constant,
+# else the ramp read from BL_ramptab).  Every run is filled two rows a step (an odd row first).  Same pixels, same store
+# order (bottom to top) and the same exit registers r0 / r3 / r4 / r8..r14 as a row loop (r1 / r2 / r5..r7: scratch, the
+# stock code after EXIT rewrites them, as it does after the stock blue loop and the RGB body).
 _scale = open(SCALE_BIN, 'rb').read()
 assert len(_scale) == 256 and max(_scale) == 46 and all(_scale[i] <= _scale[i + 1] for i in range(255))
 SCALE_BYTES = ', '.join(str(v) for v in _scale)
 COL8_WORDS = ', '.join(f'{c:#06x}' for c in COLOUR8)
+# The background ramp of the colour views (the MK2's RGB background grey rgb(k, k, k), k = rows - row, packed RGB565):
+# ONE table, BL_ramptab = RAMP(RAMP_N) .. RAMP(1), in band3's pool; the shared RGB body reads it too (its L_rampend).
+# A background run of b rows starts b entries before BL_rampend, so every config's rows must stay <= RAMP_N (band3's
+# band rows can be 0: b = rows; RGB's bar is >= 1 row).  Both config writers assert it (d_cfg below, p_cfg in
+# build_perform.py).
+RAMP_N = 64
+
+
+def ramp(k):
+    return (k >> 3) << 11 | (k >> 2) << 5 | (k >> 3)
+
+
+assert all(ramp(k) < 0x10000 for k in range(RAMP_N + 1))
+RAMP_WORDS = ', '.join(f'{ramp(k):#06x}' for k in range(RAMP_N, 0, -1))
 asm_band3 = f"""
 band3:
     mov.l BL_savep,r0
@@ -715,47 +798,38 @@ bw_e:
     mov #0,r1
     mov #0,r7
 b_scan:
-    cmp/hs r4,r2
-    bt b_scandone
-    mov.b @r2,r0
-    extu.b r0,r0
-    cmp/hs r5,r0
-    bf bs1
+    mov.b @r2+,r0              ; (one entry at least: bw_in proved start + 3 <= size, and n >= 1)  The bytes load
+    cmp/hs r5,r0               ; sign-extended: cmp/hs keeps their unsigned order (0x80..0xff -> 0xffffff80.. above
+    bf bs1                     ; 0..0x7f); extu.b once per band, on the maximum
     mov r0,r5
 bs1:
-    mov.b @(1,r2),r0
-    extu.b r0,r0
+    mov.b @r2+,r0
     cmp/hs r1,r0
     bf bs2
     mov r0,r1
 bs2:
-    mov.b @(2,r2),r0
-    extu.b r0,r0
+    mov.b @r2+,r0
     cmp/hs r7,r0
     bf bs3
     mov r0,r7
 bs3:
-    bra b_scan
-    add #3,r2
-b_scandone:
+    cmp/hs r4,r2
+    bf b_scan
     mov.l BL_cfgsavep,r0
-    mov.l @r0,r0
-    mov.l @r0,r12
-    add r9,r12
+    mov.l @r0,r13              ; r13 = the config
+    mov.l @r13,r12
+    add r9,r12                 ; r12 = the column's bottom row
     mov.l BL_flags,r0
     mov.l @r0,r2
     mov r8,r0
-    mov.w @(r0,r2),r4
+    mov.w @(r0,r2),r4          ; r4 = the column's flag word (one per column)
     mov.l BL_scale,r6
-    mov r5,r0
-    mov.b @(r0,r6),r8
-    extu.b r8,r8
-    mov r1,r0
+    extu.b r5,r0
+    mov.b @(r0,r6),r8          ; lo / mid / hi = SCALE[max] (SCALE <= 46, asserted: no extu)
+    extu.b r1,r0
     mov.b @(r0,r6),r9
-    extu.b r9,r9
-    mov r7,r0
+    extu.b r7,r0
     mov.b @(r0,r6),r11
-    extu.b r11,r11
     mov r8,r10
     cmp/hs r10,r9
     bf bv1
@@ -765,68 +839,117 @@ bv1:
     bf bv2
     mov r11,r10
 bv2:
+    mov.l @(4,r13),r7          ; r7 = rows
+    mov.l @(8,r13),r3          ; r3 = row step
+    cmp/hi r7,r10              ; the band rows: min(max band, rows)
+    bf bv3
+    mov r7,r10
+bv3:
     mov.l BL_col8,r6
-    mov.l BL_cfgsavep,r0
-    mov.l @r0,r1
-    mov.l @(8,r1),r3
+    tst r10,r10
+    bt b_bg0
     mov #0,r14
-    mov.l @(4,r1),r13
-b_row:
-    cmp/ge r10,r14
-    bt b_bg
+b_seg:
+    mov r10,r1                 ; one run [r14, r1) of rows with the same band mask: r1 = the lowest band top above r14
     mov #0,r0
     cmp/gt r14,r8
-    movt r1
-    shll2 r1
-    mov r1,r0
+    bf bm1
+    add #8,r0
+    cmp/gt r8,r1
+    bf bm1
+    mov r8,r1
+bm1:
     cmp/gt r14,r9
-    movt r1
-    shll r1
-    or r1,r0
+    bf bm2
+    add #4,r0
+    cmp/gt r9,r1
+    bf bm2
+    mov r9,r1
+bm2:
     cmp/gt r14,r11
-    movt r1
-    or r1,r0
-    shll r0
-    mov.w @(r0,r6),r0
-    bra b_store
-    nop
-b_bg:
+    bf bm3
+    add #2,r0
+    cmp/gt r11,r1
+    bf bm3
+    mov r11,r1
+bm3:
+    mov.w @(r0,r6),r0          ; COLOUR8[lo<<2 | mid<<1 | hi]
+    mov r1,r2
+    sub r14,r2                 ; the run's rows (>= 1: the band tops rise strictly)
+    mov r1,r14
+    shlr r2                    ; filled two rows a step: an odd row first
+    bf b_wf
+    mov.w r0,@r12
+    tst r2,r2
+    bt/s b_wfe
+    add r3,r12
+b_wf:
+    mov.w r0,@r12
+    add r3,r12
+    mov.w r0,@r12
+    dt r2
+    bf/s b_wf
+    add r3,r12
+b_wfe:
+    cmp/ge r10,r14
+    bf b_seg
+b_bg0:
+    mov r7,r2
+    sub r10,r2                 ; r2 = the background rows
+    tst r2,r2
+    bt b_done
     mov r4,r0
-    tst #8,r0
+    tst #8,r0                  ; the flag word, tested once for the whole run (orange first, as the row loop did)
     bf b_f8
     tst #16,r0
     bf b_f16
-    mov r13,r5
-    shlr2 r5
-    shlr r5
-    mov r13,r0
-    shlr2 r0
-    shll2 r0
-    shll2 r0
+    mov.l BL_rampend,r1        ; row r: RAMP(rows - r), read downwards from BL_ramptab = RAMP(64) .. RAMP(1)
+    mov r2,r0
     shll r0
-    or r5,r0
-    shll8 r5
-    shll2 r5
-    shll r5
-    bra b_store
-    or r5,r0
+    sub r0,r1
+    shlr r2
+    bf b_rp
+    mov.w @r1+,r0
+    mov.w r0,@r12
+    tst r2,r2
+    bt/s b_done
+    add r3,r12
+b_rp:
+    mov.w @r1+,r0
+    mov.w r0,@r12
+    add r3,r12
+    mov.w @r1+,r0
+    mov.w r0,@r12
+    dt r2
+    bf/s b_rp
+    add r3,r12
+    bra b_done
+    nop
 b_f8:
     mov.w BL_c8,r0
-    bra b_store
+    bra b_cf0
     nop
 b_f16:
     mov.w BL_c16,r0
-b_store:
+b_cf0:
+    shlr r2
+    bf b_cf
+    mov.w r0,@r12
+    tst r2,r2
+    bt/s b_done
+    add r3,r12
+b_cf:
     mov.w r0,@r12
     add r3,r12
-    add #1,r14
-    dt r13
-    bf b_row
-    mov.l BL_cfgsavep,r0
-    mov.l @r0,r0
-    mov.l @(12,r0),r0
+    mov.w r0,@r12
+    dt r2
+    bf/s b_cf
+    add r3,r12
+b_done:
+    mov.l @(12,r13),r0         ; the screen's EXIT with r3 = row step, r12 past the top row, r13 = 0, r14 = rows
+    mov r7,r14
     jmp @r0
-    nop
+    mov #0,r13
 b_blue:
     mov.l BL_savep,r0
     mov.l @r0,r2
@@ -864,6 +987,8 @@ BL_scale:
     .long BL_scaletab
 BL_col8:
     .long BL_col8tab
+BL_rampend:
+    .long BL_ramptab+{2 * RAMP_N}
 BL_c8:
     .word 0xb300
 BL_c16:
@@ -872,11 +997,126 @@ BL_c16:
 BL_col8tab:
     .word {COL8_WORDS}
 .align 4
+BL_ramptab:
+    .word {RAMP_WORDS}
+.align 4
 BL_scaletab:
     .byte {SCALE_BYTES}
 """
+# ---- blue_fast: the blue column (BLUE mode and every colour fallback) as mod code.  Both screens' configs point their
+# +20 (the blue finish) here; the stock 55-row loop (0x08dc3b9a / 0x08dc2942) is no longer run.  Same register contract as
+# d_finish / p_finish: r2 = &palette[shade], r9 = column * 2 + work base, r10 = the bar height h, r8 = flags index * 8,
+# r11 = the config (+0 bottom-row offset, +4 rows, +8 row step, +12 EXIT).  It writes exactly what the stock loop writes
+# (with s04's GRAD14 background): rows below h = palette[shade], the rows above = the flag-8 orange 0xb300 / flag-16 grey
+# 0x3186 (the stock packer's results for its constant arguments) or GRAD14[k >> 2], k = rows - row; bottom to top, the
+# same addresses.  The stock code clamps h to 1..rows before the loop (the height clip: 0x08dc3b16..0x08dc3b26 here,
+# 0x08dc28fa..0x08dc290e on PERFORM, asserted below and in build_perform.py), so a column is h rows of BAR and rows - h
+# rows (0..rows-1) of background.  Per column: the palette colour and the flag word are read once; the rows are an
+# unrolled block of {mov.w rX,@r12 ; add r5,r12} entered at its end minus the row count (mova + sub, jmp / jsr), and
+# PR = EXIT so the block's rts leaves to the stock code.  The gradient block loads GRAD14[k >> 2] once per 4 rows (a
+# mov.w @(2g,r1),r0 where k enters a new group).  GRAD14 is read at run time (the MONO stage rewrites it) through
+# the detail lookup's own literal BG_LIT (s04's site), so the table keeps its two literals.  No FPU instruction: FPSCR
+# is left as it came (the stock loop's per-row sts / and / lds re-applied the PR / SZ mask the rasterizer already
+# applied after its last call).  The registers it leaves other than the stock loop (r0 r1 r3..r7 r9 r11..r14, pr) are
+# the stock code's scratch at EXIT (rewritten there, or rewritten before any read on every path after it).
+DBG_LIT = 0x08dc3bec            # the detail GRAD14 lookup's literal (BG_LIT below: s04's site in the stock loop)
+assert [u16(0x08dc3b16 + 2 * i) for i in range(9)] == [0xed01, 0x34d2, 0x8b27, 0xed37, 0x34d6, 0x8f25, 0x6a43, 0xa023,
+                                                       0xea37] and u16(0x08dc3b6c) == 0xea01, \
+    "the detail height clip: h < 1 -> 1, h > 55 -> 55 (r10 = 1..55 at the hook)"
+BLUE_ROWS = 55                  # the BAR block's rows (h <= rows <= BLUE_ROWS); the gradient block covers k = BLUE_ROWS-1..1
+assert (BLUE_ROWS - 1) >> 2 <= 15, "mov.w @(2g,r1),r0 reaches g <= 15"
+_bar = '\n'.join('    mov.w r2,@r12\n    add r5,r12' for _ in range(BLUE_ROWS))
+_grad = []
+for _k in range(BLUE_ROWS - 1, 0, -1):
+    if _k % 4 == 3:
+        _grad.append(f'    mov.w @({2 * (_k >> 2)},r1),r0')
+    _grad.append('    mov.w r0,@r12\n    add r5,r12')
+_grad = '\n'.join(_grad)
+
+
+def blue_src(grad_lit):
+    return f"""
+blue_fast:
+    mov.l @r11,r12             ; config +0: the bottom drawn row's work-buffer offset
+    mov.l @(8,r11),r5          ; config +8: the row step
+    add r9,r12
+    mov.w @r2,r2               ; the bar colour palette[shade] (read once: constant in the column)
+    mov r10,r3
+    shll2 r3                   ; 4 B per row in the block
+    mova BAR_END,r0
+    sub r3,r0                  ; entry: h rows before BAR_END
+    mov.l @(4,r11),r3
+    sub r10,r3                 ; m = rows - h background rows
+    cmp/pl r3
+    bt/s bf_bg
+    mov.l @(12,r11),r1         ; config +12: EXIT
+    jmp @r0                    ; bar only: the block's rts leaves to EXIT
+    lds r1,pr
+bf_bg:
+    jsr @r0                    ; the bar rows, back here
+    nop
+    lds r1,pr                  ; the background run leaves to EXIT
+    mov.l L_flags,r0
+    mov.l @r0,r6
+    mov r8,r0
+    mov.w @(r0,r6),r0          ; the column's flag word (one per column)
+    tst #8,r0
+    bf bf_f8
+    tst #16,r0
+    bf bf_f16
+    mov.l L_g14p,r1
+    mov.l @r1,r1               ; GRAD14 (through the detail lookup's literal: MONO rewrites the table at run time)
+    mov r3,r6
+    shlr2 r6                   ; g = m >> 2
+    shll2 r3                   ; 4m
+    mov r6,r7
+    add r7,r7                  ; 2g
+    add r7,r3
+    add #2,r3                  ; 4m + 2g + 2: row k = m, after its group's load (the g loads below it)
+    mova GR_END,r0
+    sub r3,r0
+    mov r0,r6
+    mov r7,r0
+    mov.w @(r0,r1),r0          ; r0 = GRAD14[m >> 2]
+    jmp @r6
+    nop
+bf_f8:
+    mov.w K8,r2
+    bra bf_run
+    nop
+bf_f16:
+    mov.w K16,r2
+bf_run:
+    shll2 r3                   ; m rows of the constant through the bar block
+    mova BAR_END,r0
+    sub r3,r0
+    jmp @r0
+    nop
+K8:
+    .word 0xb300               ; the stock flag-8 (loop) row: pack(-80, 97, 0)
+K16:
+    .word 0x3186               ; the stock flag-16 row: pack(49, 48, 49)
+.align 4
+L_flags:
+    .long {WF_FLAGS:#x}
+L_g14p:
+    .long {grad_lit:#x}
+BAR:
+{_bar}
+BAR_END:
+    rts
+    nop
+GR:
+{_grad}
+    rts
+GR_END:
+    nop
+"""
+
+
 # ---- assembly: 1. the detail low cave (entry + finish + config, then the refresh: fixed addresses
-# only), 2. band3 (needs band7_refresh), 3. the shared body (needs cc_refresh, band3 and band3's BL_cfgsave)
+# only), 2. band3 (needs band7_refresh), 3. blue_fast (behind band3; d_cfg +20 is patched to it), 4. the shared body
+# (needs cc_refresh, band3, band3's BL_cfgsave and its ramp table)
 a = Asm(CODE); a.src(asm_stub_detail + asm_refresh); code = bytearray(a.assemble())
 REFRESH = a.labels['cc_refresh']
 ab = Asm(BAND3); ab.src(asm_band3); b3 = bytearray(ab.assemble())
@@ -887,10 +1127,33 @@ assert set(img[CC7 - B:CC7 - B + 0x20]) == {0xff}, "CC7 state area not free"
 img[BAND3 - B:BAND3 - B + len(b3)] = b3
 img[CC7 - B:CC7 - B + 0x20] = bytes(0x20)               # band3 request cache: empty
 print(f"band3 cave {len(b3)} bytes at {BAND3:#x}..{BAND3 + len(b3):#x} (entry {ab.labels['band3']:#x})")
-abody = Asm(RGB_BODY); abody.src(body_src(REFRESH, ab.labels['band3'], ab.labels['BL_cfgsave'])); body = abody.assemble()
+RAMPTAB = ab.labels['BL_ramptab']
+assert RAMPTAB % 2 == 0 and [struct.unpack_from('<H', b3, RAMPTAB - BAND3 + 2 * i)[0] for i in range(RAMP_N)] == \
+    [ramp(k) for k in range(RAMP_N, 0, -1)], "the ramp table = RAMP(RAMP_N) .. RAMP(1)"
+assert struct.unpack_from('<I', b3, ab.labels['BL_rampend'] - BAND3)[0] == RAMPTAB + 2 * RAMP_N
+BLUE_FAST = (BAND3 + len(b3) + 3) & ~3                   # s04's far page: behind band3, before the shared RGB body
+abl = Asm(BLUE_FAST); abl.src(blue_src(DBG_LIT)); blue = abl.assemble()
+BL_ = abl.labels
+assert BL_['blue_fast'] == BLUE_FAST and BL_['BAR'] % 4 == 0 and BL_['BAR_END'] % 4 == 0 and BL_['GR_END'] % 4 == 0, \
+    "blue_fast: mova targets 4-aligned"
+assert BL_['BAR_END'] - BL_['BAR'] == 4 * BLUE_ROWS and BL_['GR'] == BL_['BAR_END'] + 4, "blue_fast: the bar block"
+assert BL_['GR_END'] - 2 - BL_['GR'] == 4 * (BLUE_ROWS - 1) + 2 * ((BLUE_ROWS - 1) >> 2), "blue_fast: the gradient block"
+_mova = [BLUE_FAST + i for i in range(0, len(blue), 2) if blue[i + 1] == 0xc7]      # mova @(disp,pc),r0
+assert len(_mova) == 3 and all(((pc + 4) & ~3) + 4 * blue[pc - BLUE_FAST] in (BL_['BAR_END'], BL_['GR_END']) and
+                               blue[pc - BLUE_FAST] <= 255 for pc in _mova), "blue_fast: mova reach (forward, <= 1020 B)"
+assert BLUE_FAST + len(blue) <= RGB_BODY, ("blue_fast runs into the shared RGB body", len(blue))
+assert set(img[BLUE_FAST - B:BLUE_FAST + len(blue) - B]) == {0xff}, "blue_fast area not free"
+img[BLUE_FAST - B:BLUE_FAST - B + len(blue)] = blue
+struct.pack_into('<I', code, a.labels['d_cfg'] + 20 - CODE, BLUE_FAST)   # d_cfg +20: the blue column = blue_fast
+_drows = struct.unpack_from('<I', code, a.labels['d_cfg'] + 4 - CODE)[0]
+assert _drows == 55 and _drows <= BLUE_ROWS and _drows <= RAMP_N, \
+    "d_cfg rows: = the detail height clip (55), within blue_fast's block and the ramp table"
+print(f"blue_fast {len(blue)} bytes at {BLUE_FAST:#x}..{BLUE_FAST + len(blue):#x} (the blue column of both screens)")
+abody = Asm(RGB_BODY); abody.src(body_src(REFRESH, ab.labels['band3'], ab.labels['BL_cfgsave'], RAMPTAB + 2 * RAMP_N))
+body = abody.assemble()
 assert abody.labels['rgb_body'] == RGB_BODY and abody.labels['rgb_b3fb'] == RGB_BODY + 4
 assert body[2:4] == b'\x09\x00' and body[1] & 0xf0 == 0xa0, "the body's marker words: bra rb_main ; nop"
-assert BAND3 + len(b3) <= RGB_BODY, ("band3 runs into the shared RGB body", len(b3))
+assert BLUE_FAST + len(blue) <= RGB_BODY, ("band3 + blue_fast run into the shared RGB body", len(b3), len(blue))
 assert RGB_BODY + len(body) <= HELP, ("the shared RGB body runs into the helper block", len(body))
 assert set(img[RGB_BODY - B:RGB_BODY + len(body) - B]) == {0xff}, "shared RGB body area not free"
 img[RGB_BODY - B:RGB_BODY - B + len(body)] = body
@@ -1393,6 +1656,7 @@ assert GRAD14 + 2 * GRAD14_N <= 0x080fc300 and GRAD14 + 2 * GRAD14_N <= CAVE_END
 assert set(img[GRAD14 - B:GRAD14 + 2 * GRAD14_N - B]) == {0xff}, "GRAD14 area not free"
 img[GRAD14 - B:GRAD14 + 2 * GRAD14_N - B] = struct.pack('<14H', *GRAD14_VALUES)
 BG_LIT = BG_CALL + 0xe                                   # the patch's own literal (4-aligned, inside its 9 halfwords)
+assert BG_LIT == DBG_LIT, "blue_fast reads GRAD14 through this literal"
 assert BG_LIT % 4 == 0 and ((BG_CALL + 6) & ~3) + 4 + 4 * 1 == BG_LIT
 struct.pack_into('<7HI', img, BG_CALL - B,
                  0x60d3,        # mov r13,r0         k = 55 - row (1..55)
@@ -1426,6 +1690,8 @@ json.dump({'stage': 'build_rgb.py', 'RGB_BODY': RGB_BODY, 'RGB_BODY_END': RGB_BO
            **({'C1': 1, 'ROOM7_TOP': LAY['ROOM7_TOP']} if LAY['C1'] else {'BUF2EX': BUF2EX}),
            'MYLIST': MYLIST, 'MYGEN': MYGEN, 'CC': CC, 'CC7': CC7, 'BAND3': BAND3, 'BAND3_END': BAND3_END,
            'BAND3_USED_END': BAND3 + len(b3), 'BL_cfgsave': ab.labels['BL_cfgsave'], 'HELP': HELP, 'FINDTAG': FINDTAG,
+           'RAMPTAB': RAMPTAB, 'RAMP_N': RAMP_N, 'blue_fast': BLUE_FAST, 'BLUE_FAST_END': BLUE_FAST + len(blue),
+           'BLUE_ROWS': BLUE_ROWS,
            'REQSTALE': REQSTALE}, open(sys.argv[2] + '.syms.json', 'w'), indent=1)
 print(f"cave code {len(code)} bytes at {CODE:#x}..{CODE + len(code):#x} (entry + finish + config + refresh; {CAVE_END - CODE - len(code):#x} B reserve to {CAVE_END:#x})")
 print("sha256", hashlib.sha256(img).hexdigest())

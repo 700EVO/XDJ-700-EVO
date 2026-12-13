@@ -50,12 +50,26 @@
 #                               button on PERFORM (HOT CUE row, the Beat Jump stage's place and art: Beat Jump
 #                               src/range_art + build_mod, imported read only; --stock / --mk2; in the Combined build the
 #                               Beat Jump stage draws it); verify_gate
+#  16. src/build_bpm2.py        BPM WITH TWO DECIMALS, switched by a tap on the BPM box (settings record byte 5 bit 5,
+#                               default OFF = the stock bottom half, applied in the next frame): ON = the info bar's BPM
+#                               readout to hundredths (BPM x 100 from the formatter's own product, a post-pass behind
+#                               stage 3's info-bar wrapper), the overview row 16 px left (stage 8's needle line with it;
+#                               the row above keeps its stock x), SYNC / MASTER 8 px wider and the BPM box 16 px wider
+#                               (the wide images made at build time from the stock art, stored compressed, unpacked by
+#                               its own lookup entry and cut back to the stock width while OFF); verify_bpm2
+#  17. src/build_tempo.py       FINE TEMPO, switched with stage 16 (its VAR_BP from stage 16's syms): ON = the pitch
+#                               fader in 0.01 % steps on every TEMPO RANGE outside the stock 0.00 band at the centre,
+#                               OFF = the exact stock steps (0.02 / 0.05 / 0.05 / 0.5 %): the fader handler's steps
+#                               table = its clamp table, its two range blocks rewritten in place (ON: |q| <
+#                               {2,5,5,50}[range] -> 0, else q; OFF: q rounded toward zero to a multiple of
+#                               {2,5,5,50}[range]; 79 halfwords + 16 table bytes, no hook; TW_TEMPO_FINE=0 = stock steps
+#                               in both modes); verify_tempo (the real handler on the interpreter, both modes)
 #   (the STACKED waveform tiles are NOT a standalone stage: they need the Beat Jump arrows, Key Shift's touch
 #   chain and the Filter's screen table - Combined only, via build_stacked.py)
 #   (add further tweaks here as new stages)
 # then: verify_static (only intended byte ranges differ), verify_hotcue / verify_phasemeter / verify_qbv / verify_wcp (SH-4
 # interpreter tests; verify_brake, verify_markers, verify_font, verify_needle, verify_instd, verify_fps, verify_rows, verify_version,
-# verify_logo, verify_gate),
+# verify_logo, verify_gate, verify_bpm2, verify_tempo),
 # verify_dup (the MY SETTINGS fields end to end on the final app: DUPLICATION sender, SAVE / LOAD / LINK chains, one pack
 # per LOAD), pack + verify the UPD.
 # The original firmwares and all other projects are never modified.
@@ -101,11 +115,19 @@ TW_HC_SYMS="$OUT/stage1_hotcue_color.bin.syms.json" "$PY" -I "$HERE/src/build_qb
 "$PY" -I "$HERE/src/build_logo.py" "$OUT/stage13_myrows.bin" "$OUT/stage14_logo.bin" | tail -2
 # stage 15: GATE CUE (the stock A..C gate engine, the UTILITY row, the record bit, the PLAY wrappers)
 "$PY" -I "$HERE/src/build_gate.py" "$OUT/stage14_logo.bin" "$OUT/stage15_gate.bin" --engine stock --stock "$APP700" --mk2 "$MK2" | tail -2
+# stage 16: BPM WITH TWO DECIMALS, a tap on the BPM box switches it (stage 3's info-bar wrapper and record field, stage 8's
+# needle line and stage 9's SYNC art from their syms; the record chain head and the touch head from stage 15's)
+"$PY" -I "$HERE/src/build_bpm2.py" "$OUT/stage15_gate.bin" "$OUT/stage16_bpm2.bin" "$OUT/stage15_gate.bin.syms.json" \
+    "$OUT/stage3_qbv.bin.syms.json" "$OUT/stage8_needle.bin.syms.json" "$OUT/stage9_instd.bin.syms.json" | tail -2
+# stage 17: FINE TEMPO (the fader handler's steps in 0.01 % outside the stock 0.00 band while stage 16's setting is ON, the
+# stock steps while OFF; stage 16's VAR_BP from its syms; TW_TEMPO_FINE=0 keeps the stock steps)
+"$PY" -I "$HERE/src/build_tempo.py" "$OUT/stage16_bpm2.bin" "$OUT/stage17_tempo.bin" --bp "$OUT/stage16_bpm2.bin.syms.json" | tail -2
 # final app = last stage
-cp "$OUT/stage15_gate.bin" "$OUT/xdj700_app_tweaks.bin"
-(cd "$HERE/src" && "$PY" -I verify_static.py "$APP700" "$OUT/xdj700_app_tweaks.bin")
+cp "$OUT/stage17_tempo.bin" "$OUT/xdj700_app_tweaks.bin"
+(cd "$HERE/src" && "$PY" -I verify_static.py "$APP700" "$OUT/xdj700_app_tweaks.bin" "$OUT/stage16_bpm2.bin.syms.json")
 TW_GATE=$("$PY" -I -c 'import json,sys; print(hex(json.load(open(sys.argv[1]))["VAR_GATE"]))' "$OUT/stage15_gate.bin.syms.json")
-(cd "$HERE/src" && TW_GATE=$TW_GATE "$PY" -I verify_hotcue.py "$OUT/xdj700_app_tweaks.bin" | tail -1)
+TW_BP=$("$PY" -I -c 'import json,sys; print(hex(json.load(open(sys.argv[1]))["bp"]["VAR_BP"]))' "$OUT/stage16_bpm2.bin.syms.json")
+(cd "$HERE/src" && TW_GATE=$TW_GATE TW_BP=$TW_BP "$PY" -I verify_hotcue.py "$OUT/xdj700_app_tweaks.bin" | tail -1)
 (cd "$HERE/src" && "$PY" -I verify_phasemeter.py "$OUT/stage2_phasemeter.bin" | tail -1)
 (cd "$HERE/src" && TW_HC_SYMS="$OUT/stage1_hotcue_color.bin.syms.json" "$PY" -I verify_qbv.py "$OUT/stage3_qbv.bin" | tail -1)
 (cd "$HERE/src" && "$PY" -I verify_wcp.py "$OUT/stage4_wcp.bin" "$APP700" | tail -1)
@@ -120,6 +142,9 @@ TW_GATE=$("$PY" -I -c 'import json,sys; print(hex(json.load(open(sys.argv[1]))["
 (cd "$HERE/src" && "$PY" -I verify_logo.py "$OUT/stage14_logo.bin" "$OUT/stage13_myrows.bin" | tail -1)
 (cd "$HERE/src" && "$PY" -I verify_gate.py "$OUT/stage15_gate.bin" "$OUT/stage15_gate.bin.syms.json" --in "$OUT/stage14_logo.bin" --mutate \
     --stock "$APP700" --mk2 "$MK2" | tail -1)
+"$PY" -I "$HERE/src/verify_bpm2.py" "$OUT/stage15_gate.bin" "$OUT/stage16_bpm2.bin" --stock "$APP700" | tail -1
+"$PY" -I "$HERE/src/verify_tempo.py" "$OUT/stage17_tempo.bin" "$OUT/stage16_bpm2.bin" --bp "$OUT/stage16_bpm2.bin.syms.json" \
+    --mutate | tail -1
 "$PY" -I "$HERE/../lib/xdjtools/verify_myrows.py" "$OUT/stage13_myrows.bin" "$OUT/stage13_myrows.bin.syms.json" | tail -1
 (cd "$HERE/src" && "$PY" -I verify_dup.py "$OUT/xdj700_app_tweaks.bin" "$OUT/stage1_hotcue_color.bin.syms.json" \
     "$OUT/stage2_phasemeter.bin.syms.json" "$OUT/stage3_qbv.bin.syms.json" "$APP700" | tail -1)

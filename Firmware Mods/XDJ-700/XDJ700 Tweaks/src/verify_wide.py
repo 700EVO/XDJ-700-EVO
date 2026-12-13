@@ -4,15 +4,24 @@ WIDE DETAIL WAVEFORM (build_wide.py) against its input, on the SH-4 interpreter:
 
 static
   S1  the byte diff narrow -> wide = the stage's recorded writes (SITES + CROSS + OWN), every recorded range differs
-  S2  no aligned word of the wide app still holds the old main canvas / strips / DCOLS / PCOLS / ZMAP addresses
+  S2  no aligned word of the wide app still holds the old main canvas / strips addresses
   S3  both surfaces as made: main refresh x 99, y 170, width 536; PERFORM refresh x 99, width 536 (decoded)
-  S4  the blit jumps go to d_blit / p_blit; the cave's copy xb_copy (both paths: 32-bit and 16-bit moves) copies exactly
-      rows x 536 px and writes nothing else
+  S4  the blit jumps go to d_blit / p_blit; the cave's copy xb_copy (both paths: 32-bit moves 4 a loop, and 16-bit moves)
+      copies exactly rows x 536 px and writes nothing else
   S5  the RGB / 3Band configs (s04 d_cfg, s07 p_cfg): bottom row 70 x 0x430, row step -0x430; the strips in the free RAM gap,
       the main canvas inside the stock buffer (ends <= 0x0c0cca2c)
   S6  (--ks) Key Shift's own main surface: x 99, width 536, its clear rect 536 x 143
   S7  by value, the stock constants the MK2 port hides on screen (no dynamic check can see them): the cue routines' and
-      loop markers' last column 533 (13 sites), the strip overlays' 268 pairs
+      loop markers' last column 533 (13 sites), their strip row 4 / -row steps and strip literals (the routines are no
+      longer called since stage 14's cue walk: kept in step), the strip overlays' 268 pairs (skipped: in step), the strips'
+      memsets 0 bytes (no reader), stage 12's window literals -> stage 14's mk_qwd / mk_qwp (-> qw_win), the cue walk's
+      item clip 525
+  S8  the 14 beat-grid / tick line loops (packer call hoisted): each tail is the stock tail rearranged; each loop, from its
+      top to its tail's end, on the narrow (stock) and the wide app from the same random registers and FPSCR: the same
+      writes in the same order, the same r0..r15, PR, T and FPSCR at the exit
+  S9  gs_scan (both sites): the hook jumps to it; every window edge around 0 and count (distinct nonzero grid bytes), then
+      random scans (count, n incl. n <= 0 and INT_MIN, s around both ends, grid densities, negative bytes) from the hook to the scan's end on the narrow (stock scan) and the wide app: the same
+      grid byte in r13 / r12, the same r9..r13 / r15 / PR, no writes
 dynamic (the whole main rasterizer FUN_08dc39b6 and the PERFORM rasterizer FUN_08dc2754, blue path, the MK2 markers of s14:
 memory cues, the deck cue point above / below, the 8 hot cue letters from the 8-cue table, loop shading, the beat grid):
   D1  differential: the wide canvas = the narrow canvas, column for column, at three alignments (left edges together,
@@ -22,7 +31,9 @@ memory cues, the deck cue point above / below, the 8 hot cue letters from the 8-
   D3  the PERFORM canvas rows 0..70 = the main canvas rows 0..70 (P55: the upper half, pixel-exact) wherever the stock's
       are equal (the loop marker at column 0 is the PERFORM rasterizer's own, stock too)
   D4  every write (and every stub memset / memcpy) inside the canvases, strips, surface, stack, or a place the narrow app
-      writes too (its DCOLS / PCOLS / ZMAP mapped to the relocated ones)
+      writes too (stage 14's column tables stay where it put them)
+  D5  D1..D4 again with gs_scan's two exits through stubs that set r1..r8 and r14 to junk (r0 to the return address): the
+      registers gs_scan leaves different from the stock scan are dead after it
   cases: zooms 0..4 x CENTER / LEFT mid track, the track start (CENTER, LEFT), the track end (--quick: 2 cases)
 --mutate: each mutant of the wide app must fail (static and / or the quick dynamic set)
 """
@@ -287,22 +298,14 @@ def compare(case, R, gn, gw, SY, tag=''):
 
 
 def MAP(x, SY):
-    """a narrow-app address -> the wide app's (the relocated column / region tables)"""
-    D0, P0, Z0 = SY['DCOLS0'], SY['PCOLS0'], SY['ZMAP0']
-    if D0 <= x < D0 + 84:
-        return SY['DCOLS'] + x - D0
-    if P0 <= x < P0 + 84:
-        return SY['PCOLS'] + x - P0
-    if Z0 <= x < Z0 + 64:
-        return SY['ZMAP'] + x - Z0
-    if Z0 + 64 <= x < Z0 + 128:
-        return SY['ZMAP'] + 68 + x - Z0 - 64
+    """a narrow-app address -> the wide app's: the same (stage 14's cue walk keeps nothing per column, its column tables
+    are not relocated)"""
+    assert 'DCOLS0' not in SY and 'ZMAP' not in SY
     return x
 
 
 def EXTRA(SY):
-    return set(range(SY['DCOLS'] + 84, SY['DCOLS'] + 88)) | set(range(SY['PCOLS'] + 84, SY['PCOLS'] + 88)) | \
-        set(range(SY['ZMAP'] + 64, SY['ZMAP'] + 68)) | set(range(SY['ZMAP'] + 132, SY['ZMAP'] + 136))
+    return set()
 
 
 # ------------------------------------------------------------------------------------------------ static
@@ -320,9 +323,8 @@ def static(narrow, wide, SY, S04, S07, ks=None):
         ok &= check(any(x in diff for x in range(lo, hi)), f"S1 recorded write {lo:#x}..{hi:#x} changes nothing")
     # S2
     old = [G['MAIN0']] + list(G['STRIP0'].values())
-    tabs = ((SY['DCOLS0'], 84), (SY['PCOLS0'], 84), (SY['ZMAP0'], 128))
-    hits = [B + 4 * i for i, (v,) in enumerate(struct.iter_unpack('<I', bytes(wide[:len(wide) & ~3]))) if v in old or any(lo <= v < lo + n for lo, n in tabs)]
-    ok &= check(not hits, f"S2 old canvas / strip / table addresses still in the app at {[hex(x) for x in hits[:6]]}")
+    hits = [B + 4 * i for i, (v,) in enumerate(struct.iter_unpack('<I', bytes(wide[:len(wide) & ~3]))) if v in old]
+    ok &= check(not hits, f"S2 old canvas / strip addresses still in the app at {[hex(x) for x in hits[:6]]}")
     # S3 surfaces
     def imm_at(a, hi8):
         w = u16(wide, a)
@@ -361,16 +363,25 @@ def static(narrow, wide, SY, S04, S07, ks=None):
     s0, s1 = SY['STRIPS']
     ok &= check(0x09516ee0 <= s0 and s1 <= 0x09520000 and s1 - s0 == 3 * 5 * ROW, "S5 the strips are not in the free RAM gap")
     ok &= consts(wide, SY)
+    ok &= grid_test(narrow, wide, SY, GRID_N)
+    ok &= gs_test(narrow, wide, SY, GS_N)
     if ks is not None:
         ok &= ks_check(ks, len(wide), X, W)
     return ok
 
 
-# the stock routines' constants the MK2 port makes invisible on screen (S7): the per-column cue routines' last column (their
-# images are all erased by mk_zpost's region maps: items + ERASE columns) and the two strip overlays' pair counts (the
-# strips hold nothing after the erase) - kept in step with the geometry, checked by value
+# the stock routines' constants the MK2 port makes invisible on screen (S7): the per-column cue routines' last column, strip
+# row 4, row steps and strip literals (no longer called: stage 14 walks the cues itself) and the two strip overlays' pair
+# counts (skipped: stage 14's post-passes come back after them) - kept in step with the geometry, checked by value
 LAST_SITES = (0x08dc41e6, 0x08dc42be, 0x08dc438a, 0x08dc4476, 0x08dc454a, 0x08dc4668, 0x08dc473a,
               0x08dc2f12, 0x08dc2fec, 0x08dc30ba, 0x08dc31d2, 0x08dc3cf2, 0x08dc2ac2)
+ROW4_SITES = (0x08dc4218, 0x08dc42e8, 0x08dc43b4, 0x08dc44a0, 0x08dc4574, 0x08dc4690, 0x08dc4782,
+              0x08dc2f46, 0x08dc3016, 0x08dc30e4, 0x08dc31fe)
+NROW_SITES = (0x08dc4298, 0x08dc4364, 0x08dc4430, 0x08dc4522, 0x08dc45fc, 0x08dc4710, 0x08dc4802,
+              0x08dc2fc6, 0x08dc3094, 0x08dc3162, 0x08dc3276)
+STRIP_LITS = dict(A=(0x08dc3b54, 0x08dc4010, 0x08dc4468, 0x08dc4764), B=(0x08dc3b60, 0x08dc400c, 0x08dc4754, 0x08dc4a20),
+                  P=(0x08dc2838, 0x08dc2eac, 0x08dc3194, 0x08dc32ac))
+STRIP_MEMSETS = ((0x08dc39e0, 0x08dc39e8), (0x08dc39f6, 0x08dc39fc), (0x08dc277c, 0x08dc2786))   # mov #i / shll8 / add #j
 
 
 def consts(wide, SY):
@@ -382,10 +393,30 @@ def consts(wide, SY):
         w = u16(wide, a)
         if not (w >> 12 == 7 and 512 + s8(w & 0xff) == LAST):
             bad.append(f"{a:#x} last column {512 + s8(w & 0xff)}")
-    pp = S14L['mk_ppost']
-    if [x for x in range(pp, pp + 0x80, 2) if u16(wide, x) == 0xec00 | W // 8] == [] or \
-            (u16(wide, 0x08dc3f56), u16(wide, 0x08dc3f5a), u16(wide, 0x08dc2ce0)) != (0xe700 | W // 8, 0x4708, 0x4c08):
-        bad.append(f"the strip overlays' pair count is not {W // 2} (main mov #{W // 8},r7 / shll2, mk_ppost mov #{W // 8},r12 / shll2)")
+    for a in ROW4_SITES:                                # mov #i,rn / shll8 / add #-64: strip row 4
+        w = u16(wide, a)
+        if not (w >> 12 == 0xe and (s8(w & 0xff) << 8) - 64 == 4 * G['ROW']):
+            bad.append(f"{a:#x} strip row 4 {(s8(w & 0xff) << 8) - 64:#x}")
+    for a in NROW_SITES:                                # mov #-4 / shll8 / add #i: -row
+        w = u16(wide, a)
+        if not (w >> 12 == 7 and -0x400 + s8(w & 0xff) == -G['ROW']):
+            bad.append(f"{a:#x} row step {-0x400 + s8(w & 0xff):#x}")
+    for k, lits in STRIP_LITS.items():
+        for a in lits:
+            if u32(wide, a) != G['STRIP'][k]:
+                bad.append(f"{a:#x} strip {k} literal {u32(wide, a):#x}")
+    for m, ad in STRIP_MEMSETS:                         # the strips' memset length 0: nothing reads them
+        n = u16(wide, m) >> 8 & 15
+        if not (u16(wide, m) >> 12 == 0xe and u16(wide, m) & 0xff == 0 and u16(wide, ad) == 0x7000 | n << 8 and
+                [x for x in range(m + 2, ad, 2) if u16(wide, x) == 0x4018 | n << 8]):
+            bad.append(f"{m:#x} strip memset length not 0")
+    if (u16(wide, 0x08dc3f56), u16(wide, 0x08dc3f5a), u16(wide, 0x08dc2ce0)) != (0xe700 | W // 8, 0x4708, 0x4c08):
+        bad.append(f"the strip overlays' pair count is not {W // 2} (main mov #{W // 8},r7 / shll2, PERFORM shll2)")
+    S12L = json.load(open(os.path.join(SDIR, 's12_wcp.bin.syms.json')))['labels']
+    if (u32(wide, 0x08dc3a60), u32(wide, 0x08dc27e8), u32(wide, S14L['K_qw'])) != (S14L['mk_qwd'], S14L['mk_qwp'], S12L['qw_win']):
+        bad.append("stage 12's window literals do not reach qw_win through stage 14's mk_qwd / mk_qwp")
+    if (u32(wide, S14L['K_clip']), u16(wide, S14L['U_491'])) != (LAST - 8, LAST - 8):
+        bad.append(f"the item clips (cue walk {u32(wide, S14L['K_clip'])}, mk_item {u16(wide, S14L['U_491'])}) are not {LAST - 8}")
     return check(not bad, f"S7 {'; '.join(bad[:4])}")
 
 
@@ -424,6 +455,153 @@ def ks_check(ks, start, X, W):
     words = [v for (v,) in struct.iter_unpack('<I', bytes(ks[start & ~3:len(ks) & ~3]))]
     return check(hits == [(X, W)] and (W | 143 << 16) in words and (504 | 143 << 16) not in words,
                  f"S6 Key Shift's main surface (x, width) {hits}, want [({X}, {W})], clear rect {W} x 143")
+
+
+# ------------------------------------------------------------------------------------------------ grid speed-ups
+PACKER = 0x08db6cd4
+GRID_N, GS_N = 6, 1500              # random register sets per grid loop (S8), random scans per gs_scan site (S9)
+M32 = 0xffffffff
+
+
+def grid_test(narrow, wide, SY, trials):
+    """S8: the hoisted grid loops against the stock ones"""
+    from sh4emu import CPU
+    rnd = random.Random(11)
+    loops = SY['GRID_LOOPS']
+    ok = check(len(loops) == 14 and len({s for top, s in loops}) == 14, f"S8 {len(loops)} grid loops recorded, want 14")
+    cn, cw = CPU(bytearray(narrow)), CPU(bytearray(wide))
+    bad = []
+    for top, s in loops:
+        t = [u16(narrow, s + 2 * i) for i in range(7)]
+        rx, rc, rs, rm = t[1] >> 8 & 15, t[2] >> 8 & 15, t[3] >> 4 & 15, t[4] >> 4 & 15
+        rj = u16(narrow, s - 4) >> 8 & 15
+        if [u16(wide, s + 2 * i) for i in range(7)] != [t[0], t[4], t[6], t[1], t[2], 0x8ffc, t[3]]:
+            bad.append(f"{top:#x}: the tail is not the stock tail rearranged")
+            continue
+        for k in range(trials):
+            regs = [rnd.getrandbits(32) for _ in range(16)]
+            regs[rj], regs[15] = PACKER, STACK[1]
+            regs[rx] = 0x0c000000 + 2 * rnd.randrange(0x40000)
+            regs[rc] = rnd.choice((1, 2, 7, 12, 71))
+            regs[rs] = rnd.choice((-SY['GEOM']['ROW'], SY['GEOM']['ROW'], 2, -2, 0, 0x2e10)) & M32
+            regs[rm] = rnd.choice((0xffe7ffff, rnd.getrandbits(32)))
+            fp, T = rnd.choice((0x00040001, 0x00080001, 0x000c0001, 0x00180001, 0x00100000)), rnd.getrandbits(1)
+            outs = []
+            for c in (cn, cw):
+                c.ram, c.writes, c.trace, c.steps = {}, [], [], 0
+                c.r, c.fpscr, c.T, c.pr, c.pc = list(regs), fp, T, 0x0c7fff00, top
+                try:
+                    while c.pc != s + 14:
+                        c.step()
+                        if c.steps > 20000:
+                            raise RuntimeError('no exit')
+                    outs.append((list(c.r), c.pr, c.T, c.fpscr, list(c.writes)))
+                except Exception as ex:
+                    outs.append(f"{type(ex).__name__}: {ex}")
+            if outs[0] != outs[1]:
+                bad.append(f"{top:#x} (count {regs[rc]}, step {regs[rs]:#x}, fpscr {fp:#x}): exit state / writes differ")
+                break
+    return ok & check(not bad, f"S8 grid loops: {'; '.join(bad[:3])}")
+
+
+def gs_test(narrow, wide, SY, nscan):
+    """S9: gs_scan against the stock scan, at both sites"""
+    from sh4emu import CPU
+    rnd = random.Random(13)
+    GBUF, SP = 0x0d200000, STACK[1] - 0x100
+    lab = SY['labels']
+    ok = True
+    cn, cw = CPU(bytearray(narrow)), CPU(bytearray(wide))
+    for k, g in sorted(SY['GS_SITES'].items()):
+        hook, ret, rs, rr = g['hook'], g['ret'], g['s'], g['r']
+        ent = lab['gs%s_scan' % k[0]]
+        ok &= check([u16(wide, hook + 2 * i) for i in range(4)] == [0xd001, 0x402b, 0x0009, 0x0009] and
+                    u32(wide, hook + 8) == ent and u32(wide, lab['gs%s_ret' % k[0]]) == ret,
+                    f"S9 gs {k}: the hook {hook:#x} does not jump to gs_scan {ent:#x} / its exit is not {ret:#x}")
+        bad, st = [], [0, 0]
+        # every window edge first (s - n/2 and s - n/2 + n around 0 and count), on a grid of distinct nonzero bytes (a
+        # byte read past either end shows), then random scans
+        edge = [(count, n, s) for count in (-1, 0, 1, 2, 3, 5, 17) for n in (-1, 0, 1, 2, 3, 4, 5)
+                for s in sorted({-3, -2, -1, 0, 1, 2, count - 2, count - 1, count, count + 1, count + 2, count + n // 2})]
+        for it in range(len(edge) + nscan):
+            if it < len(edge):
+                count, n, s = edge[it]
+                buf = [1 + (i * 37) % 254 for i in range(400)]
+            else:
+                count = rnd.choice([-5, 0, 1, 2, 3, 5, 17, 100, 540000, 0x7fffffff])
+                n = rnd.choice([-0x80000000, -3, 0, 1, 1, 1, 2, 3, 4, 5, 8, 16, 16, 32, 64])
+                if count > 400:
+                    s = rnd.choice([rnd.randint(-80, 380), count - rnd.randint(-80, 80) if count < 0x7fff0000 else rnd.randint(380, 9999)])
+                else:
+                    s = rnd.randint(-80, max(count, 0) + 80)
+                dens = rnd.choice([0.0, 0.05, 0.3, 1.0])
+                buf = [(rnd.choice((1, 2, 3, 4, 0x7f, 0x80, 0xff)) if rnd.random() < dens else 0) for _ in range(400)]
+            regs = [rnd.getrandbits(32) for _ in range(16)]
+            regs[15], regs[rs] = SP, s & M32
+            outs = []
+            for j, c in enumerate((cn, cw)):
+                c.ram, c.writes, c.trace, c.steps = {}, [], [], 0
+                c.poke32(WF, count & M32)
+                c.poke32(WF + 0x2ee14, (GBUF + 128 - s) & M32)      # grid index s at GBUF + 128
+                c.ram.update((GBUF + i, v) for i, v in enumerate(buf))
+                c.poke32(SP + 16, n & M32)
+                c.r, c.pr, c.pc, c.T = list(regs), 0x0c7fff00, hook, 0
+                try:
+                    while c.pc != ret:
+                        c.step()
+                        if c.steps > 20000:
+                            raise RuntimeError('no exit')
+                    st[j] += c.steps
+                    outs.append(([c.r[x] for x in (9, 10, 11, 12, 13, 15)], c.pr, list(c.writes)))
+                except Exception as ex:
+                    outs.append(f"{type(ex).__name__}: {ex}")
+            if outs[0] != outs[1]:
+                bad.append(f"count {count}, n {n}, s {s}: stock {outs[0] if isinstance(outs[0], str) else hex(outs[0][0][rr - 9])}, "
+                           f"gs_scan {outs[1] if isinstance(outs[1], str) else hex(outs[1][0][rr - 9])}")
+                if len(bad) > 3:
+                    break
+        ok &= check(not bad, f"S9 gs {k}: {len(bad)}+ scans differ from the stock scan ({'; '.join(bad[:2])})")
+        if not bad and not QUIET:
+            nt = len(edge) + nscan
+            print(f"  S9 gs {k}: {len(edge)} edge + {nscan} random scans as the stock scan, mean steps {st[0] / nt:.1f} -> {st[1] / nt:.1f}")
+    return ok
+
+
+def poison_patch(wide, SY):
+    """D5: gs_scan's exits through stubs that set r1..r8 / r14 to junk, r0 to the return address"""
+    from sh4asm import Asm
+    at = (SY['GS_END'] + 3) & ~3
+    src = ''
+    for k, g in sorted(SY['GS_SITES'].items()):
+        p = 'pz' + k[0]
+        src += f"""
+{p}:
+    mov.l {p}_j,r1
+    mov r1,r2
+    not r1,r3
+    mov r1,r4
+    not r1,r5
+    mov r1,r6
+    not r1,r7
+    mov r1,r8
+    not r1,r14
+    mov.l {p}_r,r0
+    jmp @r0
+    nop
+.align 4
+{p}_j:
+    .long {0x5a5a0000 | g['hook'] & 0xffff:#x}
+{p}_r:
+    .long {g['ret']:#x}
+"""
+    a = Asm(at)
+    a.src(src)
+    code = a.assemble()
+    assert at + len(code) <= 0x080ff400 and set(wide[at - B:at - B + len(code)]) == {0xff}, "no room for the poison stubs"
+    patch = [(at, code)]
+    for k in sorted(SY['GS_SITES']):
+        patch.append((SY['labels']['gs%s_ret' % k[0]], struct.pack('<I', a.labels['pz' + k[0]])))
+    return patch
 
 
 # ------------------------------------------------------------------------------------------------ main
@@ -476,6 +654,8 @@ def main():
     ncache = {}
     with get_context('fork').Pool(jn) as pool:
         ok, R = dynamic(narrow_p, wide_p, SY, s14, cases, pool, ncache=ncache)
+        ok &= dynamic(narrow_p, wide_p, SY, s14, cases, pool, mut=poison_patch(wide, SY), ncache=ncache,
+                      tag='[D5 gs_scan exits poisoned] ')[0]
         sw = [v['steps'] for k, v in R.items() if k[1] == 'w' and k[2] == MAIN_ENTRY]
         sn = [v['steps'] for k, v in R.items() if k[1] == 'n' and k[2] == MAIN_ENTRY]
         base_fails = list(FAILS)
@@ -484,7 +664,7 @@ def main():
             for f in base_fails[:20]:
                 print('  ', f)
             sys.exit(1)
-        print(f"verify_wide: static S1..S7{'' if ks else ' (no S6: no --ks)'} OK; dynamic {len(cases)} cases x (main + PERFORM) x 3 alignments OK "
+        print(f"verify_wide: static S1..S9{'' if ks else ' (no S6: no --ks)'} OK; dynamic {len(cases)} cases x (main + PERFORM) x 3 alignments + D5 OK "
               f"(main rasterizer steps wide {min(sw)}..{max(sw)} vs stock {min(sn)}..{max(sn)}), {time.time() - t0:.0f} s")
         if not mutate:
             print("verify_wide: ALL OK")
@@ -519,9 +699,8 @@ def mutants(wide, SY, S04, S14):
     d_blit = lab['d_blit']
     mrow = [x for x in range(d_blit, d_blit + 16, 2) if u16(wide, x) == 0xe78f]       # mov #-113,r7 (143 rows)
     assert len(mrow) == 1
-    zp = L14['mk_zpost']
-    zadd = [x for x in range(zp, L14['zf_l'], 2) if u16(wide, x) in (0x7444, 0x7544)]
-    assert len(zadd) == 3, zadd
+    xb3 = [x for x in range(lab['xb_copy'], lab['xb_l'], 2) if u16(wide, x) == 0xe300 | G['W'] // 8]   # mov #67,r3
+    assert len(xb3) == 1
     s12 = json.load(open(os.path.join(SDIR, 's12_wcp.bin.syms.json')))['labels']
     return [
         ('main HALF 267 -> 266', [h(SY['D_HALF'], 266)]),
@@ -529,7 +708,12 @@ def mutants(wide, SY, S04, S14):
         ('main grid line row 14 -> 13', [imm(0x08dc3e48, 58)]),
         ('main mirror dst step +0x430 -> +0x434', [imm(0x08dc3f28, 52)]),
         ('box clip column + 8 < 534 -> < 524 (za_l)', [imm(L14['za_l'] + 0x1e, -16)]),
-        ('item clip 525 -> 505', [h(L14['U_491'], 505)]),
+        ('item clip 525 -> 505 (mk_item)', [h(L14['U_491'], 505)]),
+        ('cue walk item clip 525 -> 505', [l(L14['K_clip'], 505)]),
+        ('main window literal -> qw_win itself (no cue walk window)', [l(0x08dc3a60, s12['qw_win'])]),
+        ('PERFORM window literal -> qw_win itself (no cue walk window)', [l(0x08dc27e8, s12['qw_win'])]),
+        ('strip B memset length 0 -> 0x100', [imm(0x08dc39f6, 1)]),
+        ('PERFORM cue routine -row step -> -0x434', [imm(0x08dc2fc6, -52)]),
         ('main cue routine last column 533 -> 541 at 0x8dc41e6', [imm(0x8dc41e6, 29)]),
         ('main cue routine last column 533 -> 541 at 0x8dc42be', [imm(0x8dc42be, 29)]),
         ('main cue routine last column 533 -> 541 at 0x8dc438a', [imm(0x8dc438a, 29)]),
@@ -542,17 +726,22 @@ def mutants(wide, SY, S04, S14):
         ('PERFORM cue routine last column 533 -> 541 at 0x8dc30ba', [imm(0x8dc30ba, 29)]),
         ('PERFORM cue routine last column 533 -> 541 at 0x8dc31d2', [imm(0x8dc31d2, 29)]),
         ('PERFORM cue routine strip row 4 -> 0x11c0', [imm(0x08dc2f46, 18)]),
-        ('ERASE bytes 67 -> 65 (mk_zpost)', [imm(L14['ze_nb'] + 4, 65)]),
-        ('region map lower +68 -> +66 (one of 3)', [imm(zadd[1], 66)]),
         ('d_blit 143 -> 142 rows', [imm(mrow[0], -114)]),
-        ('xb_copy row step 0x430 -> 0x3f0', [h(lab['XB_row'], 0x3f0)]),
+        ('xb_copy row step 0x430 -> 0x3f0 (16-bit path)', [h(lab['XB_row'], 0x3f0)]),
+        ('xb_copy 32-bit: 66 loops a row', [imm(xb3[0], G['W'] // 8 - 1)]),
+        ('xb_copy 32-bit: the 4th long of a loop not stored', [h(lab['xb_l'] + 14, 0x0009)]),
         ('strip A literal of the cue routine one row down', [l(0x08dc4468, G['STRIP']['A'] + G['ROW'])]),
-        ('PERFORM overlay pairs 268 -> 264 (mk_ppost)', [h(next(x for x in range(L14['mk_ppost'], L14['mk_ppost'] + 0x80, 2)
-                                                             if u16(wide, x) == 0xec00 | (G['W'] // 8)), 0xec00 | (G['W'] // 8 - 1))]),
+        ('PERFORM overlay count: extu.b kept (264 pairs)', [h(0x08dc2ce0, 0x6ccc)]),
         ('LEFT playhead line one column left (W_off_l)', [h(s12['W_off_l'], 2 * (G['HALF'] // 2 - 2))]),
         ('PERFORM surface width 536 -> 504', [l(SY['P_W'], 504)]),
         ('main surface x 99 -> 100', [imm(0x08dc48f2, 100)]),
         ('s04 d_cfg row step -> -0x434', [l(S04['d_cfg'] + 8, -0x434)]),
+        ('main grid loop 0x8dc3dfc: the row step dropped', [h(0x08dc3e06 + 12, 0x0009)]),
+        ('PERFORM grid loop 0x8dc2c3e: FPSCR not masked', [h(0x08dc2c4a + 2, 0x0009)]),
+        ('gs main: the backward scan runs one entry below lo', [h(lab['gsm_cmp'], (u16(wide, lab['gsm_cmp']) & 0xfff0) | 2)]),
+        ('gs main: hi not clipped to count', [h(lab['gsm_c1'] - 2, 0x0009)]),
+        ('gs PERFORM: n == 1 tests s <= count', [h(lab['gsp_cnt'], (u16(wide, lab['gsp_cnt']) & 0xfff0) | 3)]),
+        ('gs PERFORM: n <= 0 scanned as n > 0', [h(lab['gsp_scan'] + 10, 0x0009)]),
     ]
 
 

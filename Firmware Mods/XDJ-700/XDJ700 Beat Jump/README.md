@@ -15,6 +15,8 @@ Adds the XDJ-1000MK2 style HOT CUE / BEAT JUMP toggle to the XDJ-700 perform scr
   page 2 section).
 - **1-beat arrows on the main screen:** the CDJ-2000NXS2's "1 Beat" buttons left and right of the phase meter (own
   drawing in the NXS2's look, `src/beat_art.py`). A tap jumps one beat back / forward, on either page.
+- **Greyed while not buffered:** a pad or arrow whose jump the player cannot make yet (not enough of the track buffered
+  that way) shows faded, and comes back as soon as the buffer has it. A tap on a faded one does nothing, as before.
 - Everything else on the screen is unchanged. The mode starts as HOT CUE after power-on.
 
 Output: `build/XDJ700M.UPD`. The firmware still reports version 1.15.
@@ -96,9 +98,21 @@ beats (32 s at 120 BPM) can never pass. Lifting it would mean turning far beat j
 does not do. So the pages are 1/2/4 and 8/16/32. `range_art.pad64` can still make the missing ◀◀64 ▶▶64 pads from the
 MK2's 16 and 4; it is unused.
 
+**Greyed pads.** The same guard makes a far jump do nothing for a while: backward until the MK2 engine's reverse
+buffer has filled (about 25..29 s after a load or a jump, less near the track start), forward near the track end or
+while the read-ahead refills; on the stock engine only at the track's ends. So the pads show it: at the end of the
+PERFORM refresh `rg_grey` asks `bj_avail(direction)` for the beats available back and forward, the way
+`FUN_08d42f80` asks before it jumps (a loop on: the loop-move getter `FUN_08d2e876(direction, current hot cue,
+hot loop)`, else the jump getter `FUN_08d2e856(direction, quantized)`; on route B both reach the MK2 engine through the
+stage-20 shims), and greys every pad whose count (this page's table entry) is larger. Greyed, all four lit states of
+the pad show its faded image (the XDJ-1000MK2's faded pad, the one SLIP + loop shows); the images are set only where a
+node's image differs, so a steady screen costs two getter calls and 24 node reads per frame. Only with a track loaded
+and in BEAT JUMP mode; a press is not blocked (the deck's guard refuses it, nothing happens). The XDJ-1000MK2 refuses
+the same way but never greys its pads; the CDJ-3000's beat jump has no disabled look either: this is the 700's own.
+
 | Part | What it does |
 | --- | --- |
-| Page button | `src/range_art.py` `page_button`: 72 × 26 (the body 68 px, as the toggle's, cols 68..71 transparent), in the toggle's own look: its 1-px border and anti-aliased corner cells, the selected half the toggle's solid light fill with black digits, the other half its dark gradient with its light grey text colour; "1" and "2" in the 700's own pad digit font (the beat loop pads' "1" and "2", read as coverage from their orange state: black digits on a solid orange). It sits at panel (14, 201): centred above the toggle, x 18..85 on screen like the toggle's body, 5 px above its top border. |
+| Page button | `src/range_art.py` `page_button`: 72 × 26 (the body 68 px, as the toggle's, cols 68..71 transparent), in the toggle's own look: its 1-px border and anti-aliased corner cells, the selected half the toggle's solid light fill with black digits, the other half its dark gradient with its light grey text color; "1" and "2" in the 700's own pad digit font (the beat loop pads' "1" and "2", read as coverage from their orange state: black digits on a solid orange). It sits at panel (14, 201): centred above the toggle, x 18..85 on screen like the toggle's body, 5 px above its top border. |
 | Where it is drawn | The PERFORM tree has one dormant image node (220), but the 8 hot cues stage uses it for its connector line in the Combined build. So the button is part of the row label's own nodes: 141 ("BEAT LOOP ———", image 0x16e, 104 × 53 at (14, 150)) and 142 ("BEAT JUMP ———", 0x16d, 104 × 63 at (13, 145)), of which the stock shows one or the other. Each gets two copies of its image, taller than the stock one, with the button composed below the label (page 1 / page 2 selected); the descriptors stay stock. `rg_ui` sets each node's image to label + page button in BEAT JUMP mode and back to the stock label in HOT CUE mode (SetImage only when it differs). |
 | Tap | `rg_touch` in front of the touch chain: on the PERFORM screen (UI mode 7) in BEAT JUMP mode a touch inside the button takes region 0x29, flips the page word and runs the settings record packer `FUN_08d69b92` (the flash record follows, as for the Shortcut Screen's quick settings); held it stays swallowed; everything else goes on to the previous handler with its arguments intact. |
 | Storage | Byte 7 bit 7 of the player's settings record (free; the bits the other mods use in the same record are listed in the header of `build_range.py`). The packer / reader hooks chain in front of whatever earlier stages installed. Not in MYSETTING.DAT, not sent over LINK. |
@@ -127,7 +141,8 @@ beat jump setting. The 700's arrows work the same way: always one beat.
 | Node | Node 56 of the main panel (its descriptor record is found through the panel's node table; the panel's origin on screen is (98, 76)) is placed at (0, 35) in the panel = screen (98, 111) and shows the first of our images. One 536 × 53 image spans both buttons; the middle is transparent, so the phase meter between them is untouched. Node 56 is not dormant: its stock image 0x16b draws the CUE/LOOP CALL → MEMORY - DELETE connector line (see the next row). |
 | Connector line | Stock node 56 = image 0x16b, 72 × 25 at panel (614, 131): 17 pixels of 0x6c33 = (106, 133, 156) in column 36, rows 4..20 = the 1 × 17 px line at screen x 748, y 211..227 between the right CUE/LOOP CALL arrow and MEMORY - DELETE. With node 56 taken the line would be gone from the main screen (PERFORM keeps its own). No main-panel image node is free (every one of the 84 draws ink) and no other node covers that spot, so the right CUE/LOOP CALL arrow draws it: its six images (nodes 64..69 of switch group 70, 72 × 53 at panel (614, 78), ids 0x15a 0x158 0x159 0x157 0x11b 0x11a) end exactly where 0x16b starts, and `ln_lookup` (the chain's head, in front of `ext_lookup`) hands each of them out as one 72 × 78 image: the arrow's own pixels (from the rest of the lookup chain) with 0x16b's 25 rows copied below them, into an 11,232 B RAM slot of its own right after stage 2's (`LN_SLOT`, below 0x09520000; refilled only when another of the six ids comes). The result is pixel for pixel the stock picture in every state of the arrow. The PERFORM panel draws the same six ids with its own 0x16b node at the same offset (the 8 hot cues stage lengthens that line), so there the copy lands on the line already drawn; the KEY SHIFT view covers the column in black. |
 | Art | `src/beat_art.py` draws the four "1 BEAT" buttons (pointing left / right, normal / pressed) as own art in the look of the CDJ-2000NXS2's buttons: a supersampled pentagon with a 1-px border and the caption in the XDJ-1000MK2 font (read from your extracted MK2 firmware). None of the NXS2's pixels ship. |
-| Images | Three 536 × 53 images: normal / left pressed / right pressed. The base (nothing pressed) is stored in full, the pressed ones as deltas on it (one button differs). Each image's stream chain is unpacked in turn by the lookup into a slot in free RAM (`BJA_SLOT`, default 0x09500000, 56 KB), in front of stage 2's lookup. |
+| Images | Eight 536 × 53 ids on three stored images: normal / left pressed / right pressed. The base (nothing pressed) is stored in full, the pressed ones as deltas on it (one button differs). Each id's stream chain is unpacked in turn by the lookup into a slot in free RAM (`BJA_SLOT`, default 0x09500000, 56 KB), in front of stage 2's lookup. The other five ids are the greyed looks (left, left + right pressed, right, right + left pressed, both): they reuse the streams of the image with the other button's state, and after the unpack `ma_dim` darkens the greyed button(s) to a third, each channel (c + 1) / 3 (the MK2's faded pads are its normal ones at about a third), the transparent color kept. |
+| Grey | `ma_ui` asks stage 2's `bj_avail` for the beats buffered back and forward (with a track loaded) and greys a button when its 1-beat count is more: as the pads, a tap on a greyed arrow does nothing. The id shown is also in `SEL_A` (0..7), which the PHASE METER STACKED stage (Tweaks) uses when it draws over the same node. |
 | Touch | `ma_touch` in front of the touch chain: on the main screen (UI mode 1) a touch inside a button takes region 0x27 / 0x28 and sets the key bit on every call while it is held (the stock clears the region at the release); everything else goes to the previous handler with its arguments intact. |
 | Refresh | `ma_ui` in front of the main screen's refresh (screen table entry 1, in place of 0x08dc4830): after the stock refresh it calls stage 2's `refresh_jtab(1)` (a compare and return while the table already is ×1; the PERFORM refresh sets ×1 / ×8 for its pads), then sets node 56's image for the held button (SetImage only on a change). |
 | Placement | No new bytes after the image: the code, the streams, the records and a word are allocated first fit in the 0xFF runs of the padding before the image directory (0x080f4400..0x08100000; `BJA_CAVE="lo-hi,.."` limits the runs, the Combined build names five runs no later stage uses). The image keeps its size. |
@@ -175,10 +190,13 @@ This needs a Python with capstone, pillow and numpy (`PY=<python> ./make.sh`). `
    compares every object by its global index. It then drives the new code through the real GUI and touch code.
 3. `src/build_range.py` adds page 2 and the page button on stage 1's output (stock + MK2 apps given: with the pad
    relabel and the jump distance), and `src/verify_range.py` checks the row, the storage, the 8/16/32 pads, the relabel and
-   the table.
+   the table. `src/verify_grey.py` checks the greyed pads on the interpreter: `bj_avail` asks the deck's getters as
+   `FUN_08d42f80` does (loop / hot loop / kind 5 / QUANTIZE / state cases, FPU mode), `rg_grey` sets each pad's four
+   children to its own or its faded image per page and threshold, nothing in HOT CUE mode or without a track, and no
+   SetImage on an unchanged frame.
 4. `src/build_arrows.py` adds the 1-beat arrows on stage 2's output, and `src/verify_arrows.py` checks the diff (only
-   the three chain words, node 56's record and the allocated cave pieces), the images and the lookup on the SH-4
-   interpreter, `ma_touch` and `ma_ui`, and the connector line: the full lookup gives the six
+   the three chain words, node 56's record and the allocated cave pieces), the eight images (the greyed ones dimmed by
+   the lookup) on the SH-4 interpreter, `ma_touch` and `ma_ui` (pressed / greyed per buffer, `SEL_A`), and the connector line: the full lookup gives the six
    right CUE/LOOP CALL arrow ids as the input's arrow + stock 0x16b below (ink only at screen x 748, y 211..227), ids in
    turn, every other id unchanged, an arrow of another size passed through.
 5. `tools/pack_upd.py` packs the UPD (from stage 3), and `src/verify_upd.py` re-parses and decompresses it.
@@ -208,7 +226,7 @@ Tweaks phase meter check only the bytes they write as free (not the whole paddin
 
 Without the variables all three stages build as standalone.
 
-The previous stage can also be the Tweaks hot cue colour stage alone: a syms file
+The previous stage can also be the Tweaks hot cue color stage alone: a syms file
 `{"ext_lookup": 0x08b29714, "CMAX": 1019}` puts our lookup in front of that stage's lookup continuation. Image ids then
 start at 1019 and the pixels at 0x091bd800, as on the stock app. `XDJ700 Combined`'s no8hc build uses this.
 

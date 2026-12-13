@@ -30,8 +30,9 @@ What this patch does
     - beat loop (FUN_08c09c78, MK2 FUN_093345e0): the quantized target
     - REV / SLIP REV (FUN_08c0ee50, MK2 FUN_0933a748): both targets, direction from r9 as in the stock code
 * Storage, the MK2 way:
-    - flash settings record byte 5 bits 3..5 = QV (MK2 packer FUN_094b842e: +0x80 & 7 << 3; the 700 packer never writes
-      those bits, a stock record reads 0 = 1 Beat): packer / unpacker hooks chained in front of the earlier stages'
+    - flash settings record byte 5 bits 3..4 = QV (MK2 packer FUN_094b842e: +0x80 & 7 << 3, its values 0..3 never set
+      bit 5; the 700 packer never writes those bits, a stock record reads 0 = 1 Beat; bit 5 is BPM WITH TWO DECIMALS'):
+      packer / unpacker hooks chained in front of the earlier stages'
     - PIONEER/MYSETTING.DAT data byte 16 (body +0x18) = 0x80 | QV (rekordbox's "quantize beat value": 0x80 = 1 Beat ..
       0x83 = 1/8; the stock 700 writes 0 there and never reads it): SAVE builder tail, LOAD and LINK apply wrappers chained
       in front of stage 2's
@@ -566,7 +567,7 @@ G_qv:
     .long {QV:#x}
 
 ; ------------------------------------------------------------------ settings record packer / reader (chained in front of the earlier stages)
-qb_pack:                        ; FUN_08d69b92 entry: byte 5 bits 3..5 of the CURRENT record buffer = v
+qb_pack:                        ; FUN_08d69b92 entry: byte 5 bits 3..4 of the CURRENT record buffer = v (bit 5 kept)
     mov.l S_idx,r1
     mov.l @r1,r1
     mov r1,r2
@@ -578,12 +579,12 @@ qb_pack:                        ; FUN_08d69b92 entry: byte 5 bits 3..5 of the CU
     add r1,r2
     mov.l S_qv,r1
     mov.l @r1,r3
-    mov #7,r0
+    mov #3,r0
     and r0,r3
     shll2 r3
     shll r3
     mov.b @(5,r2),r0
-    and #199,r0
+    and #231,r0                 ; clear bits 3..4
     or r3,r0
     mov.b r0,@(5,r2)
     mov.l S_pack_next,r0
@@ -598,17 +599,17 @@ qb_pack_replay:                 ; (no earlier hook) the displaced pushes, then t
     mov.l S_pack_cont,r0
     jmp @r0
     nop
-qb_unpack:                      ; record bytes r4, flag r5 (0: no record): v = byte 5 bits 3..5 (0..3, else 1 Beat)
+qb_unpack:                      ; record bytes r4, flag r5 (0: no record): v = byte 5 bits 3..4 (no record: 1 Beat)
     mov #0,r3
     tst r5,r5
     bt qu_put
     mov.b @(5,r4),r0
     shlr2 r0
     shlr r0
-    and #7,r0
+    and #3,r0
     mov r0,r3
     mov #3,r0
-    cmp/hi r0,r3
+    cmp/hi r0,r3                ; (never true since bits 3..4 only: kept, so no address moves)
     bf qu_put
     mov #0,r3
 qu_put:

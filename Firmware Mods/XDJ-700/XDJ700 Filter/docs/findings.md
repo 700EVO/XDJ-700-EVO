@@ -73,7 +73,7 @@ MK2 data: ROM 0x095c0c84..0x0960f24c → RAM 0x13b96e0c. 700 data: ROM 0x08e36fc
   | 0x22 PARAM_EDIT_START | 0x101d | type |
   | 0x23 / 0x24 INPUT_CHAR_CHANGE / ENTER | 0x101e / 0x101f | cursor / – |
   | 0x25 / 0x26 RATING_CHANGE / ENTER | 0x1020 / 0x1021 | value / – |
-  | 0x27 COLOR_CHANGE | 0x1022 | colour, on / off |
+  | 0x27 COLOR_CHANGE | 0x1022 | color, on / off |
   | 0x28 MASTER_FOLLOW_CHANGE | 0x1023 | on / off |
   | 0x29 / 0x2a MYTAG_TAB_SWITCH / STATE | 0x1024 / 0x1025 | kind / on / off |
   | 0x2b / 0x2c MYTAG_CRITERIA / SHOW_INFO | 0x1026 / 0x1027 | criteria / on / off |
@@ -135,7 +135,7 @@ WaitDWORD(obj, 0x4000, &err)                    0x08b72edc   (= the MK2's FUN_09
   | BPM | `FUN_0929ded8` | 6, count 2 | low, high = BPM × (100 ∓ %) / 100 (BPM × 100) |
   | KEY | `FUN_0929dff4` | 0xc (type 0x11), count 4 | key, and its 3 related keys (1..24 numbering) |
   | RATING | `FUN_0929e198` | 7 (type 0), count 2 | rating, 0 |
-  | COLOR | `FUN_0929e27a` | 0xf (type 0x11), count 1 | colour |
+  | COLOR | `FUN_0929e27a` | 0xf (type 0x11), count 1 | color |
 
 * Server side (`FUN_08bcb42c` and below): the filter is kept for **slot 3 (USB) only** (`FUN_08b34cc0` / `FUN_08b34d5a`
   return −1 for any other slot), as one condition set (BPM +8, KEY +0x24, RATING +0x40, COLOR +0x5c of the state block)
@@ -247,7 +247,7 @@ list kind 4 (ctx+0x6a1e, the MK2's 0x6cfe), depth 2. Kind 4 is every track list 
 * **SetImage** is `FUN_08db580a(panel, node, id)` (as the Beat Jump project uses it; `FUN_08db5880` calls a node's
   vt+0x48, which SetText calls with 0xffff); it loads the image and calls `FUN_08d20b60(node, id)`, which keeps the id
   at **node+0x44** and flags the screen stack for a redraw. The browse list header's bar (list panel 0x1db, node 67)
-  shows its colour that way: 0x3e1.. / 0x3ea.. / 0x329.. + colour 0..8.
+  shows its color that way: 0x3e1.. / 0x3ea.. / 0x329.. + color 0..8.
 * **0x3107 on the 700** answers 0x4004 as **(0, size in bytes, blob)** through `FUN_08b72b94` (outputs 1 = size,
   2 = the blob, ours to free with `FUN_08c54d72`) — not the MK2's (size, blob, count): with four conditions, 0x94 =
   0x24 + 0x2c + 0x24 + 0x20. Entries as in section 5 (LE size, BE fields); the parse walks the bytes.
@@ -324,7 +324,7 @@ the depth's record (+0x134 + depth × 0x218 on the MK2, **+0x130** on the 700: i
 
 **The MK2's browse task** (requests 0x71b / 0x71c, `FUN_092bc418`): 0x71b / 0x20 `FUN_0929d188` reads the page (tab
 0..3, or 4 = the info page: all four columns), 0x30 `FUN_0929d380` scrolls; 0x71c / 4 `FUN_0929ca48` a column's state,
-5 `FUN_0929cbb0` a tag on / off, 6 `FUN_0929cdba` the BPM KEY reset (BPM 130 ±6, key 16, rating, colour, all off), 7
+5 `FUN_0929cbb0` a tag on / off, 6 `FUN_0929cdba` the BPM KEY reset (BPM 130 ±6, key 16, rating, color, all off), 7
 `FUN_0929cebe` the MY TAG reset. Its per-source settings (`FUN_0929d794`, 0x90c bytes): the BPM KEY words, the tab
 (+0x28), four column records of 0x238 (ticked, criteria, the tags' count, the scroll offset, the id, the name; six tags
 of 0x50 from +0x58: id, on, name).
@@ -365,7 +365,7 @@ record 8 as 13 / 27 (each the next screen; the screen manager's apply loop walks
 switch the pages (a setmode from the refresh, as the Shortcut Screen's tiles). The page's requests go to the browse
 task as our subs 9 (read), 10 (0x3307), 11 (0x3407), 12 (the info read: flag 0, section 14), 13 (the MY TAG reset); after a
 change the list again while the filter is on (the count). Pitfalls: record 8's
-text nodes have colour 0 (the MK2 colours them at run time): set white; node 131 (a bar, the tags' scroll bar) shown
+text nodes have color 0 (the MK2 colors them at run time): set white; node 131 (a bar, the tags' scroll bar) shown
 only with more than 6 tags; an `i * 0x50` computed as 81 · i in two places made the tags' "on" read the wrong record.
 
 ## 13. Playlists and other track lists; MY TAG / (i) on a stick without tags (emulator, stock MK2 and the 700)
@@ -428,11 +428,11 @@ on: Acid House white, the other five grey; unticked: all grey, the one that is o
 its column, on both. The 700 does the same: a request for the tags that are on only (the flag 1 request, section 12)
 would give four empty columns with nothing on, so the info read asks for every tag.
 
-* **The colour** is the text node's +0x28 (the MK2's `FUN_09537538` sets it right before SetText, which runs the
-  node's vt+0x48(0xffff) and vt+0x3c(text) and leaves it), a {R, G, B, A} word (the font writer's colour). The MK2's
+* **The color** is the text node's +0x28 (the MK2's `FUN_09537538` sets it right before SetText, which runs the
+  node's vt+0x48(0xffff) and vt+0x3c(text) and leaves it), a {R, G, B, A} word (the font writer's color). The MK2's
   grey is 0x808080: its gradient table's row 1 (steps 404040 / 606060 / 808080), and its screen shows exactly those
   (131,129,131 core, 98,97,98 and 65,64,65 edges after RGB565). White 0xffffffff, as the records' texts are set.
-* **On the 700**: `mt_info` asks for every tag (0x1015 menu 5, the flag 0, as the MY TAG page) and keeps a colour per
+* **On the 700**: `mt_info` asks for every tag (0x1015 menu 5, the flag 0, as the MY TAG page) and keeps a color per
   row (`INF_COL`: white when the row's +8 is 0x4b and the column's R_ON is set, else 0xff808080); `en_itext` sets each
   row node's +0x28 (GETNODE) before its SetText. The 700's text draw takes it (core 131,129,131 in the emulator, as the
   MK2's). Without the MK2 font (stand-alone build) the 700's writer draws no grey edges; with Tweaks stage 7 (Combined)
@@ -444,7 +444,7 @@ would give four empty columns with nothing on, so the info read asks for every t
   MK2: no such column on the test stick).
 * The same steps on both players give the same screens: nothing on; Acid House on with Genre unticked; Genre ticked;
   + Vocal on with Components unticked; Components ticked; a tap on Genre's box in the view. `src/verify_info.py`: the
-  requests' flag, names and colours for eight states (incl. a column of 8), the colour set before each SetText, the
+  requests' flag, names and colors for eight states (incl. a column of 8), the color set before each SetText, the
   ticks out of reach of touch.
 
 ## 15. A tap in the search results
@@ -529,9 +529,9 @@ Both players driven through the same taps (BPM KEY, MY TAG with nothing on, Acid
 the info view, MY TAG again) draw the same screens, pixel for pixel above the deck panel, with these points:
 
 * **A tag that is on:** the MK2 draws its name dark (080c08 core, 52595a / 7b858b edges = its gradient row 12's light
-  half) on the lit button. `en_mtext` sets the name node's colour (+0x28) black when the tag's record says on, white
+  half) on the lit button. `en_mtext` sets the name node's color (+0x28) black when the tag's record says on, white
   otherwise (the column names too), before its SetText, as `en_itext` does in the info view; with the font stage's
-  writer black on that grey takes the MK2's row 12 (its halo rule), so the pixels are the MK2's. The colour follows the
+  writer black on that grey takes the MK2's row 12 (its halo rule), so the pixels are the MK2's. The color follows the
   page's data (the browse task's read after a tap), the button's art at once.
 * **The info view** must show no 3 px light-grey line (8c8a94) left of the frame, x 92..94, the frame's full height:
   the record's node 77 is a bar (the columns' scroll bar); the MK2 shows none with 6 tags or fewer a column, which is
@@ -639,7 +639,7 @@ cases (`verify_tap.py`, `verify_info.py`).
   bit 1 of the flags byte 0x0da76f78 = 0x0da76f68 + 0x10 (`FUN_095164bc`: 0x10 BPM, 8 KEY, 4 RATING, 2 COLOR, 1
   MASTER), is not touched) and sends it as the COLOR value (`FUN_0951848c` +0x1e → msg +0x84 → `FUN_0929e27a(on,
   mask)`). The server's matcher (`FUN_08b357cc`, type 0x11 comparator 0x08b361f8) takes a track when mask & 1 <<
-  (colour − 1), or when the mask is 0. So F_COLOR is the mask (sending the colour's index would match only pink and
+  (color − 1), or when the mask is 0. So F_COLOR is the mask (sending the color's index would match only pink and
   red right: 3 = pink + red, 8 = green, ...): a tile toggles its bit and leaves COLOR's tick alone, each tile lit
   while its bit is set (each tile is its own toggle), the read-back keeps the byte.
 * **The ranges:** the MK2's keypad (case 0x101f, 0x0954aeb0..) takes BPM 40..500 and ±% 0..6 (chars 1..7 →
@@ -683,7 +683,7 @@ SETTINGS on either).
 * The read-back's remaining nits against `FUN_0929d836`: the MK2 zeroes all ten fields first (memset 0x28), so an entry
   missing from the reply reads 0 (ours keeps the old value, F_MASTER excepted), and it checks each entry's value type
   (+0x19: BPM 6, KEY 0x11, RATING 0, COLOR 0x11). Which entries the 700's server returns for a fresh stick is open.
-* A colour tap while a value is edited: the MK2's case 0x1022 first calls `FUN_09516dd4` when `FUN_0951a398()` == 1
+* A color tap while a value is edited: the MK2's case 0x1022 first calls `FUN_09516dd4` when `FUN_0951a398()` == 1
   (likely "end editing", inferred); ours keeps editing.
 
 ## 21. The visual comparison against the stock MK2
@@ -805,7 +805,7 @@ stage 19b) puts its buffers into the same SLOT, which needs the room.
 * **Sizes**: SLOT_SZ 136,224 B (0x21420); objects 0x448 in Combined. Key Shift grows the shared tail to its own 162,400 B
   (its SLOT_EXT 0x6640) and ends at 0x092c9498, 174,952 B below KS_LIMIT 0x092f4000.
 * **`src/verify_strips.py`** (run by the Filter make.sh, by the Combined make.sh on its stage 19 and, `--quick`, on the
-  final images): [nodes] the built panels against the MK2 records (only the port's id / group state / x / P3 text colour
+  final images): [nodes] the built panels against the MK2 records (only the port's id / group state / x / P3 text color
   changes; the strips consecutive, depth 1, the MK2 record but y / id, disjoint, covering the MK2 node's rectangle; the
   fill right after; no named node, tile table, MT_NODES or INF_NODES entry at or above a split); [census] fs_enter2 /
   fs_enter3 on the interpreter (first opening, refreshes, a finger on each tile, each tile's action, RESET held; 56 runs,
@@ -823,15 +823,15 @@ stage 19b) puts its buffers into the same SLOT, which needs the room.
 ## 24. The touch model, key strip and keypad as the CDJ-2000NXS2's
 
 The screen's buttons behave as on the stock CDJ-2000NXS2 and the stock XDJ-1000MK2 (the two behave the same; only the
-art colour differs), drawn in the MK2's blue.
+art color differs), drawn in the MK2's blue.
 
 **Why tiles act at the touch-down.** If every tile acted at the release (pending tile, `en_action`) while the refresh drew
-the button states (`en_groups`) first, a colour tile would flash dark -> light-blue -> dark -> light on a tap (release
+the button states (`en_groups`) first, a color tile would flash dark -> light-blue -> dark -> light on a tap (release
 frame = the pressed image of the old state, next frame the new state). So `en_action` runs first in all three page
 refreshes (`fs_enter`, `fs_enter2`, `fs_enter3`) and the tiles act at the touch-down.
 
 **Touch classes** (`fs_touch`, panel task; the KV block is the only state it shares with the display task):
-* P (press): check boxes, colours, MASTER PLAYER, the other page's tab, values, MY TAG's tags / AND / OR / (i) /
+* P (press): check boxes, colors, MASTER PLAYER, the other page's tab, values, MY TAG's tags / AND / OR / (i) /
   column tabs: pending at the touch-down, never a pressed look.
 * H: -RESET: pressed while held, its long press as in section 21 (111 panel ticks).
 * N: the shown page's own tab (option 0 on BPM KEY, 21 on MY TAG): pressed (state 3) while held, no action.
@@ -932,13 +932,13 @@ fills (INF / INF_COL, MT_COLS / MT_ITEMS), every frame during a read would show 
 text nodes keep a string pointer and the screen manager redraws the panel every frame (FUN_08dd2c0e phase 0 -> panel
 vt+0x60 0x08d1eb70 sets root +0x58 = 1). So the 700 does it the MK2's way:
 * info view: `mt_info` (browse task, sub 12) writes staging buffers INF_STG / INF_COLSTG (INF_COL = INF + 0x600 likewise);
-  `en_itext` copies them (408 words: names + colours) and the 4 column names (INF_CN) in one pass when MT_IGEN changed,
+  `en_itext` copies them (408 words: names + colors) and the 4 column names (INF_CN) in one pass when MT_IGEN changed,
   and only when no request is in flight (F_BUSY 0: reopening the view during its read would otherwise take the staging
   that `mt_info` had just cleared); the nodes point at INF / INF_CN only.
 * MY TAG page: MT (the browse task's working copy, 0x380 B) has a display-owned shown copy MTV; `mv_take` (display
   task, called first by `en_mtext` and `en_itext`) copies the whole block in one pass when MT_GEN or MT_IGEN differ from
   the copy's and F_BUSY is 0 (only the display task posts the page's requests, so no read can start during the copy).
-  Everything shown or acted on reads MTV: `en_mtext` (names, on colours, the SHADOW snapshot, NCOL / N / TOTAL and the
+  Everything shown or acted on reads MTV: `en_mtext` (names, on colors, the SHADOW snapshot, NCOL / N / TOTAL and the
   scroll bar), `gb_col` / `gb_c1` / `gb_and` / `gb_or` / `gb_page3` (tile states), `ea_tick` / `ea_crit`; a tag tap
   takes its id and its column from MTV (`mr_items` records the column it read, MT_RTAB 0x360; MT_R_ITEM carries the
   tag's id, `fm11` sends it as is), so a tap during a read toggles the tag that is shown; `fu_scroll` (UI task) clamps

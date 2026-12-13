@@ -1,10 +1,11 @@
 /* ks_dsp.c - KEY SHIFT, stage 2: the pitch shift on the XDJ-700's own DSP program (stock engine, firmware 1.15).
  *
- * The master tempo path (docs/stage2_dsp.md): per 16-frame output block the dispatcher calls the block puller
- * (0xc001cbf4, from 0xc0008d64) and then dequeues the number of source frames the puller returns from the 32-frame
- * staging FIFO (0xc00056d0). The puller moves those frames from the staging buffer (0x1182ad70, float L/R) into the
- * time stretcher's input ring; every 32 blocks (a hop of 512 output frames) it turns SPEED (b14+316, 1.0 = 2^20) into
- * the hop's input frame count N = 512 x speed and runs the stretcher.
+ * The master tempo path (docs/stage2_dsp.md): per 16-frame output block one of the two master tempo routines calls the
+ * block puller (0xc001cbf4, from 0xc0008d64 in 0xc00088f4 and from 0xc0008728 in 0xc0008524; both calls come here) and
+ * then dequeues the number of source frames the puller returns from the 32-frame staging FIFO (0xc00056d0). The puller
+ * moves those frames from the staging buffer (0x1182ad70, float L/R) into the time stretcher's input ring; every 32
+ * blocks (a hop of 512 output frames) it turns SPEED (b14+316, 1.0 = 2^20) into the hop's input frame count
+ * N = 512 x speed and runs the stretcher.
  *
  * The key shift by r = 2^(n/12), done on the stretcher's input:
  *   - the stretcher runs at speed / r (the SPEED load in the puller, 0xc001cc34, comes to ks_speed_thunk),
@@ -12,7 +13,9 @@
  *     which ks_pull fills from the staging FIFO by cubic interpolation, and ks_pull returns the number of SOURCE frames
  *     used, which the stock then dequeues.
  * Source frames per block stay 16 x speed (tempo kept); the stretcher's input, and so its output, is r times higher.
- * At n = 0 RS is a plain copy of the staging frames and the puller's own count is returned: the stock path bit for bit.
+ * At n = 0 RS is a plain copy of the whole staging buffer (all 32 frames, filled or not: the stock puller reads it
+ * directly, past the fill too when the FIFO runs short) and the puller's own count is returned uncapped (the stock
+ * dequeue takes nothing when the count exceeds the fill): the stock path bit for bit.
  *
  * The shift comes from MAIN (Key Shift's deck block hook) over the host port as KS_WORD = 'KS' << 16 | forced << 8 |
  * (n & 0xff); anything else (the 0xff fill before the first shift) means n = 0.
@@ -34,6 +37,8 @@
 #define BLOCKNO   (*(volatile const uint16_t *)0x11806afe) /* b14 + 510: block within the hop, 0..31 */
 #endif
 #define RS_N      40
+#define STAGE_N   32                                     /* the staging buffer's frames (the FIFO's capacity) */
+_Static_assert(STAGE_N <= RS_N, "RS holds the whole staging buffer");
 
 #define KS_MAGIC  0x4b530003u
 #define SPEED_MAX 0x200000u                                /* the stock's own clamps (2.0, 0.005) */
@@ -140,12 +145,13 @@ int ks_pull(void)
     }
 
     if (st->n == 0) {
-        /* the stock path; after a shifted block the FIFO head is one frame behind (kept as history): skip it */
+        /* the stock path: the whole staging buffer, as the puller would read it, and its count as it is. After a
+           shifted block the FIFO head is one frame behind (kept as history): skip it */
         int skip = st->mode ? (int)st->ph : 0;
         if (skip > fill) {
             skip = fill;
         }
-        for (j = 0; j < fill - skip && j < RS_N; j++) {
+        for (j = 0; j + skip < STAGE_N; j++) {
             RS[2 * j] = STAGE[2 * (j + skip)];
             RS[2 * j + 1] = STAGE[2 * (j + skip) + 1];
         }
@@ -203,9 +209,6 @@ int ks_pull(void)
         }
         st->ph = qe - (float)m;
         st->shifted++;
-    }
-    if (m > fill) {
-        m = fill;
     }
     st->last_k = k;
     st->last_m = m;

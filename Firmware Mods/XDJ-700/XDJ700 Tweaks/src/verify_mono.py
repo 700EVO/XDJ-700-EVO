@@ -139,9 +139,20 @@ else:
     _gi = os.path.join(SD, 's15i_gate.bin.syms.json')
     GI = json.load(open(_gi)) if os.path.exists(_gi) else None
     heads = (GI['labels']['gt_pack'], GI['labels']['gt_unpack']) if GI else (L['mn_pack'], L['mn_unpack'])
+    # the Tweaks stage BPM WITH TWO DECIMALS (bp19, build_bpm2.py) heads it in front of s15i: its syms say where it
+    # continues (= s15i's gt_pack / gt_unpack)
+    _bp = os.path.join(SD, 'bp19_bpm2.bin.syms.json')
+    BP = json.load(open(_bp))['bp'] if os.path.exists(_bp) else None
+    bp_ok = True
+    if BP:
+        bpl = {k: int(v, 0) if isinstance(v, str) else v for k, v in BP['labels'].items()}
+        bp_ok = bool(GI) and BP['chain'] == {'pack': heads[0], 'unpack': heads[1]}
+        heads = (bpl['bp_pack'], bpl['bp_unpack'])
     check(all(u32(IMG, w) == u32(STAGE, w) for w in POOLS) and u32(IMG, REC_PACK + 6) == heads[0]
-          and u32(IMG, REC_UNPACK + 8) == heads[1] and (not GI or GI['chain'] == {'pack': L['mn_pack'], 'unpack': L['mn_unpack']}),
-          "the final app: pool words = s15h's, record chain heads = s15h's" + (" behind s15i's gt_pack / gt_unpack" if GI else ""))
+          and u32(IMG, REC_UNPACK + 8) == heads[1] and bp_ok
+          and (not GI or GI['chain'] == {'pack': L['mn_pack'], 'unpack': L['mn_unpack']}),
+          "the final app: pool words = s15h's, record chain heads = s15h's" + (" behind s15i's gt_pack / gt_unpack" if GI else "")
+          + (" behind bp19's bp_pack / bp_unpack" if BP else ""))
 for p, (w, old) in POOLS.items():
     ws = [u16(IMG, w + 2 * i) for i in range(7)]
     tail_lit = ((w + 8) & ~3) + 4 + 4 * (ws[4] & 0xff)

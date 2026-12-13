@@ -29,7 +29,7 @@ BSS = 0x09600000
 EDB_POOL = 0x0a4fbae4         # the DB server's edbmalloc pool object (Colored Waveforms linklayout.EDB_POOL)
 # syms values that are not RAM addresses although they land in the window (reviewed): stage -> key paths
 RAM_IGNORE = {}     # (none today: the image-end markers END / img_end / KS_END equal the image end, which is not in the window)
-SKIP_KEYS = {'labels', 'labels2', 'labels3', 'fn', 'spans', 'xref', 'hc4_syms'}   # code labels / MK2 maps / paths
+SKIP_KEYS = {'labels', 'labels2', 'labels3', 'labels_grey', 'fn', 'spans', 'xref', 'hc4_syms'}   # code labels / MK2 maps / paths
 
 
 def regions(ctx):
@@ -211,8 +211,10 @@ def check(ctx):
         chk(ok, f"LINK_C2: block {s9['C2_BLOCK']:#x} from the edbmalloc pool {EDB_POOL:#x} at boot, C2_STATE "
             f"{s9['C2_STATE']:#x}..{s9['C2_STATE_END']:#x} in MYLIST's free tail, the C1 slot / copies kept as the fallback, "
             f"no readout (C2_READOUT {s9.get('C2_READOUT')})")
-    kse = ctx.sy('ks19b').get('END')
-    chk(kse is not None and kse <= ks, f"Key Shift's area ends {kse:#x} below KS_LIMIT {ks:#x}")
+    # the last image-area stage before stage 19c / 20: BPM with two decimals (its area after Key Shift's GUI stage)
+    last = 'bp19' if ctx.has('bp19') else 'ks19b'
+    kse = ctx.sy(last).get('END')
+    chk(kse is not None and kse <= ks, f"{last}'s area ends {kse:#x} below KS_LIMIT {ks:#x}")
     if ctx.has('s26'):
         st = ctx.sy('s26')['stacked']
         if ctx.has('s20'):

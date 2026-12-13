@@ -15,6 +15,7 @@ DSP (the 700's own program inside the app, DDR 0xc0000000 = app 0x0800e770; src/
 * src/dsp/ks_dsp.c + ks_thunk.S (tic6x-elf-gcc, C674x, no small data / B14) linked into the program's 0xff gap
   0xc005a480..0xc005f000;
 * 0xc0008d64  `b .S1 0xc001cbf4` (the block puller)          -> `b .S1 ks_pull`
+* 0xc0008728  `b .S1 0xc001cbf4` (its other caller)          -> `b .S1 ks_pull`
 * 0xc001cc34  `ldw .D2T2 *+b14(316),b6` (SPEED at hop start) -> `callp .S2 ks_speed_thunk,b3`
 * 0xc001cd40 / 0xc001cd98 and 0xc001ce34 / 0xc001ce48: the puller's two staging buffer addresses (mvk / mvkh
   0x1182ad70) -> RS 0x11804d80;
@@ -31,14 +32,34 @@ when the word changed, KS_WORD = 'KS' << 16 | forced << 8 | (shift & 0xff) under
 it, FUN_08e04aa0 gives it back, as the stock writer does). The last word sent (VARS2 + 8) starts as the shift-0 word: no
 host-port write before the first shift (the L2 image is the DSP's boot loader until it runs).
 """
-import os, re, sys, json, struct, subprocess, tempfile, hashlib
+import os, re, sys, json, struct, subprocess, tempfile, hashlib, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 os.environ.setdefault('C6XDIS', os.path.join(HERE, '..', '..', 'lib', 'bin', 'c6xdis_raw'))   # (lib/bin, built from source)
 import c6x
 from sh4asm import Asm
 
-TC = os.environ.get('C6X_TC', os.path.expanduser('~/Development/c6x-toolchain/bin'))
+
+def find_tc(env, target, root):
+    """the toolchain's bin folder: $env (it must hold <target>-gcc), else <root>/tools/toolchain/<target>/bin (shipped
+    with the source), else the folder of <target>-gcc on the command search path"""
+    e = os.environ.get(env)
+    if e:
+        if os.path.isfile(os.path.join(e, target + '-gcc')):
+            return e
+        raise SystemExit('set %s to the bin folder of your %s toolchain (see tools/toolchain/README.md): %s has no %s-gcc'
+                         % (env, target, e, target))
+    d = os.path.normpath(os.path.join(root, 'tools', 'toolchain', target, 'bin'))
+    if os.path.isfile(os.path.join(d, target + '-gcc')):
+        return d
+    w = shutil.which(target + '-gcc')
+    if w:
+        return os.path.dirname(w)
+    raise SystemExit('set %s to the bin folder of your %s toolchain (see tools/toolchain/README.md)' % (env, target))
+
+
+# the tic6x-elf toolchain: $C6X_TC, else <source root>/tools/toolchain/tic6x-elf/bin, else tic6x-elf-gcc on PATH
+TC = find_tc('C6X_TC', 'tic6x-elf', os.path.join(HERE, '..', '..', '..', '..'))
 CC, OBJCOPY, NM, OBJDUMP = (os.path.join(TC, 'tic6x-elf-' + t) for t in ('gcc', 'objcopy', 'nm', 'objdump'))
 CFLAGS = ['-march=c674x', '-O2', '-msdata=none', '-ffreestanding', '-fno-builtin', '-ffunction-sections',
           '-fdata-sections', '-Wall', '-Wextra', '-Wno-unused-parameter']
@@ -52,6 +73,12 @@ L2PAD = (0x11804d80, 0x11804f00)                                 # its 0xff padd
 RS, KS_WORD, ST, ST_END = 0x11804d80, 0x11804ec0, 0x11804ec8, 0x11804efc
 
 PULL_CALL, PULLER = 0xc0008d64, 0xc001cbf4
+# The puller's other call, in the second master tempo routine (0xc0008524; PULL_CALL is in 0xc00088f4). Both routines
+# run the same puller, and the staging addresses below send it to RS for both, so both calls must go through ks_pull:
+# a call that bypasses it leaves RS unfilled and the stretcher reads the same 16 stale frames every block (a 2.76 kHz
+# tone, e.g. while the deck is paused with MASTER TEMPO or a shift on).
+PULL_CALL_B = 0xc0008728
+PULL_CALLS = (PULL_CALL, PULL_CALL_B)
 SPEED_LD, CALLP_TPL = 0xc001cc34, 0xc001cc30
 STAGE = 0x1182ad70
 STAGE_SITES = [(0xc001cd40, 0xc001cd98, 'a6'), (0xc001ce34, 0xc001ce48, 'a3')]
@@ -250,9 +277,10 @@ def main():
     # ---------------------------------------------------------------- DSP: the sites
     blob = c6x.Blob(app[ddr_blob - B:ddr_blob - B + DDR_LEN], DSP)
     dis = c6x.Dis(blob)
-    sites = [PULL_CALL, SPEED_LD, CALLP_TPL] + [a for s in STAGE_SITES for a in s[:2]]
+    sites = [PULL_CALL, SPEED_LD, CALLP_TPL] + [a for s in STAGE_SITES for a in s[:2]] + [PULL_CALL_B]
     before = dis.decode(sites)
-    assert before[PULL_CALL] == 'b .S1 0x%08x' % PULLER, before[PULL_CALL]
+    for pc in PULL_CALLS:
+        assert before[pc] == 'b .S1 0x%08x' % PULLER, (hex(pc), before[pc])
     assert before[SPEED_LD] == 'ldw .D2T2 *+b14(316),b6', before[SPEED_LD]
     assert before[CALLP_TPL] == 'callp .S2 0xc001cb80,b3', before[CALLP_TPL]
     for lo, hi, r in STAGE_SITES:
@@ -271,7 +299,8 @@ def main():
 
     for s in sites:
         not_compact(s)
-    blob.set_word(PULL_CALL, disp_word(blob.word(PULL_CALL), PULL_CALL, hs['ks_pull']))
+    for pc in PULL_CALLS:
+        blob.set_word(pc, disp_word(blob.word(pc), pc, hs['ks_pull']))
     tpl = blob.word(CALLP_TPL)
     assert (tpl & 1) == (blob.word(SPEED_LD) & 1) == 0, 'p-bits'
     blob.set_word(SPEED_LD, disp_word(tpl, SPEED_LD, hs['ks_speed_thunk']))
@@ -288,7 +317,7 @@ def main():
                 sys.exit('no encoding for %#x: %s' % (a, before[a]))
     after = dis.decode(sites)
     want = {PULL_CALL: 'b .S1 0x%08x' % hs['ks_pull'], SPEED_LD: 'callp .S2 0x%08x,b3' % hs['ks_speed_thunk'],
-            CALLP_TPL: before[CALLP_TPL]}
+            CALLP_TPL: before[CALLP_TPL], PULL_CALL_B: 'b .S1 0x%08x' % hs['ks_pull']}
     for lo, hi, r in STAGE_SITES:
         want[lo] = before[lo].replace(str(c6x.sx16(STAGE)), str(c6x.sx16(RS)))
         want[hi] = before[hi].replace(str(STAGE & 0xffff0000), str(RS & 0xffff0000))
@@ -297,7 +326,7 @@ def main():
         if after[s] != before[s]:
             R('  %#x: %-28s -> %s' % (s, before[s], after[s]))
     # the execute packets around the changed sites are otherwise unchanged
-    for s in (PULL_CALL, SPEED_LD) + tuple(a for t in STAGE_SITES for a in t[:2]):
+    for s in (PULL_CALL, SPEED_LD) + tuple(a for t in STAGE_SITES for a in t[:2]) + (PULL_CALL_B,):
         ep = dis.ep(s)
         R('    packet %s' % ' || '.join(t for _, t, _ in ep))
     app[ddr_blob - B:ddr_blob - B + DDR_LEN] = blob.d

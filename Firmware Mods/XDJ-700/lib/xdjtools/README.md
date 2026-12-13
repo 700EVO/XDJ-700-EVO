@@ -35,7 +35,7 @@ lib/
 | Tweaks | shim | `tweaks` | – | tools/pack_upd.py, src/verify_upd.py forwarders |
 | 8 hot cues (stock DSP) | shim | `routeb` | shim | forwarders |
 | Beat Jump | shim | `beatjump` | shim | forwarders |
-| Colored Waveforms | shim | `colour` | – | forwarders |
+| Colored Waveforms | shim | `color` | – | forwarders |
 | Shortcut Screen + Matching | shim | `ui` | shim | forwarders |
 | Filter | shim | `ui` | shim | nav_art shim, forwarders |
 | Key Shift | shim | `ui` | shim | c6x shim |
@@ -56,7 +56,7 @@ Each profile is the behaviour of the project copy it replaced, exactly.
 | `tweaks` | 1 | 1 | `'nop'` | None | Tweaks (also Combined check_combined / check_settings, cpudec verify_cpudec) |
 | `routeb` | 1 | 1 | `'log'` | `'sr'` (default 0x50000000) | 8 hot cues, DSP mod mk2core (routeb.py at build time), brick_guard, failsafe |
 | `beatjump` | 1 | 0 | `'log'` | None | Beat Jump |
-| `colour` | 0 | 0 | None | `'srx'` (default 0x40000000, + imask, delay-slot ldc an error) | Colored Waveforms |
+| `color` | 0 | 0 | None | `'srx'` (default 0x40000000, + imask, delay-slot ldc an error) | Colored Waveforms |
 | `ui` | 0 | 0 | `'log'` | None | Filter, Key Shift, Shortcut Screen |
 
 `sr` / `srx` / `imask` / `mach` / `gbr` / `Q` / `M` stay lazy (absent until written) in every profile: verifiers probe
@@ -75,7 +75,7 @@ them with `getattr(c, 'sr', SR0)`. The profile classes are named `CPU` (messages
 
 ## Open work
 
-- `ui` should reset steps / trace per call; `beatjump` should reset the trace; `colour` should get cache ops.
+- `ui` should reset steps / trace per call; `beatjump` should reset the trace; `color` should get cache ops.
 - One SR model and one default for every profile (the verifiers' `getattr(c, 'sr', SR0)` probes, verify_linkset
   srx / imask, verify_carry, verify_failsafe `sr = ...` depend on today's split).
 - Drop the profile table; golden vectors instead of tests/oracle.

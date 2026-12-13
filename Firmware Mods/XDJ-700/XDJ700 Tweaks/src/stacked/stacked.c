@@ -54,6 +54,7 @@ typedef int s32;
 typedef unsigned short u16;
 typedef unsigned char u8;
 typedef unsigned long long u64;
+typedef u32 __attribute__((may_alias)) u32a;   /* two pixels at once (the band's clear) */
 typedef unsigned long uptr;                     /* an address (32 bits on the SH-4; the host test runs it 64-bit) */
 
 #define R8(a)  (*(volatile u8 *)(a))
@@ -503,34 +504,48 @@ static void glyph(u16 *px, int x, int y, int g, u16 c)
                 px[(y + r) * SLOT_W + x + k] = c;
 }
 
-static void hline(u16 *px, int y, int x0, int x1, u16 c)
+/* the fade's brightness of column i (0 = a lane's outermost column, black) in 1/256, linear to full at FADE_N */
+static u32 fade_f(u32 i) { return i >= FADE_N ? 256 : udiv(i * 256, FADE_N); }
+
+static u16 shade(u16 c, u32 f)
+{
+    return (u16)((((c >> 11) * f >> 8) << 11) | ((((c >> 5) & 63) * f >> 8) << 5) | ((c & 31) * f >> 8));
+}
+
+/* a lane-area line, faded by the column brightness fc (1/256 per slot column, 256 = full) */
+static void hline(u16 *px, int y, int x0, int x1, u16 c, const u16 *fc)
 {
     int x;
     for (x = x0; x < x1; x++)
-        px[y * SLOT_W + x] = c;
+        px[y * SLOT_W + x] = fc[x] < 256 ? shade(c, fc[x]) : c;
 }
 
 /* image id's rect (sx, sy, w, h; w = 0: all of it) at slot (x, y), its KEY pixels left out, clipped to the band */
 static void blit(u16 *px, int x, int y, u32 id, int sx, int sy, int w, int h)
 {
     uptr rec = FW_IMGDIR + id * 44;
-    int iw = *(volatile u16 *)(rec + 4), ih = *(volatile u16 *)(rec + 6), r, c;
-    const volatile u16 *src = (const volatile u16 *)(FW_IMGDIR + R32(rec + 32));
+    int iw = *(volatile u16 *)(rec + 4), ih = *(volatile u16 *)(rec + 6), r, c, c0, c1;
+    const u16 *src = (const u16 *)(FW_IMGDIR + R32(rec + 32));    /* the image directory: constant pixels */
     if (!w) {
         w = iw;
         h = ih;
     }
+    c0 = x < BAND_X0 ? BAND_X0 - x : 0;                 /* the columns inside the band and the image */
+    c1 = w;
+    if (x + c1 > BAND_X1)
+        c1 = BAND_X1 - x;
+    if (sx + c1 > iw)
+        c1 = iw - sx;
     for (r = 0; r < h; r++) {
+        const u16 *s;
+        u16 *d;
         if (y + r < 0 || y + r >= ROWS || sy + r >= ih)
             continue;
-        for (c = 0; c < w; c++) {
-            u16 v;
-            if (x + c < BAND_X0 || x + c >= BAND_X1 || sx + c >= iw)
-                continue;
-            v = src[(sy + r) * iw + sx + c];
-            if (v != KEY)
-                px[(y + r) * SLOT_W + x + c] = v;
-        }
+        s = src + (sy + r) * iw + sx;
+        d = px + (y + r) * SLOT_W + x;
+        for (c = c0; c < c1; c++)
+            if (s[c] != KEY)
+                d[c] = s[c];
     }
 }
 
@@ -568,21 +583,18 @@ static void readout(u16 *px, int x, int y, s32 v, int set)
     blit(px, x + 44, y + 16, IBARS[set], 0, 0, 0, 0);
 }
 
-/* the fade's brightness of column i (0 = a lane's outermost column, black) in 1/256, linear to full at FADE_N */
-static u32 fade_f(u32 i) { return i >= FADE_N ? 256 : udiv(i * 256, FADE_N); }
-
-static u16 shade(u16 c, u32 f)
-{
-    return (u16)((((c >> 11) * f >> 8) << 11) | ((((c >> 5) & 63) * f >> 8) << 5) | ((c & 31) * f >> 8));
-}
-
-/* one lane: rows y0..y1 (inclusive), columns lx0..lx1 - 1, position pos (ms), ms per column in 1/256 (mspc), playhead ph */
-void draw_lane(u16 *px, const struct lane *L, int y0, int y1, int lx0, int lx1, u32 pos, u32 mspc, int ph, int bars)
+/* one lane: rows y0..y1 (inclusive), columns lx0..lx1 - 1, position pos (ms), ms per column in 1/256 (mspc), playhead ph;
+ * every colour shaded by its column's brightness fc (the fade: a column's few colours, not its every pixel) */
+void draw_lane(u16 *px, const struct lane *L, int y0, int y1, int lx0, int lx1, u32 pos, u32 mspc, int ph, int bars,
+               const u16 *fc)
 {
     int h = y1 - y0 + 1, mid = y0 + (h >> 1), half = (h >> 1) - 2, x;
+    u8 amp[32];                                         /* PWV3 height 0..31 -> rows above / below the centre */
     if (half < 1)
         half = 1;
     if (L->state == L_READY && L->wf_n) {
+        for (x = 0; x < 32; x++)
+            amp[x] = (u8)udiv((u32)x * (u32)half + 15, 31);
         for (x = lx0; x < lx1; x++) {
             s32 off = (s32)(x - ph) * (s32)mspc;      /* 1/256 ms */
             s32 t = (s32)pos + (off >> 8), t1 = (s32)pos + ((off + (s32)mspc) >> 8);
@@ -603,8 +615,10 @@ void draw_lane(u16 *px, const struct lane *L, int y0, int y1, int lx0, int lx1, 
             for (e = e0; e < e1; e++)
                 if ((L->wf[e] & 31) >= (best & 31))
                     best = L->wf[e];
-            a = udiv((best & 31) * (u32)half + 15, 31);
+            a = amp[best & 31];
             c = PAL[best >> 5 & 7];
+            if (fc[x] < 256)
+                c = shade(c, fc[x]);
             for (y = 0; y <= a; y++) {
                 px[(mid - y) * SLOT_W + x] = c;
                 px[(mid + y) * SLOT_W + x] = c;
@@ -619,7 +633,7 @@ void draw_lane(u16 *px, const struct lane *L, int y0, int y1, int lx0, int lx1, 
             }
             for (i = lo; i < L->grid_n; i++) {
                 s32 d = (s32)grid_ms(L, i) - (s32)pos, col;
-                u16 c = grid_bib(L, i) == 1 ? RED : TICK;
+                u16 c = grid_bib(L, i) == 1 ? RED : TICK;   /* (shaded below, by its column) */
                 if (d > 0x7fffff)
                     break;
                 if (c != RED && bars)                   /* our view zoomed out (zoom 0 / 1): bar ticks only, as the detail */
@@ -629,6 +643,8 @@ void draw_lane(u16 *px, const struct lane *L, int y0, int y1, int lx0, int lx1, 
                     break;
                 if (col < lx0)
                     continue;
+                if (fc[col] < 256)
+                    c = shade(c, fc[col]);
                 px[y0 * SLOT_W + col] = c;
                 px[(y0 + 1) * SLOT_W + col] = c;
                 px[y1 * SLOT_W + col] = c;
@@ -636,7 +652,7 @@ void draw_lane(u16 *px, const struct lane *L, int y0, int y1, int lx0, int lx1, 
             }
         }
     } else
-        hline(px, mid, lx0, lx1, DIM);
+        hline(px, mid, lx0, lx1, DIM, fc);
 }
 
 /* the small orange player badge of a lane (2..3 lanes): 9 x 9, the digit in black */
@@ -667,13 +683,25 @@ u32 mspc_of_zoom(u32 zoom)
 u32 draw_band(u16 *px, struct lane *lanes, const u32 *pos, u32 mspc_n, const u32 *ratio, int ph, u32 own,
               const s32 *cd, u32 master)
 {
+    static u16 fc[SLOT_W];              /* the column brightness, for the lanes' columns below */
+    static int fc_lx0 = -1, fc_lx1 = -1;
     u32 p, k = 0, list[4], i, sig = 0x5354, orange = 0;
     int y, x, left = ph >= (BAND_X0 + BAND_X1) / 2 - 20;  /* CENTER: the panel at the left */
     int pnl = left ? BAND_X0 + GAP : BAND_X1 - GAP - PANEL_W;
     int lx0 = left ? pnl + PANEL_W + LANE_GAP : BAND_X0 + LANE_GAP, lx1 = left ? BAND_X1 - LANE_GAP : pnl - LANE_GAP;
-    for (y = 0; y < ROWS; y++)
-        for (x = BAND_X0; x < BAND_X1; x++)
-            px[y * SLOT_W + x] = BLACK;
+    if (lx0 != fc_lx0 || lx1 != fc_lx1) {   /* the same fade at both ends of the lanes, in both layouts (per layout) */
+        for (x = 0; x < SLOT_W; x++) {
+            int e = x - lx0 < lx1 - 1 - x ? x - lx0 : lx1 - 1 - x;
+            fc[x] = (u16)(e < 0 ? 0 : fade_f((u32)e));
+        }
+        fc_lx0 = lx0;
+        fc_lx1 = lx1;
+    }
+    for (y = 0; y < ROWS; y++) {                        /* black (BAND_X0 even, rows of 4-byte multiples) */
+        u32a *q = (u32a *)(px + y * SLOT_W + BAND_X0);
+        for (x = 0; x < (BAND_X1 - BAND_X0) / 2; x++)
+            q[x] = 0;
+    }
     for (p = 1; p <= 4; p++)
         if (p != own && present(p)) {
             list[k++] = p;
@@ -681,7 +709,7 @@ u32 draw_band(u16 *px, struct lane *lanes, const u32 *pos, u32 mspc_n, const u32
                 orange = p;
         }
     if (!k) {
-        hline(px, ROWS >> 1, lx0, lx1, DIM);
+        hline(px, ROWS >> 1, lx0, lx1, DIM, fc);
         sig = 1;
     } else {
         int h = k == 1 ? ROWS : k == 2 ? 26 : 17;
@@ -691,17 +719,10 @@ u32 draw_band(u16 *px, struct lane *lanes, const u32 *pos, u32 mspc_n, const u32
             u32 mspc = (u32)(((u64)mspc_n * ratio[list[i]]) >> 16);
             if (!mspc)
                 mspc = 1;
-            draw_lane(px, L, y0, y1, lx0, lx1, pos[list[i]], mspc, ph, mspc_n >= BARS_ONLY);
+            draw_lane(px, L, y0, y1, lx0, lx1, pos[list[i]], mspc, ph, mspc_n >= BARS_ONLY, fc);
             if (i + 1 < k)
-                hline(px, y1 + 1, lx0, lx1, SEP);
+                hline(px, y1 + 1, lx0, lx1, SEP, fc);
             sig = sig * 31 + pos[list[i]] * 7 + mspc + L->state * 1013 + L->wf_n + list[i];
-        }
-    }
-    for (x = 0; x < FADE_N; x++) {     /* the same fade at both ends of the lanes, in both layouts */
-        u32 f = fade_f((u32)x);
-        for (y = 0; y < ROWS; y++) {
-            px[y * SLOT_W + lx0 + x] = shade(px[y * SLOT_W + lx0 + x], f);
-            px[y * SLOT_W + lx1 - 1 - x] = shade(px[y * SLOT_W + lx1 - 1 - x], f);
         }
     }
     if (!k) {
@@ -760,10 +781,17 @@ static void pm_nodes(u32 scr, int show)
         ST.hidden = 0;
 }
 
+/* the arrows image the Beat Jump stage chose (FIRST_A + 0..7: pressed / greyed per button, its SEL word) */
+static u32 arrows_sel(void)
+{
+    u32 v = R32(FW_SEL_A);
+    return v < FW_N_A ? v : 0;
+}
+
 /* the MAIN screen refresh (entry.S st_ui: after the previous refresh, Beat Jump's ma_ui) */
 void st_frame(void)
 {
-    u32 type, scr, reg, p, own, now, i, sig, mspc_n, fo, zoom, ph, master = 0;
+    u32 type, scr, p, own, now, i, sig, mspc_n, fo, zoom, ph, master = 0;
     u32 pos[5], ratio[5];
     s32 cd[5];
     ST.frames++;
@@ -779,8 +807,7 @@ void st_frame(void)
         if (ST.active && scr) {                         /* leaving STACKED: the arrows image back as it is */
             pm_nodes(scr, 1);
             R32(FW_LAST_A) = 0xffffffffu;
-            reg = R32(FW_REGION_VAR);
-            set_node(scr, FW_FIRST_A + (reg == FW_REG_L ? 1 : reg == FW_REG_R ? 2 : 0));
+            set_node(scr, FW_FIRST_A + arrows_sel());
         }
         ST.active = 0;
         if (!ST.res.busy && ST.res.seq != ST.seen_seq)
@@ -820,9 +847,8 @@ void st_frame(void)
     zoom = R32(FW_DETAIL + 0x50);                       /* our detail waveform's zoom, every frame: the lanes follow it */
     mspc_n = mspc_of_zoom(zoom);
     ph = R8(FW_WS) == 2 ? FW_PH_LEFT : FW_PH_CENTER;
-    reg = R32(FW_REGION_VAR);
-    p = reg == FW_REG_L ? 1 : reg == FW_REG_R ? 2 : 0;
-    /* the arrows with their pressed state into the slot first (the lookup unpacks when LAST differs) */
+    p = arrows_sel();
+    /* the arrows with their pressed / greyed state into the slot first (the lookup unpacks when LAST differs) */
     if (!ST.active || ST.slot_p != p)
         R32(FW_LAST_A) = 0xffffffffu;
     sig = 0;
@@ -832,8 +858,13 @@ void st_frame(void)
         u32 changed = !ST.active || ST.slot_p != p;
         /* draw into the slot only when the picture changes (else the panel is not redrawn either) */
         sig = 0;
-        for (i = 1; i <= 4; i++)
-            sig = sig * 131 + pos[i] + ratio[i] + ST.lane[i].state + ST.lane[i].wf_n + (present(i) ? 7 : 0);
+        for (i = 1; i <= 4; i++) {
+            /* a lane's position in whole columns of its scale: a move of less than one column draws nothing new (zoomed
+             * out, a column is up to 107 ms: the band is then redrawn every few frames, not every frame) */
+            u32 m = (u32)(((u64)mspc_n * ratio[i]) >> 16);
+            u32 pc = m ? udiv(pos[i] << 8, m) : pos[i];
+            sig = sig * 131 + pc + ratio[i] + ST.lane[i].state + ST.lane[i].wf_n + (present(i) ? 7 : 0);
+        }
         sig = sig * 31 + mspc_n + ph + own;
         for (i = 0; i <= 4; i++)
             sig = sig * 7 + (u32)cd[i];
@@ -841,7 +872,8 @@ void st_frame(void)
         if (changed || sig != ST.sig) {
             set_node(scr, FW_FIRST_A + p);              /* unpacks if needed; marks the panel for a redraw */
             draw_band(px, ST.lane, pos, mspc_n, ratio, (int)ph, own, cd, master);
-            cache_wb(px, ROWS * SLOT_W * 2);
+            for (i = 0; i < ROWS; i++)                  /* the band's columns (the arrows' are the lookup's, pushed) */
+                cache_wb(px + i * SLOT_W + BAND_X0, (BAND_X1 - BAND_X0) * 2);
             ST.drawn++;
             {
                 u32 dt = now_ms() - t0;

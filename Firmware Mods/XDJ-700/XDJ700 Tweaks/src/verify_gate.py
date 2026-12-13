@@ -17,10 +17,12 @@
            release / main screen / no engine) and gz_ui on the real PERFORM tree (nodes 141 / 142 by GATE_ENG x VAR_GATE)
   mutants  (--mutate) every conditional branch of the stage's code flipped, every pool literal but the FPSCR mask moved:
            each must fail some model case (the button's code: its image / touch / refresh cases)
-  --final  the app is a later one (Combined): the stage's page, hooks and words still in place
+  --final  the app is a later one (Combined): the stage's page, hooks and words still in place; with --bp <syms> the BPM
+           WITH TWO DECIMALS stage (bp19) sits in front of the record chain: its bp_pack / bp_unpack hold the two record
+           words and their next heads must be this stage's gt_pack / gt_unpack
 
 usage: verify_gate.py <app> <stage syms> [--in <stage input app>] [--mutate] [--stock <stock app> --mk2 <MK2 app>]
-       verify_gate.py <final app> <stage syms> --final [--in <the stage's own output>]
+       verify_gate.py <final app> <stage syms> --final [--in <the stage's own output>] [--bp <bp19 syms>]
 """
 import sys, os, struct, json, random
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -39,7 +41,7 @@ F_BACKSTOP, F_CMD3, F_OTHERTRK, F_CUELOCK, F_ISCUE = 0x08d37894, 0x08d2f500, 0x0
 FPM = 0xffe7ffff
 
 opt = lambda k: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else None
-_vals = {sys.argv.index(k) + 1 for k in ('--in', '--stock', '--mk2') if k in sys.argv}
+_vals = {sys.argv.index(k) + 1 for k in ('--in', '--stock', '--mk2', '--bp') if k in sys.argv}
 args = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith('--') and i not in _vals]
 APP, SYP = args[0], args[1]
 INP = opt('--in')
@@ -72,7 +74,17 @@ def ustr(d, a):
 # ================================================================================================ static
 print('static')
 HOOKW = {h[0]: (h[1], h[2]) for h in SY['HOOKS']}
-check(all(u32(IMG, a) == L[lab] for a, (old, lab) in HOOKW.items()) and
+# a later stage in front of the record chain (--final --bp): its entry holds the word, its next head is ours
+AHEAD = {}
+if opt('--bp'):
+    assert FINAL, "--bp with --final only"
+    _bp = json.load(open(opt('--bp')))['bp']
+    AHEAD = {REC_PACK + 6: (_bp['labels']['bp_pack'], _bp['chain']['pack']),
+             REC_UNPACK + 8: (_bp['labels']['bp_unpack'], _bp['chain']['unpack'])}
+    check(all(u32(IMG, a) == ent and nxt == L[HOOKW[a][1]] for a, (ent, nxt) in AHEAD.items()),
+          "--bp: the BPM stage's bp_pack / bp_unpack hold the record words, their next heads = gt_pack / gt_unpack")
+check(all(u32(IMG, a) == L[lab] or (a in AHEAD and u32(IMG, a) == AHEAD[a][0] and AHEAD[a][1] == L[lab])
+          for a, (old, lab) in HOOKW.items()) and
       set(HOOKW) == {REC_PACK + 6, REC_UNPACK + 8} | {p for p, s, l in PLAY_POOLS} | set(SY['KSTEP_POOLS']) | set(SY['PRESS_POOLS'])
       | ({SY['ACC_LIT'], SY['TOUCH_LIT'], SY['UI_SLOT']} if SY.get('BUTTON') else set()),
       f"the {len(HOOKW)} hook words point at their labels (record chain, 4 PLAY{', 2 key step, 2 press' if STOCKENG else ''}"

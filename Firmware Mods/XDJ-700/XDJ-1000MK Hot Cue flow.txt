@@ -4,14 +4,14 @@ Start: the player has booted, the "hot cue auto load" option is on, a track with
 "perform" button in the top right corner has opened the "perform" screen (loops, hot cues, beat jump).
 
 Stored cues
-A track can have up to 8 hot cues stored. For every hot cue that is present, its pad shows it with the coloured bar on
-top lit: a fixed green or the saved colour, depending on whether the utility option "hot cue color" is off or on.
+A track can have up to 8 hot cues stored. For every hot cue that is present, its pad shows it with the colored bar on
+top lit: a fixed green or the saved color, depending on whether the utility option "hot cue color" is off or on.
 
 Pressing a pad
 - A present hot cue: pressing the pad jumps straight to the hot cue's location and plays.
 - An empty hot cue: pressing the pad records a new hot cue at the current position and saves it on the USB stick. This
   does not affect playback. With the "hot cue color" option off the new hot cue is recorded in green, otherwise with a
-  colour. The colour is different for every pad (the XDJ-700 copies the colours for the corresponding letters).
+  color. The color is different for every pad (the XDJ-700 copies the colors for the corresponding letters).
 
 Banks (4 pads + BANK button)
 - The first time the "perform" screen opens, pads A-D are shown. The BANK button switches the row of 4 pads to E-H and

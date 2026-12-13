@@ -120,6 +120,13 @@ def build(f7, fm, words, verbose=False):
             gmap[g], ghow[g] = vt.most_common(1)[0][0], 'votes %d' % sum(vt.values())
         else:
             gmap[g], ghow[g] = None, 'OPEN votes %s' % (vt and [(hex(k), n) for k, n in vt.most_common(3)])
+    # two MK2 words on one 700 word: the copied code would read one variable where it means another
+    seen = {}
+    for g in sorted(gmap):
+        t = gmap[g]
+        if isinstance(t, int):
+            assert t not in seen, 'glob %#x and %#x both map to %#x (%s / %s)' % (seen[t], g, t, ghow[seen[t]], ghow[g])
+            seen[t] = g
     return emap, how, gmap, ghow
 
 

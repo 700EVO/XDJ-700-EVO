@@ -60,7 +60,7 @@ rm -f "$OUT/_s1.bin" "$OUT/_s2.bin" "$OUT/_s3.bin" "$OUT/_s4.bin" "$OUT/_s5.bin"
 (cd "$HERE/src" && "$PY" -I verify_overview.py "$OUT/xdj700_app_rgb.bin" "$APPMK2" | tail -1)
 (cd "$HERE/src" && "$PY" -I verify_overview_band3.py "$OUT/xdj700_app_rgb.bin" | tail -1)
 (cd "$HERE/src" && "$PY" -I verify_rgb.py "$OUT/xdj700_app_rgb.bin" perform | tail -1)
-# ten planted mutants of the per-screen entries / finishes / configs and the shared body
+# twelve planted mutants of the per-screen entries / configs, the shared body and blue_fast
 (cd "$HERE/src" && "$PY" -I verify_rgb.py "$OUT/xdj700_app_rgb.bin" --mutate | tail -1)
 (cd "$HERE/src" && "$PY" -I verify_blue.py "$OUT/xdj700_app_rgb.bin" "$APP700" | tail -1)
 (cd "$HERE/src" && "$PY" -I verify_toggle.py "$OUT/xdj700_app_rgb.bin" "$OUT/_s2.bin.syms.json" | tail -1)

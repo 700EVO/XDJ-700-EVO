@@ -6,7 +6,7 @@ stock on the CDJ-3000 and CDJ-3000X. It is also in the "Ruby Modified XDJ-1000MK
 for the RGB port. The CDJ-3000 is RK3399 / ARM Linux and not a usable binary reference.
 
 ## 1. The setting flag
-rekordbox stores the waveform colour in `PIONEER/DEVSETTING.DAT` on the stick. The value the firmware reads is **byte 10 of
+rekordbox stores the waveform color in `PIONEER/DEVSETTING.DAT` on the stick. The value the firmware reads is **byte 10 of
 the settings block that begins `78 56 34 12 01 00 00 00`**. That is **DEVSETTING.DAT file offset 0x72**:
 
 | Option | byte @0x72 |
@@ -15,7 +15,7 @@ the settings block that begins `78 56 34 12 01 00 00 00`**. That is **DEVSETTING
 | RGB    | 3 |
 | **3Band** | **4** |
 
-How it was found: two sticks exported from rekordbox that differ only in waveform colour (RGB, then 3Band) were compared
+How it was found: two sticks exported from rekordbox that differ only in waveform color (RGB, then 3Band) were compared
 byte by byte across the four `PIONEER/*.DAT` files. Only `DEVSETTING.DAT` changed: offset 0x72 `03 -> 04` (the flag) and
 0x88 / 0x89 (the block's 2-byte checksum). `MYSETTING.DAT`, `MYSETTING2.DAT` and `DJMMYSETTING.DAT` were identical.
 
@@ -31,11 +31,11 @@ F=18, TH=2; blob = u32 LE length + stream; the MK2 app maps to 0xA8000000) and d
 
 * NEW CAVE code + tables (stock was 0xff): **0x0811a000..0x0811e9a7** (about 10.6 KB) = the 3-band rasterizer and its
   lookup tables.
-* Rasterizer HOOKS (small code patches): the detail / overview / perform rasterizers and the request / colour-flag
+* Rasterizer HOOKS (small code patches): the detail / overview / perform rasterizers and the request / color-flag
   builder live in the 0x0949xxxx..0x0954xxxx region (e.g. 0x09490c5e, 0x094924bc, 0x094eab6a, 0x0952xxxx, 0x0953xxxx,
-  0x0954xxxx). They jump into the cave and set a 3-band colour flag.
+  0x0954xxxx). They jump into the cave and set a 3-band color flag.
 * COLOUR tables (10076-byte blocks): 0x085f0f90, 0x085fc0c0, 0x085ffbd0, 0x086036e0 (and the 0x085e2350.. set).
-* GUI bitmap / tile data: many 66 to 80 byte blocks at 0x08b57000..0x08b61b89 (the coloured waveform pixel tiles).
+* GUI bitmap / tile data: many 66 to 80 byte blocks at 0x08b57000..0x08b61b89 (the colored waveform pixel tiles).
 * Menu string and flag: 0x080935ba ("BLUE" -> "3B.."), 0x080fa714.
 
 The stock MK2 rasterizers are the detail `FUN_095345da`, overview `FUN_095290f2` and perform `FUN_095320d4`. The Ruby diff
@@ -65,18 +65,18 @@ Cave roles, from the disassembly:
   `3 * ncols` height buffer in cave state 0x0811b7f0 (+0 buffer, +4 count), and returns into stock code (about
   0x092bc01e). It is hooked on the data / request side, not on the pixel draw.
 * Region 2 (0x0811b800) is a GUI screen-state helper (0e342d4x globals).
-* The pixel draw with the three band colours is done by the stock MK2 detail / overview / perform rasterizers, which the
-  Ruby mod patches (small code edits at 0x0952xxxx / 0x0953xxxx / 0x0954xxxx) to read the 3-band buffer and colour it.
+* The pixel draw with the three band colors is done by the stock MK2 detail / overview / perform rasterizers, which the
+  Ruby mod patches (small code edits at 0x0952xxxx / 0x0953xxxx / 0x0954xxxx) to read the 3-band buffer and color it.
 
-## Colour model
-The band colours come from an RGB565 lookup table that the Ruby mod substitutes at **0x085f0f90** (10076 bytes = 5038
-u16). It is a 2D table: about 63 sections of 78 entries, separated by `f81f f81f` (magenta) markers, each section a colour
-gradient. The stock table there was the blue / RGB shade ramp. Ruby replaced it with 3-band colours (cyan / green / amber
-families, e.g. 0x24ff, 0x2167, 0x29ea / 0x31ea). The detail and perform draw does not take its colour from this table (see
+## Color model
+The band colors come from an RGB565 lookup table that the Ruby mod substitutes at **0x085f0f90** (10076 bytes = 5038
+u16). It is a 2D table: about 63 sections of 78 entries, separated by `f81f f81f` (magenta) markers, each section a color
+gradient. The stock table there was the blue / RGB shade ramp. Ruby replaced it with 3-band colors (cyan / green / amber
+families, e.g. 0x24ff, 0x2167, 0x29ea / 0x31ea). The detail and perform draw does not take its color from this table (see
 "Detail / perform draw" below).
 
 ## Renderer analysis
-* **The data source is the rekordbox PWV6 / PWV7 tags** (the CDJ-3000 colour-waveform tags; the stock MK2 has only PWV2 to
+* **The data source is the rekordbox PWV6 / PWV7 tags** (the CDJ-3000 color-waveform tags; the stock MK2 has only PWV2 to
   PWV5). The cave searches the tag list for **PWV7** (detail / perform 3-band data; tag constant at 0x0811a43c) and
   **PWV6** (overview; 0x0811d59c).
 * **The cave is a 3-band branch on the existing rasterizer infrastructure.** It reuses the stock MK2 detail-rasterizer
@@ -95,7 +95,7 @@ handler is simple and ports straight onto the RGB renderer's structure:
   PWV7, 3 bytes per column, scaled 0..46). If it is not ready it jumps back to stock code (RGB: 0x09534736, else 0x095349f6).
 * **Per screen column**, over the zoom window, it takes the maximum of each band: r8 = max(low), r9 = max(mid),
   r10 = max(high). The envelope height is r14 = max(r8, r9, r10).
-* **Per row 0..envelope**: mask = `(low > row) << 2 | (mid > row) << 1 | (high > row)`. The pixel colour is
+* **Per row 0..envelope**: mask = `(low > row) << 2 | (mid > row) << 1 | (high > row)`. The pixel color is
   **COLOUR8[mask]**, written top-down with the bitmap row stride (-0x3f0). Then it continues into stock code at 0x095348c0.
 * **COLOUR8 @0x0811a808** (8 x RGB565, index = low<<2 | mid<<1 | high) is the CDJ-3000 scheme:
 
@@ -112,7 +112,7 @@ handler is simple and ports straight onto the RGB renderer's structure:
 
 So on the 700 the detail / perform 3-band draw is the RGB renderer's per-column loop with these changes: the data is PWV7
 (3 bytes per column), the three band heights come from the 256-byte scale table (`data/band_scale_256.bin`), and the
-per-row colour is `COLOUR8[band mask]`. The overview (PWV6) has its own Ruby handler.
+per-row color is `COLOUR8[band mask]`. The overview (PWV6) has its own Ruby handler.
 
 ## Implementation plan
 The structure mirrors the RGB port. The port data is `data/band_scale_256.bin` (byte -> height 0..46, shared by all three
@@ -121,7 +121,7 @@ bands). The steps:
 1. **Data fetch.** Find **PWV7** (detail + perform) and **PWV6** (overview) in the tag list. Validate `size >= 3 * ncols`.
    The data is 3 bytes per column (low, mid, high).
 2. **Scale.** Each band height is `band_scale_256[band_byte]` (0..46). The 256-byte table is embedded in the cave.
-3. **Colour.** The detail and perform draw uses the 8-entry band-mask palette (above).
+3. **Color.** The detail and perform draw uses the 8-entry band-mask palette (above).
 4. **Draw and hook.** A cave selected when the device byte is 4, reusing the 700 rasterizers the RGB port hooks: detail
    `FUN_08dc39b6` (palette detour, `build_rgb.py`), overview `ov_wrap` (`build_overview.py`), perform `FUN_08dc2754`
    (`build_perform.py`).
@@ -154,8 +154,9 @@ matches Ruby's detail cave 0x0811a6b4.
   both, and the RGB PWV5 / BUF5 path is untouched). It takes the per-column maximum of each band over the zoom window, scales
   with the 256-byte `SCALE` table (0..46), and paints the rows with
   **`COLOUR8[(lo>row)<<2 | (mi>row)<<1 | (hi>row)]`**, using the RGB draw's background ramp, flag rows and exit contract.
-  A missing, bad or wrong-length PWV7, BLUE / RGB mode, or an out-of-range window start leaves to the stock loop with the
-  stock register state. The algorithm is first checked as a Python twin (`src/band3_model.py`) against real PWV7 data, then
+  The rows are drawn as runs (the band rows, then the fade and background runs from a 64-entry ramp table shared with
+  the RGB body). A missing, bad or wrong-length PWV7, BLUE / RGB mode, or an out-of-range window start leaves to the
+  screen's blue column (config `+20`, `blue_fast`). The algorithm is first checked as a Python twin (`src/band3_model.py`) against real PWV7 data, then
   the cave by `verify_band3.py <app> detail|perform`: every zoom window against the model, long tracks (more than 65535
   columns, the 32-bit big-endian count swap), the exact BUF7 copy, and the fallback paths.
 * **Overview rendering.** On a 3Band device the overview rasterizer `ov_wrap` (`build_overview.py`), after its shared
@@ -169,7 +170,7 @@ matches Ruby's detail cave 0x0811a6b4.
   pixel by pixel against the model, the BTAB6 contents, the fallbacks and the request cache.
 
 ## Fallback chain and import accept
-* **Colour value 4 on import.** The stock DEVSETTING validator `FUN_08cfa870` clamps unknown colours to blue. The unused
+* **Color value 4 on import.** The stock DEVSETTING validator `FUN_08cfa870` clamps unknown colors to blue. The unused
   `cmp/eq #2` is repointed to `#4` (`build_toggle.py`), so a rekordbox 3Band stick imports as device byte 4. The setter
   `FUN_08cfac26` has the same clamp at its top (0x08cfac96), repointed the same way.
 * **Graceful fallback 3Band -> RGB -> stock blue** for detail, overview and perform. When its PWV7 / PWV6 is missing, each
@@ -183,7 +184,7 @@ matches Ruby's detail cave 0x0811a6b4.
 Per view 3Band -> RGB -> blue, each view on its own data (the CDJ-3000's per-view rule; the CDJ-3000 itself skips RGB):
 
 * detail / PERFORM: PWV7, then PWV5, then the stock blue;
-* overview: PWV6 alone (any count 1..1200, CDJ-3000 padding), then PWV4 (RGB colours), then the stock mono overview.
+* overview: PWV6 alone (any count 1..1200, CDJ-3000 padding), then PWV4 (RGB colors), then the stock mono overview.
 
 Every tag passes the XDJ-1000MK2's own tag checks (`tagok`). MYLIST is read only for the request whose whole track key it
 names (rekordbox id plus key word 0). An all-zero PWV6 is empty (CDJ-3000), so the RGB overview is used. The PWV7 count may
@@ -201,7 +202,17 @@ detail answer gets one automatic retry (F1 / F2 / F3'). The fallback rules above
 The config `band3` takes in r14 is each screen's one config, which the RGB path uses too. There is one RGB body in the far
 page at `RGB_BAND3 + 0x1800` (`build_rgb.py`). It takes the config in r11 and hands it to `band3` as r14. The config is
 24 bytes: `+0` bottom-row work offset, `+4` rows, `+8` row step `-0x3f0`, `+12` EXIT, `+16` band3's RGB fallback
-(`rgb_b3fb`, the body + 4), `+20` the screen's blue finish. `band3` reads `+0..+16`. The detail config `d_cfg` lives in the
+(`rgb_b3fb`, the body + 4), `+20` the screen's blue column. `band3` reads `+0..+16`. The detail config `d_cfg` lives in the
 detail cave and the PERFORM one `p_cfg` in the PERFORM cave. The 3Band -> RGB fallback goes through `rgb_b3fb`, which reloads
 r11 from `band3`'s `BL_cfgsave` and enters the RGB path (`fs1`). The RGB path's own blue fallback is config `+20`.
 `verify_band3.py` checks both.
+
+## The blue column: blue_fast
+Both configs' `+20` point at **`blue_fast`** in the far page, right behind `band3`. It draws the blue column (BLUE mode
+and every color fallback) exactly as the stock row loop does with s04's `GRAD14` background: bar rows `palette[shade]`,
+then the flag-8 / flag-16 rows or `GRAD14[k >> 2]`, `k = rows - row`. It reads the palette color and the flag word once
+per column and writes the rows through two unrolled blocks (bar and gradient), entered at the row count. The stock height
+clip guarantees `h = 1..rows` before it, and the config writers assert `rows <= 55` (its block) and `<= 64` (the ramp
+table). `GRAD14` is read through the detail lookup's literal `0x08dc3bec`, so the MONO stage still finds exactly two
+literals of it. The stock finishes (`d_finish`, `p_finish`) stay in the caves as the reference route: `verify_blue.py`
+runs `blue_fast` against them (finish + stock loop) for every height, shade and flag kind on both configs.

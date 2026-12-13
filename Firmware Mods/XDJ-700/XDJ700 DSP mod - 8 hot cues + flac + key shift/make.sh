@@ -164,6 +164,10 @@ routeb() {
   # grid buffer in an OS pool block for that room, MK2CORE_GRID_POOL=1, as dspcpu)
   local DSPB=0x09300000 GP=$LL
   echo "== 20 the XDJ-1000MK2 engine (transplant), DSP program at $DSPB"
+  # the copy tool's guards and their test: no false entry may turn live MK2 code into a relocated literal
+  (cd "$M" && env $LLX "$PY" -I test_inventory.py) > "$D/test_inventory.txt" ||
+    { cat "$D/test_inventory.txt"; echo "make.sh: test_inventory FAILED - $V not built" >&2; exit 1; }
+  tail -1 "$D/test_inventory.txt"
   (cd "$M" && MK2CORE_DSP=$DSPB MK2CORE_GRID_POOL=$GP MK2CORE_HC4_SYMS="$H2" env $WALK $LLX "$PY" -I transplant.py "$IN" "$CORE") | tail -1
   "$PY" -I -c 'import json, os, sys; d = json.load(open(sys.argv[1]))["dsp_base"]; e = 0x08000000 + os.path.getsize(sys.argv[2])
 room = d - e; ok = d == 0x09300000 and room >= 0x200

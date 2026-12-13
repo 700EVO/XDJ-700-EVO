@@ -49,11 +49,11 @@ ports the MK2's font for the Latin / Cyrillic languages.
    once per string:
    - the getter is `cfg+0x20`, installed from the literal at 0x08c2f92c: 700 `FUN_08c2f68c`, MK2 `FUN_0935cec6`;
    - it is called with r5 = log2 of the glyph bit depth (1 for anti-aliased text) and r6 = the surface format (the GUI uses 9);
-   - the writer is then called per glyph pixel: (r4 level, r5 destination RGB565, @0 colour).
+   - the writer is then called per glyph pixel: (r4 level, r5 destination RGB565, @0 color).
    - **The difference:**
-     - 700 `FUN_08c2f5c2`: the colour is ARGB {R, G, B, A}. Any non-zero level writes or alpha-blends the full colour, so the
+     - 700 `FUN_08c2f5c2`: the color is ARGB {R, G, B, A}. Any non-zero level writes or alpha-blends the full color, so the
        grey levels are lost.
-     - MK2 `FUN_0935ce66`: the colour is {fg index, bg row}. Level 1..3 picks a pre-blended RGB from a gradient table. The MK2's
+     - MK2 `FUN_0935ce66`: the color is {fg index, bg row}. Level 1..3 picks a pre-blended RGB from a gradient table. The MK2's
        engine is a newer version of the same library: its render routine also passes the bit depth on a second getter call.
 
 ## Why swapping the data was not enough
@@ -111,34 +111,34 @@ pixel writer: the MK2 shows its greys.
 4. **Pixel writer.** The getter literal points at a wrapper. For r5 = 1 on format 9 it returns an anti-aliasing writer;
    everything else goes to the stock getter.
    - Level 3 is the stock write.
-   - **Levels 1 and 2 the MK2's way.** The MK2's writer `FUN_0935ce66` takes the colour as {start index, row} and writes
+   - **Levels 1 and 2 the MK2's way.** The MK2's writer `FUN_0935ce66` takes the color as {start index, row} and writes
      `table[row * 8 + start + level]`, a fixed RGB, never a blend. The table (MK2 RAM 0x13ba3094, its literal 0x0935cf98)
-     has 24 rows of 8 (rows 0..11 per text colour, 12..23 see the halo rows below): per text colour a gradient for a dark
+     has 24 rows of 8 (rows 0..11 per text color, 12..23 see the halo rows below): per text color a gradient for a dark
      background (steps 0..3) and one for a light background (4..7), e.g. row 0: 000000 848684 c6c7c6 ffffff | 000000 b5b6bd
      5a595a 000000 (white on dark, black on light), row 5 red: 521818 941010 ff0000 | f7babd ff595a ff0000. It is copied into
-     the stage. The 700's engine passes an ARGB colour instead, so the writer takes the row whose full colour (step 3 / 7) is
-     the text colour, and the half by the background under the pixel (8 x luma 16 R5 + 20 G6 + 8 B5 < 1024: dark),
-     trying the other half when that one lacks the colour (white is only in a dark half, black only in a light half).
-     It writes that step's colour. In the browse list this gives the MK2's colours exactly: white text on the dark rows
+     the stage. The 700's engine passes an ARGB color instead, so the writer takes the row whose full color (step 3 / 7) is
+     the text color, and the half by the background under the pixel (8 x luma 16 R5 + 20 G6 + 8 B5 < 1024: dark),
+     trying the other half when that one lacks the color (white is only in a dark half, black only in a light half).
+     It writes that step's color. In the browse list this gives the MK2's colors exactly: white text on the dark rows
      (255,255,255) / (197,198,197) / (131,133,131) and black text on the light panel (0,0,0) / (90,89,90) / (180,182,189).
      (A blend would give (139,141,139), (123,129,123), (189,194,189), (180,178,180), ...)
    - **Grey text on a light row** (played / disabled titles on the white cursor row). The 700 passes its grey as opaque
      808080, which the table has only in row 1's DARK half (808080 / 606060 / 404040). On a light background the writer
-     would take that half (the background's half lacks the colour), so the edges would run towards black: a dark rim around
-     a lighter core. The MK2 picks the half by the background for the same colour index: on a light row its disabled PLAY
+     would take that half (the background's half lacks the color), so the edges would run towards black: a dark rim around
+     a lighter core. The MK2 picks the half by the background for the same color index: on a light row its disabled PLAY
      MODE text is row 1's LIGHT half, core 9c9a9c with edges c6c7ce / adaeb5. So a row whose two halves are near-identical
      (max channel difference <= 0x30: only row 1) found in the other half is drawn with the background's half, at all three
-     levels (level 3 too, so the core is the MK2's 9c9a9c). Every other colour keeps the rule above (white on light still
+     levels (level 3 too, so the core is the MK2's 9c9a9c). Every other color keeps the rule above (white on light still
      uses row 0's dark half; level 3 the stock write, except black, see the halo rows). The grey title on the light row is
-     (156,153,156) / (172,174,180) / (197,198,205), the MK2's colours.
+     (156,153,156) / (172,174,180) / (197,198,205), the MK2's colors.
    - **Halo rows** (the MY SETTINGS title). The 700 draws the title on its mid-grey bar (148,145,148) in plain black, so the
      writer takes row 0's light half, made for white rows: its faint edge b5b6bd is LIGHTER than the bar, a light halo round
-     every letter. The MK2 (same bar colour) draws its title with row 12's light half: core 080c08, edges 7b868c / 52595a;
+     every letter. The MK2 (same bar color) draws its title with row 12's light half: core 080c08, edges 7b868c / 52595a;
      its UTILITY value cell (148,161,172) uses the same row for black. Its disabled PLAY MODE on a dark row (49,48,49) still
      uses row 1's dark half (404040 / 606060), not the tinted rows 13..21 (whose faint steps are closer to that
      background), so the MK2 does not pick rows by distance: its text object names them. The rule here: when the found
      half's faint step (level 1) is not between the text and the background in luma, a half of rows 12..23 with the same
-     full colour (within 0x10 a channel), neutral greys and not empty, whose faint step is, is used for all three levels.
+     full color (within 0x10 a channel), neutral greys and not empty, whose faint step is, is used for all three levels.
      From the MK2 table that gives exactly one case (asserted by the build): black, row 0 light -> row 12 light, used when
      the background's 8 x luma is below b5b6bd's (1461) and at least 7b868c's (1056). Black's level 3 goes through the
      table for this (the core becomes 080c08 there, 000000 elsewhere). The MY SETTINGS title is then pixel for pixel the
@@ -147,29 +147,29 @@ pixel writer: the MK2 shows its greys.
 
      The UTILITY cursor on PLAY MODE with a track loaded, "CONTINUE" greyed: the grey 808080 on the blue-grey value cell
      (148,161,172) would take row 1's light half (edges c6c7ce / adaeb5, lighter than the cell); the MK2 draws it with
-     row 23 (core 7b797b, edges 8c969c / 7b827b). The candidate rows are matched by the 700's text colour (808080 ~
-     7b797b, not by the found half's full colour 9c9a9c) and each half's faint step is judged against its own full colour;
+     row 23 (core 7b797b, edges 8c969c / 7b827b). The candidate rows are matched by the 700's text color (808080 ~
+     7b797b, not by the found half's full color 9c9a9c) and each half's faint step is judged against its own full color;
      the build asserts two cases: black row 0 light -> row 12, grey row 1 light (after the grey swap) -> row 23. The label
-     on the light cursor row keeps row 1's light half, as the MK2's (identical colours). The writer and its literals sit
+     on the light cursor row keeps row 1's light half, as the MK2's (identical colors). The writer and its literals sit
      behind the shared literal pool (code size).
 
-     **Grey on the coloured header bars.** The 700 greys the title (808080) on the yellow bar when the MENU list opens over
+     **Grey on the colored header bars.** The 700 greys the title (808080) on the yellow bar when the MENU list opens over
      the playback screen (the MK2 keeps it white); row 1's dark half would give it black rims (404040 / 606060). The MK2's
-     rows 13..20 are its grey on its eight coloured header bars (step 1 = the bar and the grey half and half: 874790 pink,
+     rows 13..20 are its grey on its eight colored header bars (step 1 = the bar and the grey half and half: 874790 pink,
      784145 red, 7d5627 orange, 7d772c yellow, 397445 green, 396f7d cyan, 2d437e blue, 622c83 purple; row 21, 383b3d, grey
      on near-black, the MK2 does not use on its dark rows). The writer picks them by the background: each row owns a box of
-     colours +-0x30 a channel round the bar colour its step 1 predicts (2 x step 1 - grey), neighbouring boxes split
+     colors +-0x30 a channel round the bar color its step 1 predicts (2 x step 1 - grey), neighbouring boxes split
      halfway on the channel that tells them apart (`TINT`, 8 bytes a row, -1 at the end); only for grey on a dark
      background (the light ones stay the halo rows'). The build asserts the MK2's nine bars (images 0x62d..0x635) land on
      their rows (the grey bar on none) and that black, the list rows, white and the title / value cells land on none. The
      check sits behind the blend code (the short branches round the writer reach their targets). The greyed title's edges
      are 7d772c / 737650 on the yellow bar.
-   - A colour the table does not have, or a translucent one, still blends as below.
-   - The blend: levels 1 and 2 call the stock writer with the colour's alpha scaled, so the pixel blends into the actual
+   - A color the table does not have, or a translucent one, still blends as below.
+   - The blend: levels 1 and 2 call the stock writer with the color's alpha scaled, so the pixel blends into the actual
      background. The coverage is fitted to the MK2's tones over its list backgrounds: dark text 66 / 161, light text 117 / 191 (/256),
      picked by luma. Black text on (246,242,246) / (238,234,238) gives MK2 (180,182,189) / (90,89,90); white text on the
      dark rows gives MK2 (131,133,131) / (197,198,197).
-   - (The MK2's fixed colours give its white text on the blue bars grey fringes; with the table that is so here too.)
+   - (The MK2's fixed colors give its white text on the blue bars grey fringes; with the table that is so here too.)
 5. **Clip.** The engine clips each string to its text box: the rectangle in the draw call's 5th stack argument,
    {x, y, w.w, h.w}, for example {110, 78, 518, 24}. The 700's boxes are 24 px, made for its 24-px glyphs, and the MK2's
    descenders (glyph rows 24..26) were cut. **Pixel diff against the MK2:** the text sits in the same place, but its ink
@@ -187,35 +187,35 @@ pixel writer: the MK2 shows its greys.
 Comparing the stage against a stock XDJ-1000MK2 and a stock 700, side by side, found these differences. Each fix is
 checked in `src/verify_font.py`.
 
-- **Scrolling text (marquee).** A scrolling title is drawn into an off-screen buffer filled with the colour key F81F,
+- **Scrolling text (marquee).** A scrolling title is drawn into an off-screen buffer filled with the color key F81F,
   then laid over the screen with the key transparent. The writer would read the key as the background. Its luma (744)
   picks the dark half, so:
-  - the green playing title (009500, not a table colour) blends into magenta: rims bd24bd / 5a5d5a;
+  - the green playing title (009500, not a table color) blends into magenta: rims bd24bd / 5a5d5a;
   - a greyed title gets row 1's dark rims 404040 / 606060 on the white cursor row.
 
-  Only the browse cursor row scrolls, and its colour is the 700's (238,234,238) = ef5d. The writer (`aw_some`) therefore
+  Only the browse cursor row scrolls, and its color is the 700's (238,234,238) = ef5d. The writer (`aw_some`) therefore
   replaces a key pixel under the glyph with ef5d before anything else. The half choice, the halo test, the tints and the
   blend all see the cursor row, and the pixel is written in any case. On the key and on ef5d the writer gives the same
-  result for black, white, both greys, the green, other and translucent colours, at levels 1..3. Grey gives c6c7ce /
+  result for black, white, both greys, the green, other and translucent colors, at levels 1..3. Grey gives c6c7ce /
   adaeb5 / 9c9a9c and black gives b5b6bd / 5a595a / 000000, as on the MK2.
-- **The playing green.** The 700 keeps its skin's playing green 009500, which is not a table colour. Blended, its edges
+- **The playing green.** The 700 keeps its skin's playing green 009500, which is not a table color. Blended, its edges
   are 52b252 / acd2ac with core 009500. The MK2 draws its playing title with row 2's light half: core 008200, edges
   adcbad / 429e42 (captured as 008100 / 419d41 / accaac, the same in RGB565). On a light background the writer takes
   009500 as that row at all three levels (`ALIAS`; level 3 goes through the table, like the grey's). On a dark background
   it is drawn as before (blend, stock core), because no MK2 capture shows its playing green on a dark row.
-  - Level 3 of an aliased colour on a dark background reaches `aw_nofound`. `aw_key` therefore keeps the caller's level
+  - Level 3 of an aliased color on a dark background reaches `aw_nofound`. `aw_key` therefore keeps the caller's level
     word on the stack and gives it back for the stock write.
   - The GUI passes the playing green on the cursor row (title marquee and artist column alike) as {00, 94, 00, ff} =
     0xff009400: opaque, so `aw_opaque`; levels 1 / 2 go `aw_key` -> not found -> `aw_blend`, level 3 `aw_full`. 009500 is
-    only how the RGB565 pixel 04a0 reads back. Off the cursor row the word is 0xff00ff00 (a table colour); black
+    only how the RGB565 pixel 04a0 reads back. Off the cursor row the word is 0xff00ff00 (a table color); black
     0xff000000 and white 0xffffffff take the table; no translucent word was seen for list text.
-  - So the alias matches by RGB565 value: `aw_opaque` masks the colour with `ALIAS_MASK` = f8fcf8 (the R5 G6 B5 bits the
+  - So the alias matches by RGB565 value: `aw_opaque` masks the color with `ALIAS_MASK` = f8fcf8 (the R5 G6 B5 bits the
     16-bit surface keeps) and, when it equals the alias word 009400, uses 009400 as the key. Every opaque word that draws
     as pixel 04a0 (R 00..07, G 94..97, B 00..07) takes the same path: levels 1 / 2 through `aw_key` (light background:
     row 2's light half), level 3 through the table key 009400 (`L3_KEYS`). On a dark background nothing changes: the
     blend and the stock write still get the caller's word (r2), not the canonical one. A translucent word (A < ff) still
     blends / goes to the stock write.
-  - Build asserts: the alias word is its own class's base, 009500 is in its class, no gradient-table colour (any step) is
+  - Build asserts: the alias word is its own class's base, 009500 is in its class, no gradient-table color (any step) is
     in the class, the alias is no halo / grey key, row 2 light = 008200 with edges adcbad / 429e42. Code 0x5c8 of 0x600.
   - Expected on screen, playing track on the browse cursor row: core 008100, edges 419d41 / accaac (captures read RGB565
     as floor(v x 255 / max)), the same in the title marquee and the artist column. Off the cursor row: core 00ff00, edges
@@ -226,18 +226,18 @@ checked in `src/verify_font.py`.
   MK2 names its tinted rows by the chosen bar and uses row 21 on its default bar (383b3d / 4f575c / 808080: rims 393839 /
   4a555a in RGB565; counted in MK2 captures with the title box at y 66..99: LINK INFO 393839 x 364 / 4a555a x 182,
   "Not Loaded." 210 / 228, BACKGROUND COLOR 102 / 81, core 838183).
-  - Every box that one of the default bar's colours falls in is narrowed, on as few channels as possible, to the range of
-    its own bars' colours (the 700's coloured bars 0x329..0x331 / 0x3e1..0x3f2 and the MK2's 0x62d..0x635): blue row 19
+  - Every box that one of the default bar's colors falls in is narrowed, on as few channels as possible, to the range of
+    its own bars' colors (the 700's colored bars 0x329..0x331 / 0x3e1..0x3f2 and the MK2's 0x62d..0x635): blue row 19
     to G 16..32, aqua row 18 to R 0..8.
-  - A ninth table entry, last (the writer reads the table first match first), sends the hull of the bar's 20 navy colours,
+  - A ninth table entry, last (the writer reads the table first match first), sends the hull of the bar's 20 navy colors,
     R 8..24 / G 28..56 / B 56..104, to row 21. (Without it the navy bar has no row, i.e. row 1's dark half with rims
     424142 / 636163, not the MK2's.) The strip's 13 neutral greys (the list backgrounds' dark edges, (24,28,24)..(48,48,48))
     keep no row (row 1, as the MK2's dark list rows).
-  - The build asserts: no navy colour falls in a bar row 13..20; every navy colour and the MK2's default 103062 resolve
-    to row 21; the neutral greys to none; every colour of the 27 coloured 700 bars and the MK2's 8 keeps its row. Grey on
+  - The build asserts: no navy color falls in a bar row 13..20; every navy color and the MK2's default 103062 resolve
+    to row 21; the neutral greys to none; every color of the 27 colored 700 bars and the MK2's 8 keeps its row. Grey on
     (16,44,80), (24,56,104), (16,52,96), (8,28,56), (16,48,96) gives 393839 / 4a555a; on (24,28,32), (40,44,48), (48,48,48)
     row 1.
-  - Left as it is: the two darkest edge colours of the 700's magenta bars, (104,24,104) / (104,28,104), lie in the purple
+  - Left as it is: the two darkest edge colors of the 700's magenta bars, (104,24,104) / (104,28,104), lie in the purple
     row's box.
 - **MK2-sized boxes.** The clip wrapper makes every MK2-font box 2 px taller at the top and 3 px at the bottom. That is
   needed for the 700's 24 / 26 px boxes. The Shortcut Screen's jump captions (MK2 text nodes 0x51 / 0x57 / 0x5d / 0x63,
@@ -251,7 +251,7 @@ darker corner pixels in rows 0 and 26). The stage makes every 700 title / header
 3 rows UP and nothing below y 102 moves. Code: `build_font.py` (`BAR30_*`, `LIST_*`, `PANEL_*`, the `mb_lookup` composer,
 the wrapper's `BAR_*`), the Filter's funnel bar (`XDJ700 Filter/src/build_filter.py`, `OPTB`).
 
-The MK2's bars (main bars 0x52c default, 0x52d..0x535 for the colours, 688 x 30) are one flat colour each, so there is no
+The MK2's bars (main bars 0x52c default, 0x52d..0x535 for the colors, 688 x 30) are one flat color each, so there is no
 profile to copy. Each 700 bar keeps its own look: rows 0, 1, 2, 2, 2, 2, 3..26 of the stock bar (the grey header's rounded
 corner stays on top, row 2 fills the three added rows, rows 3.. sit at their stock screen y).
 
@@ -341,7 +341,7 @@ Every other box keeps the +2 / +3 clip extension, so the list rows (pixel-identi
 
 ### Scrolling text layer
 
-The list's scrolling text is drawn twice into an off-screen layer (surface 256 x 30, format 9, filled with the key colour F81F)
+The list's scrolling text is drawn twice into an off-screen layer (surface 256 x 30, format 9, filled with the key color F81F)
 by `FUN_08dc0118` (pr 0x08dc02b2 / 0x08dc02e8) at layer y 0, flags 0x11, with no clip rectangle (the wrapper passes such a
 call straight through). The layer is created once per marquee by `FUN_08dbfd24` (`FUN_08c2d510`, 0x08dbfeea) at SCREEN
 (node x0 + 98, node y0 + 76): the list panel's stock origin as two immediates, `add #98,r0` at 0x08dbfec8 and `add #76,r0`
@@ -516,11 +516,11 @@ word changed. verify_static allows and requires the pool word.
 
 - **`src/verify_font.py`** on the SH-4 interpreter: every patched word; the glyph and metrics handlers for each charset; the
   brackets (KS a1bc / a1bd and 0xfffa / 0xfffb) and stars; the hand-off of every other GB / KS code to the 700's handlers and
-  the widening to 2 bits; the getter; the writer per level (the MK2 table's colour for white, black, red and green text on dark
-  and light backgrounds, the blend for other colours); the clip wrapper; and the bar, panel, marquee and icon checks above.
+  the widening to 2 bits; the getter; the writer per level (the MK2 table's color for white, black, red and green text on dark
+  and light backgrounds, the blend for other colors); the clip wrapper; and the bar, panel, marquee and icon checks above.
 - **Beside a stock MK2, on the browse list:**
   - every text pixel in the same place;
-  - the MK2's exact colours (white text on the dark rows (255,255,255) / (197,198,197) / (131,133,131), black text on the
+  - the MK2's exact colors (white text on the dark rows (255,255,255) / (197,198,197) / (131,133,131), black text on the
     light panel (0,0,0) / (90,89,90) / (180,182,189)); the rest are the 700's own row graphics;
   - "Not Loaded." has the same anti-aliased pixel set as the MK2's.
 - **Other screens:** the artist list scrolled to its end (no stale descender pixels); UTILITY; font sets 0 / 6 / 1 forced at

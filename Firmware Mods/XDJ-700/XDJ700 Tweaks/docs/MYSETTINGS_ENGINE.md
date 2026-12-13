@@ -91,7 +91,7 @@ a mounted stick not yet browsed, enabled once the USB is browsed), so it takes t
   the target matrix: target None = no source record = greyed, its push a no-op).
 
 With GREY_MK2=0 no row is greyed. The PEER handling below does not depend on the knob:
-- OWN target (own USB, no browse item, rekordbox on a computer, the SHORTCUT tiles): exactly as before; colour
+- OWN target (own USB, no browse item, rekordbox on a computer, the SHORTCUT tiles): exactly as before; color
   and playhead work without a stick (wc_set / wp_set handle it).
 - PEER target that is not usable: the pick is a **silent no-op** (no write, no request post so no 15 s wait in the
   settings task, no message, popup closed by the stock tail). Usable = FUN_08cfaa94(p, s) == 1 (device state 2 and the
@@ -144,5 +144,5 @@ WAVEFORM COLOR keeps the stock setter (wc_set lives in s05, before s12, and its 
 
 WAVEFORM COLOR's sub-list reads **MONO / RGB / 3BAND** (`ms_engine.WC_OPTS`; the first entry is not the stock "BLUE"
 string). Only the text: the stick codes stay 1 / 3 / 4, so MONO is the stick's BLUE for every
-other player. The base colour of MONO is the Combined UTILITY row MONO WAVEFORM COLOR (s15h, `docs/mono_FINDINGS.md`);
+other player. The base color of MONO is the Combined UTILITY row MONO WAVEFORM COLOR (s15h, `docs/mono_FINDINGS.md`);
 MY SETTINGS does not show it. verify_myrows checks the option texts in the image.

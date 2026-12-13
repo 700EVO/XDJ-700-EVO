@@ -85,6 +85,14 @@
             callback 0x08d42af4 (argument 1) like the stock MK2's own FUN_09332b70; the old word (mutant) does not.
             MK2CORE_HOLDSYNC=0: the word on the getter, no callback.  And transplant.py's source defaults: HOLDSYNC
             '1', IDSTART '0' (both on puts every start one beat behind)
+  gridoff   the GRID offset (a GRID edit, signed ms): gc_off (the gridfix stub's callee) copies the DB record's +0x88
+            low half into the converted grid +0x14 (owned grid, buffer, cache hit; never into a refused / missing grid
+            or the 700 grid); FUN_0932af52's run above with 7 offsets: analysis +0x110 = the signed offset (exts.w at
+            0x0932b070; the extu.w mutant reads -100 as 0xff9c)
+  deck      the census of "deck context + fixed offset" sites in the copied DJcont module (deckoffs.py: MK2 / ours /
+            the 700 twin): the base-literal sites >= 0x1400 = transplant's DECK_FIX, each at the 700 twin's offset
+            (event 3 +0x1640, the grid word +0x1854 twice, the +0x1544 halfword); field-literal sites on reviewed
+            literals only; a mutant (event 3 at the MK2's +0x162c) is caught
 Prints PASS/FAIL per check and 'RESULT: n/n'.
 A symbol file that is not the compact layout fails outright."""
 import json, os, struct, sys
@@ -146,6 +154,9 @@ for i in range(18):                           # GETTRACK by position -> the "no 
 for i in range(2):                            # the GETTRACK request number 0x3fe -> 0x3fc (CONTINUE auto-advance)
     hooks.add(T.GT_REQ + i)
 hooks.add(T.LIST_SCAN_CNT)                    # the list flag scan's slot walk: mov #5 -> #2,r4
+for _site in T.DECK_FIX:                      # the deck context offsets >= 0x1400: the add #imm,r0 immediate byte
+    hooks.add(_site)
+hooks.add(T.GRID_SIGN[0])                     # the grid offset's extu.w -> exts.w (the low byte)
 _NB = ((0x09326070, 0x6583, 0x09326d5c), (0x0932910a, 0xa2d3, 0x09329752))   # literal on purpose
 for _site, _old, _tgt in _NB:                 # an unplayable next list track = no next track: two branch halfwords
     hooks.add(_site)
@@ -1886,12 +1897,14 @@ check('grid_back: a pointer into buffer 1 before any grid is there: unchanged', 
 FRAG = (0x0932b01e, 0x0932b18a)
 
 
-def af52(c, at, stop, grid):
-    """run the fragment on CPU c (the grid already in its memory) -> the context words +0x100..+0x13f"""
+def af52(c, at, stop, grid, roff=0):
+    """run the fragment on CPU c (the grid already in its memory; roff = the DB record's GRID offset word +0x88) ->
+    the context words +0x100..+0x13f"""
     c.r[15] = STACK
     rec, ctx = 0x0c800000, 0x0c810000
     c.poke32(rec + 0x78, 0x11223344)
     c.poke32(rec + 0x7c, grid)
+    c.poke32(rec + T.GRID_REC_OFF, roff & 0xffffffff)
     for o in range(0x100, 0x140, 4):
         c.poke32(ctx + o, 0xdeadbeef)
     c.r[1], c.r[4], c.r[6], c.r[7], c.r[13], c.r[14] = 0, 0xffffffff, 0x104, 0, ctx, rec
@@ -1901,24 +1914,43 @@ def af52(c, at, stop, grid):
 
 bad = []
 skip = (0x108 - 0x100) // 4
+GOFF = (0x110 - 0x100) // 4                   # analysis +0x110: the GRID offset (the MK2 reads its grid header +0x14)
+# (offset, the record word): the GRID offset in ms as the DB record carries it - a positive one, a negative one as a
+# 32-bit signed word and with only its low half set, the extremes of the .DAT's int16
+OFFS = ((0, 0), (280, 280), (-100, -100), (-100, 0xff9c), (530, 530), (32767, 32767), (-32768, -32768))
 for n, flag, first in ((1, 0, 1), (2, 1, 3), (5, 0, 4), (300, 1, 2)):
+  for off, roff in (OFFS if n == 5 else OFFS[:3]):
     g = GRig()
     src = g.grid(0x0c900000, n, 5, flag, first)
-    got = af52(g.cpu, C(FRAG[0]), C(FRAG[1]), src)
-    m2 = CPU(bytearray(fm.d))                 # the stock MK2 with its own layout of the same grid
+    got = af52(g.cpu, C(FRAG[0]), C(FRAG[1]), src, roff)
+    m2 = CPU(bytearray(fm.d))                 # the stock MK2 with its own layout of the same grid (+0x14 = the offset)
     mg = 0x0c900000
-    for k, v in enumerate((0x00140000, n, n * 20, flag, 0x00010000, 0, mg + 0x1c)):
+    for k, v in enumerate((0x00140000, n, n * 20, flag, 0x00010000, off & 0xffff, mg + 0x1c)):
         m2.poke32(mg + 4 * k, v)
     for i, e in enumerate(g.grids[src][2]):
         for k, v in enumerate(e + [0]):
             m2.poke32(mg + 0x1c + 20 * i + 4 * k, v)
     ref = af52(m2, FRAG[0], FRAG[1], mg)
-    if [x for i, x in enumerate(got) if i != skip] != [x for i, x in enumerate(ref) if i != skip] or \
-            got[skip] != GB0 or ref[skip] != mg:
-        bad.append('n %d: %s / MK2 %s' % (n, [hex(x) for x in got], [hex(x) for x in ref]))
+    # ours: the signed offset (exts.w); the stock MK2: the same halfword zero-extended (extu.w), the rest equal
+    if [x for i, x in enumerate(got) if i not in (skip, GOFF)] != [x for i, x in enumerate(ref) if i not in (skip, GOFF)] or \
+            got[skip] != GB0 or ref[skip] != mg or got[GOFF] != off & 0xffffffff or ref[GOFF] != off & 0xffff or \
+            ((g.cpu.peek32(GB0 + 0x14) & 0xffff) ^ 0x8000) - 0x8000 != off or \
+            g.cpu.peek32(src + 0x14) != g.grids[src][2][0][0]:
+        bad.append('n %d offset %d: %s / MK2 %s' % (n, off, [hex(x) for x in got], [hex(x) for x in ref]))
 check('FUN_0932af52 (MK2 code, 0x0932b01e..0x0932b18a) reads the converted grid as the stock MK2 reads its own: context '
-      '+0x100..+0x13f equal (count, flag +0xc, +0x14, entry 0, entry count-1; 4 grids; no memory: gc_own -> grid_conv\'s '
-      'buffer 0)', not bad, '; '.join(bad)[:300])
+      '+0x100..+0x13f equal (count, flag +0xc, entry 0, entry count-1; 4 grids; no memory: gc_own -> grid_conv\'s '
+      'buffer 0); the GRID offset: the DB record +0x88 -> converted grid +0x14 (gc_off) -> analysis +0x110 = the signed '
+      'offset (exts.w; the stock MK2 = the same halfword unsigned), %d offsets incl. -100 / -32768, the 700 grid '
+      'untouched' % len(OFFS), not bad, '; '.join(bad)[:300])
+# the patched halfword without the patch (mutant): -100 reads as 65436
+g = GRig()
+src = g.grid(0x0c900000, 5, 5)
+_ng = C(T.GRID_SIGN[0])
+g.cpu.wb(_ng, T.GRID_SIGN[1] & 0xff)
+g.cpu.wb(_ng + 1, T.GRID_SIGN[1] >> 8)
+_mut = af52(g.cpu, C(FRAG[0]), C(FRAG[1]), src, -100)
+check('mutant: the grid offset read back as extu.w (the MK2\'s) gives -100 as %#x (the check above catches it)' % _mut[GOFF],
+      _mut[GOFF] == 0xff9c and u16(a_out, _ng) == T.GRID_SIGN[2])
 
 # ------------------------------------------------------------------ owned grids (the slot analysis lifetime
 # fix): gc_own (the gridfix stub's callee), its sweep, gfree (the copied core's frees of a grid handle), grid_back's
@@ -1944,9 +1976,51 @@ def RAMMAP(a):
 
 # static: the hooks, the gfree sites (and no other edbfree word), the registry's place, the reference table
 stub_lit = C(0x0932af08) + 0x14
-check('owned grids: the gridfix stub calls gc_own (%#x), gc_own\'s fallback is grid_conv' % GO,
-      u32(a_out, stub_lit) == GO and u32(a_out, L['L_go_conv']) == L['grid_conv'] and
+GOF = L['gc_off']
+check('owned grids: the gridfix stub calls gc_off (%#x) -> gc_own (%#x), gc_own\'s fallback is grid_conv' % (GOF, GO),
+      u32(a_out, stub_lit) == GOF and u32(a_out, L['L_gf_own']) == GO and u16(a_out, L['L_gf_off']) == T.GRID_REC_OFF and
+      u32(a_out, L['L_go_conv']) == L['grid_conv'] and
       u32(a_out, L['L_go_malloc']) == EDBMALLOC and u32(a_out, L['L_go_free']) == EDBFREE)
+
+
+def gf_run(g, grid, roff, rec=0x0c800000):
+    """gc_off as the stub calls it (r4 = the 700 grid, r14 = the DB record with its GRID offset word) -> (r0, regs
+    kept, r4 back, the writes)"""
+    c = g.cpu
+    c.poke32(rec + T.GRID_REC_OFF, roff & 0xffffffff)
+    for r_ in (1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13):
+        c.r[r_] = 0x3000 + r_
+    c.r[14] = rec
+    c.r[15] = STACK
+    n0 = len(c.writes)
+    v = c.call(GOF, (grid,), max_steps=3000000)
+    return v, all(c.r[r_] == 0x3000 + r_ for r_ in (1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13)) and c.r[14] == rec, \
+        c.r[4] == grid, c.writes[n0:]
+
+
+# gc_off on the interpreter: a converted grid gets the record's offset in its header +0x14 (also on a cache hit, a
+# second record's offset), the 700 grid and the record are never written; a refused grid (count 0) and no grid come
+# back unchanged with nothing written into them
+bad = []
+g = GRig()
+src = g.grid(0x0c900000, 5, 5)
+img0 = [g.cpu.peek32(src + 4 * k) for k in range(5 + 4 * 5)]
+for roff, want in ((-100, 0xff9c), (280, 280), (0xff9c, 0xff9c), (0, 0)):
+    v, kept, r4b, wr = gf_run(g, src, roff)
+    if v != GB0 or not kept or not r4b or g.cpu.peek32(GB0 + 0x14) & 0xffff != want or \
+            any(src <= a < src + 4 * len(img0) or 0x0c800000 <= a < 0x0c800100 for a, n_, x in wr):
+        bad.append('offset %#x: r0 %#x kept %s r4 %s +0x14 %#x' % (roff, v, kept, r4b, g.cpu.peek32(GB0 + 0x14)))
+z = g.grid(0x0c980000, 0, 7)
+v, kept, r4b, wr = gf_run(g, z, 0x1234)
+if v != z or not kept or not r4b or any(z <= a < z + 0x20 for a, n_, x in wr):
+    bad.append('count 0: r0 %#x, writes %s' % (v, [(hex(a), x) for a, n_, x in wr if z <= a < z + 0x20]))
+v, kept, r4b, wr = gf_run(g, 0, 0x1234)
+if v != 0 or not kept or any(a < 0x100 for a, n_, x in wr):
+    bad.append('no grid: r0 %#x' % v)
+check('gc_off: the DB record\'s GRID offset (+%#x, low half) -> the converted grid +0x14 (4 offsets incl. -100 as a '
+      'word and as a halfword, a cache hit included), r0 = the converted grid, r1..r3 / r6..r14 kept, r4 = the 700 grid; '
+      'the 700 grid / record never written; count 0 / no grid: back unchanged, nothing written' % T.GRID_REC_OFF,
+      not bad and [g.cpu.peek32(src + 4 * k) for k in range(len(img0))] == img0, bad)
 ef = {w['pool']: u32(a_out, C(w['pool'])) for w in words if w['cls'] == 'ext' and w['a'] == T.EDBFREE_MK2}
 gf_sites = sorted(p for p, v in ef.items() if v == GFR)
 gfa_sites = sorted(p for p, v in ef.items() if v == GFA)
@@ -3612,5 +3686,53 @@ _tdef = {k: _re.findall(r"""os\.environ\.get\(\s*['"]%s['"]\s*,\s*['"]([^'"]*)['
 check('holdsync / idstart defaults in transplant.py: MK2CORE_HOLDSYNC %s, MK2CORE_IDSTART %s (want 1 / 0: the deck\'s sync '
       'hold places the copy, the MK2\'s start wait - T4-10d)' % (_tdef['MK2CORE_HOLDSYNC'], _tdef['MK2CORE_IDSTART']),
       _tdef == {'MK2CORE_HOLDSYNC': ['1'], 'MK2CORE_IDSTART': ['0']}, _tdef)
+# ------------------------------------------------------------------ deck / link context offsets (deckoffs.py)
+# The census of every "deck context + fixed offset" access in the copied DJcont module (MK2 / ours / the 700 twin).
+# Sites built on the context's base literal with an offset >= 0x1400 (where the layouts differ): exactly transplant's
+# DECK_FIX sites, each now at the 700 twin's offset.  Sites built on a field literal (relocated by the literal map, the
+# offset after it unchanged): only the reviewed literals, and differing from the 700 twin only at the list flag scan
+# (LIST_SCAN: the deck's own record 0x0a8be400, deliberately).
+import deckoffs, pairing
+_pairs, _votes = pairing.load(f7, fm)
+DECK_ACCESS = {0x0931276e: 0x09312770, 0x093131d6: 0x093131de, 0x0933c054: 0x0933c058, 0x09343194: 0x09343198}
+FIELD_LITS = {0x15f0: 'the deck list record 0x0c7a46ec -> 0x0a8be400 (manual.MANUAL_GLOB)',
+              0x1518: 'the 9 player slots 0x0c7a4614 (private RAM, slot9)',
+              0x187c: 'the deck grid word 0x0c7a4978 -> 0x0a8be650'}
+FIELD_TWIN_DIFF = {0x09313054, 0x0931305c}        # the list flag scan (transplant LIST_SCAN)
+
+
+def deck_census(img):
+    rows = deckoffs.census(fm, f7, _pairs, img, C)
+    base = {r['mk2_pc']: r for r in rows if r['lit'] == 0}
+    field = [r for r in rows if r['lit'] != 0]
+    return rows, base, field
+
+
+_rows, _base, _field = deck_census(a_out)
+_bad = []
+if set(_base) != set(DECK_ACCESS.values()):
+    _bad.append('base sites %s' % sorted(hex(x) for x in _base))
+for _site, _acc in DECK_ACCESS.items():
+    r = _base.get(_acc)
+    _pat, _tpat = T.DECK_FIX[_site][2], T.DECK_FIX[_site][6]      # (their last entries: the access, MK2 / 700 twin)
+    if r is None or r['ours'] != r['twin'] or _pat[-1][0] != _acc or r['twin_pc'] != _tpat[-1][0] or \
+            r['mk2'] == r['ours'] or r['copy_pc'] != C(_acc):
+        _bad.append('%#x: %s' % (_acc, r))
+for r in _field:
+    if r['lit'] not in FIELD_LITS or (r['twin'] is not None and r['ours'] != r['twin'] and
+                                       r['mk2_pc'] not in FIELD_TWIN_DIFF) or r['mk2'] is None:
+        _bad.append('field site %#x lit %s: %s' % (r['mk2_pc'], r['lit'] and hex(r['lit']), r))
+print('    deck context census: %s' % '; '.join('%#x +%#x->+%#x (700 +%#x)' % (
+    r['mk2_pc'], r['mk2'], r['ours'], r['twin']) for r in _base.values()))
+check('deck context census: %d base-literal sites with an offset >= 0x1400 = the DECK_FIX sites, each at the 700 '
+      'twin\'s offset (+0x14b8 -> +0x1544, +0x162c -> +0x1640, 2 x +0x187c -> +0x1854); %d field-literal sites on the '
+      'reviewed literals only, = the 700 twin but the list flag scan' % (len(_base), len(_field)), not _bad, _bad[:4])
+# mutant: the event-3 site back at the MK2's add #44 -> the census finds it (ours +0x162c, the 700 twin +0x1640)
+_m = bytearray(a_out)
+struct.pack_into('<H', _m, C(0x093131d6) - B, T.DECK_FIX[0x093131d6][0])
+_mb = deck_census(bytes(_m))[1].get(0x093131de)
+check('mutant: event 3 back at add #44 -> the census reports ours +0x162c against the 700 twin +0x1640',
+      _mb is not None and _mb['ours'] == 0x162c and _mb['twin'] == 0x1640)
+
 print('RESULT: %d/%d' % (sum(res), len(res)))
 sys.exit(0 if all(res) else 1)

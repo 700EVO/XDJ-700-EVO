@@ -1,4 +1,4 @@
-# XDJ-700 2.0 EVO Firmware 1.0.1
+# XDJ-700 2.0 EVO Firmware 1.0.2
 
 **[Open the firmware builder](https://700evo.github.io/XDJ-700-EVO/)** · **[Support this project on Ko-fi](https://ko-fi.com/700evo)**
 
@@ -18,10 +18,10 @@ The player's start-up screen reads "Ver 2.0 EVO".
 - Single-beat jump arrows on the main playback screen.
 - BEAT JUMP pads in the PERFORM screen, on two pages: 1, 2 and 4 beats, or 8, 16 and 32 beats.
 
-### Waveform colours: MONO, RGB and 3Band
-- The three waveform colour modes of the XDJ-1000MK2 and the CDJ-3000.
-- The stock BLUE waveform becomes MONO, with a choice of colours.
-- Pick a fixed colour from the list, or follow the background colour of the USB stick.
+### Waveform colors: MONO, RGB and 3Band
+- The three waveform color modes of the XDJ-1000MK2 and the CDJ-3000.
+- The stock BLUE waveform becomes MONO, with a choice of colors.
+- Pick a fixed color from the list, or follow the background color of the USB stick.
 - The setting loads correctly from a rekordbox USB stick (DEVSETTING.DAT), over LINK and so on.
 
 ### Key Shift
@@ -32,10 +32,10 @@ The player's start-up screen reads "Ver 2.0 EVO".
 
 ### 8 instant hot cues
 - Hot cues A to H on 2 banks of 4 pads (A-D and E-H), with the XDJ-1000MK2 workflow: one combined DELETE/CALL
-  button (long press to delete).
+  button (tap for DELETE, hold for half a second for CALL).
 - Gated hot cues (GATE CUE).
 - A full port of the XDJ-1000MK2's playback engine, including its 8 hot cue system.
-- Hot cue colours and XDJ-1000MK2-style hot cue flags on the overview waveform.
+- Hot cue colors and XDJ-1000MK2-style hot cue flags on the overview waveform.
 - The DSP memory has been reworked so all 8 hot cues are truly preloaded, for instant jumps.
 
 ### TRACK FILTER
@@ -47,8 +47,8 @@ Long press the rekordbox source button to open it. It holds:
 - PHASE METER type (TYPE 1 / TYPE 2)
 - HOT CUE AUTO LOAD
 - QUANTIZE beat value
-- MY SETTINGS load
-- Waveform colour
+- MY SETTINGS load / save
+- Waveform color
 - Playhead position
 
 ### FLAC playback
@@ -60,6 +60,7 @@ Long press the rekordbox source button to open it. It holds:
 ### Tweaks
 - PHASE METER: 2 types.
 - QUANTIZE beat value: 1/8, 1/4, 1/2 or 1 beat.
+- BPM with two decimals: tap the BPM box to switch it on or off. While it is on, the tempo fader moves in finer steps.
 - Waveform playhead position: LEFT or CENTER.
 - Adjustable vinyl brake length.
 - The XDJ-1000MK2's anti-aliased font throughout the system.
@@ -74,10 +75,27 @@ Long press the rekordbox source button to open it. It holds:
 | ![8 hot cues](docs/screenshots/12_perform_hot_cues_A-D.png) | ![Key Shift](docs/screenshots/17_key_shift.png) |
 | ![SHORTCUT screen](docs/screenshots/11_shortcut_screen.png) | ![TRACK FILTER](docs/screenshots/27_track_filter_bpm_key.png) |
 
-All 32 screenshots with captions: [`docs/screenshots/`](docs/screenshots/README.md).
+All 35 screenshots with captions: [`docs/screenshots/`](docs/screenshots/README.md).
+
+User manual: [`docs/manual/`](docs/manual/), PDF on the [releases page](https://github.com/700EVO/XDJ-700-EVO/releases)
+(`XDJ-700_2.0_EVO_Firmware_User_Manual.pdf`).
 
 ## Changes
 
+- **1.0.2** (2026-12-13):
+  - Bugfixes:
+    - Playback engine: the player would freeze when loading a track with an Active Loop.
+    - Beat grid editing: the new grid no longer snaps back when you stop turning, and edits are saved correctly.
+    - CDJ mode pause: no more high-pitched tone while paused with MASTER TEMPO turned on.
+    - Minor PHASE METER TYPE 2 and BPM display fixes.
+  - Features & improvements:
+    - BEAT JUMP: the pads and the 1-beat arrows are dimmed while that jump is not possible yet, for example while
+      buffering or when the jump is out of range.
+    - Small visual fix: the rekordbox / LINK / USB buttons now line up with the title bar.
+    - BPM with two decimals: tap the BPM box to switch it on or off. One-decimal mode works exactly as stock, with the
+      original 0.02 %, 0.05 % and 0.5 % steps, depending on the pitch range. In two-decimal mode, the full resolution
+      of the pitch fader is used.
+    - Roughly 70 % more efficient detail waveform rendering.
 - **1.0.1** (2026-12-07): PHASE METER TYPE 2: the master row's bar spacing now follows the master's tempo
   (its BPM x pitch, as on the XDJ-1000MK2). Before, a pitched master's red bar ticks ran apart from your own
   towards the edges of the meter.
@@ -113,7 +131,7 @@ If you like what you see and if you want to support further development of this 
    | `XDJ1KMK2.UPD` | XDJ-1000MK2 1.45 | `6fd2a5002b297b86fb8a5931d3debf1b607ff6abaf9d49cd737d3a530002dbcd` |
 
 3. Press Build. The page runs entirely in your browser: the files you pick are never uploaded, and it works offline. It offers `XDJ700M.UPD` only when the result has
-   the expected checksum, sha256 `6262bcf1d3729a88c6d1c9413d83a1fa2ea79fc9bb526e305ccd37aab75caa58`.
+   the expected checksum, sha256 `4fec765636823d83ed7c35464c7494fe47ca3e9dc7455acc62929b97288e387b`.
 
 You can also build the same file from this source (see [Building from source](#building-from-source)).
 
@@ -145,8 +163,12 @@ and `46aaaed98179157c523cd2797ecd3223862387a8baec21c9d4dffba87a1237df`) and refu
 ### Tools
 - macOS or Linux with `zsh`, a C compiler (`cc`).
 - Python 3 with Pillow and capstone (`PY=/path/to/python`, default `python3`).
-- SH cross toolchain `sh-elf-gcc` / binutils (`SH_TC`, default `~/Development/sh2a-toolchain/bin`).
-- TI C6x toolchain (`C6X_TC`, default `~/Development/c6x-toolchain/bin`).
+- The two cross toolchains ship in `tools/toolchain/` as macOS Apple silicon binaries: `sh-elf` (binutils 2.43 +
+  GCC 14.2.0, the SH-4 code) and `tic6x-elf` (binutils 2.42 + GCC 13.3.0, the C674x DSP code). The build finds them
+  by itself. To use another toolchain, set `SH_TC` / `C6X_TC` to its `bin` folder.
+  On Linux (or an Intel Mac), build them once with `tools/toolchain/build_toolchain.sh all <folder>` and set `SH_TC` /
+  `C6X_TC` to `<folder>/sh-elf/bin` / `<folder>/tic6x-elf/bin` (see `tools/toolchain/README.md`).
+  Downloaded the repository as a zip on macOS? Run `xattr -dr com.apple.quarantine tools/toolchain` once first.
 - `lib/bin/build.sh` (run by `build.sh`) compiles the two build helpers: `lzss_enc` from `lzss_enc.c` and `c6xdis_raw`
   from `c6xdis_raw.c` + the cdj-nxs2 emulator's C66x decoder shipped in `lib/third_party/cdj-nxs2-c6x/`.
 
@@ -160,14 +182,15 @@ compares its hashes with `EXPECTED.sha256`. A whole build takes about two hours 
 The result:
 
 - `out/XDJ700M.UPD`
-  sha256 `6262bcf1d3729a88c6d1c9413d83a1fa2ea79fc9bb526e305ccd37aab75caa58`
+  sha256 `4fec765636823d83ed7c35464c7494fe47ca3e9dc7455acc62929b97288e387b`
 - the app inside it: `out/xdj700_app.bin`
-  sha256 `d62e15c5ce55b9f2908ca6df28d36d2f7a88283fdd0e1273fb077dfb58b93d9d`
+  sha256 `45091b4fad11ac5ee07d45ebc49f10483b3549c50d0044b871b1ea2153c2ee3e`
 
 If your hashes differ, do not install the file.
 
 ### Layout
-- `tools/` - `extract.py` (UPD -> MAIN apps), `lzss.py`, `parse_upd.py`
+- `tools/` - `extract.py` (UPD -> MAIN apps), `lzss.py`, `parse_upd.py`; `toolchain/` - the two cross toolchains,
+  their build script `build_toolchain.sh`, `SOURCES.txt` and licences
 - `Firmware Mods/XDJ-700/` - one folder per mod project, `lib/` (shared assembler, interpreter, packers), and
   `XDJ700 Combined/` (the build that chains them: `make.sh`, checks in `src/`)
 - `XDJ700 DSP mod .../tools/cg/cg*.recipe.gz` - static call-graph recipes (function bounds, callees, literal sites);
@@ -181,9 +204,13 @@ If your hashes differ, do not install the file.
   `feat/*.webp` are the page's feature cutouts, cut from `docs/screenshots/` by `make_feat.py` (needs Pillow; rerun only
   when a screenshot changes)
 - `docs/screenshots/` - the feature screenshots (emulator, 800 x 480) and their captions
-- `THIRD_PARTY/` - the third-party licences and credits (libFLAC, Ruby, cdj-nxs2 C66x decoder, binutils tables)
+- `docs/manual/` - the user manual source (`manual.html`, `manual.css`, images from `docs/screenshots/`); `make_manual.py`
+  (Python 3 + Pillow + Google Chrome) prints it to `out/manual/XDJ-700_2.0_EVO_Firmware_User_Manual.pdf`
+- `THIRD_PARTY/` - the third-party licences and credits (libFLAC, Ruby, cdj-nxs2 C66x decoder, binutils tables, GNU
+  toolchains)
 
 ## Licence
 `LICENSE` - GNU General Public License v3; the author's own code is GPL-3.0-or-later. Third-party parts keep their
 own licences (`THIRD_PARTY/README.md`: libFLAC BSD-3-Clause, Ruby's 3BAND art, the cdj-nxs2 C66x decoder
-GPL-2.0-or-later with GNU binutils tables GPL-3.0-or-later).
+GPL-2.0-or-later with GNU binutils tables GPL-3.0-or-later, the GNU cross toolchains in `tools/toolchain/`
+GPL-3.0-or-later with libgcc under the GCC Runtime Library Exception).

@@ -3,12 +3,16 @@
 1. the diff: only the three chain words, node 56's descriptor fields and the cave pieces it allocated differ (the image
    does not grow; the unpack slot is RAM above it);
 2. the images: every stream chain (the base, then deltas) decodes (Python) to a 536 x 53 image whose two buttons are opaque, the middle transparent,
-   and the records say so; the lookup (sh4emu, entered as the stock enters it) unpacks each id into our slot;
+   and the records say so; the five greyed ids use their image's streams and the lookup dims their greyed button(s) to a
+   third per channel ((c + 1) // 3, the key kept), the other button as it is; the lookup (sh4emu, entered as the stock
+   enters it) unpacks each id into our slot, the greyed ones dimmed;
 3. ma_touch on sh4emu: a touch in the left / right button on the main screen takes the region and sets BeatJumpRev1 /
    BeatJumpFwd1, a held one keeps setting it without calling on, releases / other places / other screens go on with
    the arguments intact;
-4. ma_ui on sh4emu: the previous refresh first; build_range's refresh_jtab with r4 = 1 every time; node 56 set to the
-   image for the pressed button only when it differs; nothing more without a screen object;
+4. ma_ui on sh4emu: the previous refresh first; build_range's refresh_jtab with r4 = 1 every time; with a track, the
+   beats buffered back / forward from build_range's bj_avail(1 / 0), a button greyed when its 1-beat count is more; node
+   56 set to the image for the pressed / greyed buttons only when it differs, the choice in SEL_A; no track: no
+   bj_avail and no grey; nothing more without a screen object;
 5. the connector line node 56 drew in the stock (0x16b: 1 x 17 px of 0x6c33 at screen x 748,
    y 211..227): the full lookup (the stock entry, nothing stubbed) gives each of the right CUE/LOOP CALL arrow's six ids
    as 72 x 78 = the input app's own arrow pixels with the stock 0x16b's 72 x 25 rows below, so that line lands on the
@@ -35,7 +39,21 @@ def check(c, m):
 u32 = lambda d, a: struct.unpack_from('<I', d, a - B)[0]
 W, H = S['IMG_WH']
 FIRST, CMAX = S['FIRST_A'], S['CMAX_A']
-check(CMAX - FIRST == 3, 'three images')
+check(CMAX - FIRST == 8 and S['LOOKS_A'] == [[0, 0], [1, 0], [0, 1], [2, 0], [2, 1], [0, 2], [1, 2], [2, 2]], 'eight images')
+STREAM_OF, DIM_OF = S['STREAM_OF_A'], S['DIM_OF_A']
+RIGHT_IX = S['ARROWS']['right'][0] - S['ARROWS']['left'][0]
+REC_W = S['ARROWS']['left'][2]
+
+
+def dim(px, which):
+    px = list(px)
+    for y in range(H):
+        for x in list(range(REC_W) if which & 1 else []) + list(range(RIGHT_IX, W) if which & 2 else []):
+            v = px[y * W + x]
+            if v != 0xf81f:
+                px[y * W + x] = ((v >> 11) + 1) // 3 << 11 | (((v >> 5) & 63) + 1) // 3 << 5 | ((v & 31) + 1) // 3
+    return px
+
 
 # 1 the diff
 allowed = set()
@@ -64,7 +82,7 @@ for i in range(CMAX - FIRST):
     while u32(O, lst + 4 * len(chain)):
         chain.append(u32(O, lst + 4 * len(chain)))
     want = []
-    k, b = i, S['BASE_OF'][i]
+    k, b = STREAM_OF[i], S['BASE_OF'][STREAM_OF[i]]
     while True:
         want.insert(0, S['STREAMS_A'][k])
         if b is None: break
@@ -73,7 +91,7 @@ for i in range(CMAX - FIRST):
     px = None
     for st in chain:
         px = img_lz.decode(O[st - B:st - B + img_lz.stream_len(O, st - B)], W * H, base=px)
-    decoded.append(px)
+    decoded.append(dim(px, DIM_OF[i]))
     rec = S['EXTDIR_A'] + 44 * i
     check(struct.unpack_from('<HH', O, rec - B + 4) == (W, H) and O[rec - B + 24] == 2 and
           u32(O, rec + 32) == S['SLOT_A'] - 0x08100000, 'image %d record' % i)
@@ -81,6 +99,19 @@ for i in range(CMAX - FIRST):
     lb = all(px[y * W + x] != 0xf81f for y in range(1, H - 1) for x in range(LX + 24, LX + BW, 6))
     rb = all(px[y * W + x] != 0xf81f for y in range(1, H - 1) for x in range(RX, RX + BW - 24, 6))
     check(mid and lb and rb, 'image %d: buttons opaque, middle transparent' % i)
+check(len(set(map(tuple, decoded))) == 8, 'the eight images differ')
+L_ = lambda px: [px[y * W + x] for y in range(H) for x in range(REC_W)]
+R_ = lambda px: [px[y * W + x] for y in range(H) for x in range(RIGHT_IX, W)]
+for i in range(8):
+    l, r = S['LOOKS_A'][i]
+    wl = L_(dim(decoded[0], 1)) if l == 2 else L_(decoded[l])
+    wr = R_(dim(decoded[0], 2)) if r == 2 else R_(decoded[2 if r else 0])
+    check(L_(decoded[i]) == wl and R_(decoded[i]) == wr, 'image %d %s: each button its own look (greyed = normal at a third)' % (i, (l, r)))
+g = R_(decoded[5]); n = R_(decoded[0])
+check(sum(1 for a, b in zip(g, n) if a != 0xf81f) > 2000 and max((v >> 11) for v in g if v != 0xf81f) <= 11,
+      'a greyed button: dark (red at most 11 of 31)')
+check([i for i in range(9) if i != 4 and S['SELTAB_A'][i] != S['LOOKS_A'].index([i % 3, i // 3])] == [],
+      'the selection table: [left + 3 x right] -> the image with those looks')
 check(decoded[1] != decoded[0] and decoded[2] != decoded[0] and decoded[1] != decoded[2], 'the lit variants differ')
 check(decoded[1][:W * H // 2].count(0xf81f) == decoded[0][:W * H // 2].count(0xf81f), 'lit left: same shape')
 side = lambda px, left: [px[y * W + x] for y in range(H) for x in (range(0, W // 2) if left else range(W // 2, W))]
@@ -138,12 +169,20 @@ check(lg == [(0, LSX + 30, 130, RAW)], 'the release: on (the stock resets the re
 
 # 4 ma_ui
 GETNODE, SETIMAGE = 0x08db57b4, 0x08db580a
-def ui(region, cur_img, screen=0x0b206838):
+def ui(region, cur_img, screen=0x0b206838, track=3, back=40, fwd=40):
     c = CPU(bytearray(O))
     log = []
     node = 0x0b20700c
     c.stubs[S['UI_PREV_A']] = lambda cpu_: log.append('prev')
     c.stubs[S['refresh_jtab']] = lambda cpu_: log.append(('jtab', cpu_.r[4]))
+    def avail(cpu_):
+        log.append(('avail', cpu_.r[4])); cpu_.r[0] = (back if cpu_.r[4] == 1 else fwd) & 0xffffffff
+    c.stubs[S['bj_avail']] = avail
+    c.poke32(S['PSTATE'], track)
+    jt = 0xa0000000 | S['JTAB']
+    for k, (n, d) in enumerate(((1, 1), (1, 0))):
+        c.poke32(jt + 8 + 8 * k, n); c.poke32(jt + 12 + 8 * k, d)
+    c.poke32(S['SEL_A'], 0x77)
     c.poke32(S['RANGE_PREV'], 0x55); c.poke32(S['JT_CUR'], 0x66)
     def getnode(cpu_):
         log.append(('getnode', cpu_.r[4], cpu_.r[5])); cpu_.r[0] = node
@@ -156,15 +195,30 @@ def ui(region, cur_img, screen=0x0b206838):
     c.call(S['ma_ui'], max_steps=800)
     keep = all(c.r[i] == 0x1000 + i for i in range(8, 15))
     check(c.peek32(S['RANGE_PREV']) == 0x55 and c.peek32(S['JT_CUR']) == 0x66, "ma_ui: build_range's own words untouched (the table is its refresh_jtab's)")
+    if screen:
+        check(c.peek32(S['SEL_A']) == (log[-1][3] if log[-1][0] == 'setimage' else cur_img) - FIRST, 'SEL_A = the image shown')
     return log, keep
 
 SCR, N = 0x0b206838, S['MAIN_NODE']
+AV = [('avail', 1), ('avail', 0)]
 for region, want in ((0x1e, 0), (S['REG_L'], 1), (S['REG_R'], 2), (0x1d, 0), (0x29, 0)):
     lg, keep = ui(region, 0x16b)
-    check(lg == ['prev', ('jtab', 1), ('getnode', SCR, N), ('setimage', SCR, N, FIRST + want)] and keep,
+    check(lg == ['prev', ('jtab', 1)] + AV + [('getnode', SCR, N), ('setimage', SCR, N, FIRST + want)] and keep,
           'region %#x: refresh_jtab(1), SetImage %d: %s' % (region, FIRST + want, lg))
     lg, keep = ui(region, FIRST + want)
-    check(lg == ['prev', ('jtab', 1), ('getnode', SCR, N)] and keep, 'region %#x: already right, no SetImage' % region)
+    check(lg == ['prev', ('jtab', 1)] + AV + [('getnode', SCR, N)] and keep, 'region %#x: already right, no SetImage' % region)
+    lg, keep = ui(region, 0x16b, track=0, back=0, fwd=0)
+    check(lg == ['prev', ('jtab', 1), ('getnode', SCR, N), ('setimage', SCR, N, FIRST + want)] and keep,
+          'region %#x, no track: no bj_avail, no grey' % region)
+# the grey: (region, back, forward) -> (left look, right look); a count of 1 needs 1 beat buffered
+LK = [tuple(v) for v in S['LOOKS_A']]
+for region, back, fwd, want in ((0x1e, 0, 40, (2, 0)), (0x1e, 40, 0, (0, 2)), (0x1e, 0, 0, (2, 2)), (0x1e, 1, 1, (0, 0)),
+                                (S['REG_L'], 0, 5, (2, 0)), (S['REG_L'], 5, 0, (1, 2)), (S['REG_L'], 0, 0, (2, 2)),
+                                (S['REG_R'], 0, 5, (2, 1)), (S['REG_R'], 5, 0, (0, 2)), (S['REG_R'], 0, 0, (2, 2)),
+                                (0x1e, -3, 40, (2, 0)), (0x1e, 40, -1, (0, 2))):
+    lg, keep = ui(region, 0x16b, back=back, fwd=fwd)
+    check(lg == ['prev', ('jtab', 1)] + AV + [('getnode', SCR, N), ('setimage', SCR, N, FIRST + LK.index(want))] and keep,
+          'region %#x, %d back / %d forward buffered: looks %s: %s' % (region, back, fwd, want, lg))
 lg, keep = ui(0x1e, 0x16b, screen=0)
 check(lg == ['prev', ('jtab', 1)] and keep, 'no screen object: the previous refresh and the table only')
 

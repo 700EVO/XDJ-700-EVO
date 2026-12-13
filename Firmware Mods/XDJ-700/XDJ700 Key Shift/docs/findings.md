@@ -6,16 +6,16 @@ Stage 1 (the GUI) and stage 2 (the pitch shift on the 700's own DSP program, `do
 the Combined build as stages 19b / 19c (full, no8hc) and 19b / 24 (the 8 Hot Cue Preload builds dsp / dspcpu). Key
 Shift behaves as on the CDJ-3000: it is independent of MASTER TEMPO (below).
 
-### 2026-11-20: the title key greyed off key, the shift amount behind it, the key from the pitch fader only
+### The title key greyed off key, the shift amount behind it, the key from the pitch fader only
 
 Design: the title's key is greyed (like the menu bar titles in the background) when it is not perfectly on key, instead
 of an arrow mark; the key sits back at its original x position; the amount of semitones shifted is shown behind it
 ("(+2)", "(-3)", no space inside the brackets). The key follows the pitch fader only, not a jog bend.
 
-**How the stock greys the title** (RE, stock 1.15, unchanged in s19 and dspcpu): every title model entry has a **colour
+**How the stock greys the title** (RE, stock 1.15, unchanged in s19 and dspcpu): every title model entry has a **color
 index at +0x10** (word). The title bar's text setter **FUN_08db7c4a** (node, index, line, entry, alt) reads it (`mov.l
-@(16,r6),r5` at 0x08db7c98; >= 12 = none), looks it up in the colour table **0x0e734870** (12 x {normal, alt} ARGB:
-0 white 0xffffffff, **1 grey 0xff808080**, 2 green, ...) and stores the colour into the text node's +0x28, then sets the
+@(16,r6),r5` at 0x08db7c98; >= 12 = none), looks it up in the color table **0x0e734870** (12 x {normal, alt} ARGB:
+0 white 0xffffffff, **1 grey 0xff808080**, 2 green, ...) and stores the color into the text node's +0x28, then sets the
 text (vtable +0x48 / +0x3c: FUN_08d2354a / FUN_08d234fe) and SetVisible(1) (FUN_08d21514) - each marks the node's
 kind-0x14 ancestor for a redraw (+0x58 = 1), on every call. When another screen is on top (MENU ...), the model header
 byte 0x0ba39a60 has bit 3 set (FUN_08db15e0: context +0x10 != 0) and FUN_08db7c4a takes **index 1 for line 0** (`mov
@@ -23,14 +23,14 @@ byte 0x0ba39a60 has bit 3 set (FUN_08db15e0: context +0x10 != 0) and FUN_08db7c4
 FUN_08dc1426 for the title (line 0, node 2, x 42) and the key (line 1, node 1, entry 0, alt 0, x 0x23b; with bit 3 set
 the key line is hidden instead). The UI copies the whole model every frame (FUN_08db45fc: a 0x226c B struct copy
 0x0ba34f2c -> 0x0ba39a60 at 0x08db4628, so header + both lines). The entry's +0x16 halfword is the icon word's upper
-half, not the colour.
+half, not the color.
 
 **Mechanism used:** ks_title, after the copy, on the main screen with a key read, writes index **1** into the key
-entry's colour word **0x0ba3abd0** (DISP + 0x110c + 0x10, `KEY_COL`, `GREY_IX`) when the key is off key (MASTER TEMPO
+entry's color word **0x0ba3abd0** (DISP + 0x110c + 0x10, `KEY_COL`, `GREY_IX`) when the key is off key (MASTER TEMPO
 off and the fader outside the on-key window, KS_ONKEY_PCT); on key the word stays as the copy wrote it (white). So the
-key is drawn in exactly the stock's greyed-title colour 0xff808080, through the same setter, and the MK2 font stage
-(Combined 15) draws that grey on the coloured bar with the MK2's tinted rows 13..20, as it draws the greyed title. The
-shift amount is in the same text node: one colour, grey with the key off key, white on key (the stock has one colour
+key is drawn in exactly the stock's greyed-title color 0xff808080, through the same setter, and the MK2 font stage
+(Combined 15) draws that grey on the colored bar with the MK2's tinted rows 13..20, as it draws the greyed title. The
+shift amount is in the same text node: one color, grey with the key off key, white on key (the stock has one color
 per text node).
 
 **The text:** no mark in front of the key; the key is at the stock's place (pen x 670, ink 671 for "Dbm" - the MK2's
@@ -49,7 +49,7 @@ FADER_BENT = FADER_TEMPO +- the jog's bend ((v - 50) x 8 in 0.01 %, clamped to t
 0x08d45c66..). **ks_fader reads FADER_TEMPO 0x0b6c4088**: the pitch fader's tempo as applied (the fader handler
 FUN_08d49e68: TEMPO RANGE scaled and clamped, 0 with 0x0b6c4300 set; written at 0x08d4a4b8 / 0x08d4a1a4; the stock's
 getter FUN_08d4d3cc returns it). Without the jog the tempo setting equals it. FADER_TEMPO does not depend on the deck
-state, so the title key keeps following the fader while paused (see 2026-11-09). The KEY SHIFT row follows the same
+state, so the title key keeps following the fader while paused (see "The title's key on PAUSE"). The KEY SHIFT row follows the same
 total; stage 2 (DSP) is not affected. The MK2 has no key shift; the CDJ-3000 notes say only "greyed iff the cents
 deviation != 0", not whether a jog bend counts.
 
@@ -57,41 +57,41 @@ deviation != 0", not whether a jog bend counts.
 BPM helper FUN_08d36f60 takes when 0x0b6c4010 == 1) while FADER_TEMPO / the tempo setting keep the fader: the title
 follows the fader there.
 
-* Build asserts (input app): the setter's colour field / forced index / table pointer, the table's white and grey, the
+* Build asserts (input app): the setter's color field / forced index / table pointer, the table's white and grey, the
   main refresh's key-line call with entry 0, the whole-model copy, both tempo-setting writers and the bend / jog flag /
   fader-handler / getter pool words.
-* verify_keyshift.py covers: no mark, every shift -12..+12 x 4 keys (both notations) in the format, KEY_LEN, the colour
+* verify_keyshift.py covers: no mark, every shift -12..+12 x 4 keys (both notations) in the format, KEY_LEN, the color
   word (grey off key, the copy's index kept on key - a stub copy writes one each frame, untouched on other screens /
-  frames without a title), jog bends of -8 / -0.6 / +0.6 / +8 / +42 % on 13 fader cases changing neither text, colour
+  frames without a title), jog bends of -8 / -0.6 / +0.6 / +8 / +42 % on 13 fader cases changing neither text, color
   nor the total, the same amount on the fader doing so, and ks_fader over 3199 fader settings with the tempo setting
   holding bends.
 
-### 2026-11-14: the SHIFT label in the row labels' face
+### The SHIFT label in the row labels' face
 
 The KEY SHIFT view's "SHIFT" row label is drawn in the stock row labels' own face (HOT CUE, BEAT LOOP), not the top
 bar's 9-row secondary font (1 px stems, mostly (98, 117, 139), 1 px taller than the 8-row labels).
 `ks_art.label()` draws it with `row_label_glyphs` / `row_label_word`: 8 rows on HOT CUE's text rows (27..34 of 0x170 =
 screen y 259..266), ending at HOT CUE's right edge (column 57), one empty column between the letters, every pixel one
-of HOT CUE's 14 text colours (the label colour (106, 133, 156) with its darker edge steps); the connector line (0x170
+of HOT CUE's 14 text colors (the label color (106, 133, 156) with its darker edge steps); the connector line (0x170
 columns 64..95) unchanged.
 The face exists only in four stock images: 0x170 HOT CUE, 0x16d BEAT JUMP, 0x16e BEAT LOOP, 0x16f CUE/LOOP CALL
 (found by searching every image with 20+ pixels of 0x6c33, and every image with an 8-row ink band). So:
 * H and T: HOT CUE's own pixels (columns 14..19 and 28..34);
 * F: HOT CUE's E (columns 52..57) without its bottom bar (rows 6..7 = the stem, as row 5);
-* I: H's left stem (2 px: the label colour + the face's edge step);
+* I: H's left stem (2 px: the label color + the face's edge step);
 * S: no row label has one - built from HOT CUE's C (columns 37..43): its rows 0..2 for the upper bowl, the same C turned
   half round for rows 5..7, and the middle stroke (rows 3..4) of the S of "SINGLE" (0x281, the same 8-row size and 2-px
-  stems, white) mapped to the nearest label colours.
+  stems, white) mapped to the nearest label colors.
 `verify_keyshift.py` section 9 checks all of this against the input app's own 0x170.
 
-### 2026-11-07 (afternoon): the CDJ-3000 behaviour
+### The CDJ-3000 behaviour
 
 Key Shift does not depend on MASTER TEMPO:
 * With MASTER TEMPO off the shift still applies: tempo = the fader, pitch = the fader x 2^(n/12); the key shown follows
   the fader too. With MASTER TEMPO on: the original key + the shift. '+' / '-' do not switch MASTER TEMPO on;
   switching it off keeps the shift (the on-screen MASTER TEMPO button still toggles it).
 * The title shows the resulting key (the nearest key). With MASTER TEMPO off and the fader between two keys the key is
-  greyed (2026-11-20; the CDJ-3000 greys it too). On key = the fader within the on-key window (2026-11-08).
+  greyed (the CDJ-3000 greys it too). On key = the fader within the on-key window (see "The on-key window").
 * The KEY SHIFT row: its key names from the same total (the middle = the title's key), the shift box shows the shift.
 
 How:
@@ -106,39 +106,39 @@ How:
   (FADTAB: for k = -24..12 the lower boundary 2^((k - 1/2) / 12), the semitone, the on-key window, x 2^20); the touch
   handler does not inject MASTER TEMPO for '+' / '-'.
 
-### 2026-11-07 (evening): the title format
+### The title format
 
 * MASTER TEMPO switched either way (key or on-screen button, any view) resets the shift (ks_title: the V_MT edge).
-* The title: the key icon kept; the key text at the stock's place. (The first format put an arrow in front of the key,
-  "> Am" flat / "< Am" sharp, three spaces on key; it was replaced by the grey key, 2026-11-20.) A shift amount in
-  brackets behind the key ran past the bar with arrows and spaces in front (to x 790). Removing the key icon (title
-  entry +0x14 low halfword 0x000f -> 0) moves the text left into its place.
+* The title: the key icon kept; the key text at the stock's place, with no mark in front of it. A mark and spaces in
+  front of the key would push the bracketed shift amount behind it past the bar (to x 790). Removing the key icon
+  (title entry +0x14 low halfword 0x000f -> 0) moves the text left into its place.
 
-### 2026-11-08 (evening): the on-key window
+### The on-key window
 
 * The title's plain key (no grey) covers a fader within **0.5 % of the key's speed** (about 9 cents either way;
   `KS_ONKEY_PCT` on the build sets another percentage). The CDJ-3000's half a cent is too narrow to show "perfect
   pitch" in practice. FADTAB's third word is that window (semitone speed x 0.5 %).
 * verify_keyshift.py models the window from the build's ONKEY_PCT (1.06 is 0.05 % off the +1 semitone, so it reads the
   plain key).
-* **The word 0x0b6c3c14 is not the MASTER TEMPO switch.** ks_title first took it for the MASTER TEMPO state (it read 1
-  in a RAM diff with the switch on). It is the engine's **"master tempo engaged"** state: FUN_08d36260 clears it in the
-  deck states 2..10 (pause, cue, ..) and sets it only with the setting on and a tempo offset. On the player a stop
-  clears it, so ks_title saw a switch and reset the shift ("the title bar resets to the track's original key"); the
-  emulator's deck keeps the word at 1 while paused, which hid it. **ks_title reads the MASTER TEMPO setting byte
+* **The word 0x0b6c3c14 is not the MASTER TEMPO switch**, although it reads 1 in a RAM diff with the switch on. It is
+  the engine's **"master tempo engaged"** state: FUN_08d36260 clears it in the deck states 2..10 (pause, cue, ..) and
+  sets it only with the setting on and a tempo offset. On the player a stop clears it, so a reader that takes it for
+  the switch sees a switch and resets the shift; the emulator's deck keeps the word at 1 while paused, which hides
+  this. **ks_title reads the MASTER TEMPO setting byte
   0x0b6c4308** (1 on / 0 off; the key handler FUN_08d32762 toggles it, FUN_08d36260 reads it as `== 1`). The DSP side
   (stage 2) decides from the deck block's bit 30, which is the engine's engaged bit, so with a shift it forces the
   master tempo path whenever the engine would not run it - also while paused, which is harmless.
 
-### 2026-11-09: the title's key fell back to the original key on PAUSE
+### The title's key on PAUSE
 
-Seen on the player: "< Ebm" while playing Fm at -10 % with MASTER TEMPO off, "Fm" after PAUSE with the fader untouched.
-The emulator kept the shifted key through play / pause, so the cause was found in the code:
-* The title's speed came from stage 2's SPEED, word 0 of the deck blocks the writer sends (ks_blk, VARS2 + 12). On the
+The title must keep the shifted key through PAUSE (Fm at -10 % with MASTER TEMPO off reads a grey Ebm, playing or
+paused).
+So it does not take its speed from the deck blocks:
+* Stage 2's SPEED, word 0 of the deck blocks the writer sends (ks_blk, VARS2 + 12), is not usable. On the
   8 Hot Cue Preload builds the XDJ-1000MK2 engine builds those blocks (MK2 `FUN_09312f76`, its writer call at 0x093168b8)
   and switches on an engine state: case 3 = word 0 from the context tempo (+0x14ec), **cases 5 / 6 = word 0 and word 6 =
-  0x00100000 (1.0) whatever the tempo**. ks_fader saw 1.0 = no shift. The emulator's engine never takes cases 5 / 6 on
-  a pause; the player's does (a player-only state, like the "MT engaged" word of 2026-11-08).
+  0x00100000 (1.0) whatever the tempo**. ks_fader would see 1.0 = no shift. The emulator's engine never takes cases 5 / 6
+  on a pause; the player's does (a player-only state, like the "MT engaged" word in "The on-key window").
 * The deck's speed word 0x0b6c2c50 is no better: the tempo handler FUN_08d36260 writes 1.0 / 0 / the tempo per deck
   state. The **TEMPO SETTING is the halfword 0x0b6c2c58** (signed, 0.01 %: -1000 = -10.00 %), copied from 0x0b6c4044 /
   0x0b6c4088 at 0x08d4491a; FUN_08d36260 turns it into the speed as 2^20 x (1 + t / 10000) (pool doubles 10000.0 and
@@ -146,15 +146,14 @@ The emulator kept the shifted key through play / pause, so the cause was found i
   across TEMPO RANGE changes, not followed). It is what the TEMPO display shows, in every range.
 * **ks_fader** computes the speed = 2^20 + (t x 53687 >> 9) (within 3 / 2^20 of the deck's for t = -100 .. +100 %, MACL
   saved around the mul.l), t <= -100.00 % = no key; SPEED / VARS2 + 12 is not read by the title (stage 2 still writes
-  it). The title follows the TEMPO display while playing, paused or cued, and follows the fader while paused. (Since
-  2026-11-20 the source is FADER_TEMPO, see above.)
-* Emulator: the v12 rig's fader does not move (panel report 0x04 has no effect); the deck takes a tempo poked into
+  it). t is FADER_TEMPO (see the first section), so the title follows the fader while playing, paused or cued.
+* Emulator: its fader does not move (panel report 0x04 has no effect); the deck takes a tempo poked into
   0x0b6c4088 (TEMPO -10.00 %, BPM 108.0). Cases 5 / 6 can be simulated by turning ks_blk's store of word 0 into a nop and
   pinning VARS2 + 12 at 1.0.
 * verify_keyshift.py checks ks_fader against the float model over 3199 tempo settings (MT off / on), the integer speed
-  over all t, and the Fm at -10.00 % case (= "< Ebm" with the block at 0.90, 1.0 and 0; back to 0 % = "Fm").
+  over all t, and the Fm at -10.00 % case (= "Ebm" with the block at 0.90, 1.0 and 0; back to 0 % = "Fm").
 
-### 2026-11-13: the MASTER TEMPO long press = the stock touch keys' long press (MENU -> UTILITY)
+### The MASTER TEMPO long press = the stock touch keys' long press (MENU -> UTILITY)
 * The stock long presses on the touch keys (MENU -> UTILITY, and our SHORTCUT on the REKORDBOX key and FILTER's
   "- EDIT", which hook the same table) are not timed in ms: the key state machine `FUN_08db1f82(slot, pressed)` counts
   one tick per call and moves a held key to stage 2 when its ticks pass word 1 of the threshold table (ROM 0x080d460c =
@@ -168,7 +167,7 @@ The emulator kept the shifted key through play / pause, so the cause was found i
   in ms (next section). Calls of the mapper's early-out are not counted (the key scan does not see a key then either).
   The knob KS_MT_LONG_MS does not exist (check_env refuses it).
 
-### 2026-11-12: the MASTER TEMPO key's pulses timed in milliseconds
+### The MASTER TEMPO key's pulses timed in milliseconds
 * ks_mapper times its pulses in ms on the stock's own clock **P_TICK = FUN_08cfbf5c** (the low word of uITRON get_tim
   FUN_08e03318: the system time in ms, 0x0b0e5d0c + 0x0b0e60a8 added with the CPU locked), not in panel reports (whose
   rate on the real panel varies: counting 8 reports measured 80 / 30 / 8 ms at 100 / 265 / 1000 reports a second). The
@@ -201,10 +200,10 @@ The emulator kept the shifted key through play / pause, so the cause was found i
 * Known: with the physical MASTER TEMPO bit hidden from the stock, the stock's 10 s MASTER TEMPO + key hold (FUN_08d52c16,
   the factory-mode word 0x0a8bcdfc+0x30) cannot be entered with the key.
 
-### 2026-11-07/08: the physical MASTER TEMPO key
+### The physical MASTER TEMPO key
 * The physical key never reaches the stock directly: ks_mapper clears its raw bit (buffer +0x55 bit 0x04) after the
   stock mapper and drives it itself. A SHORT press pulses the bit at its RELEASE (the stock toggles on the rising
-  edge). A LONG press (LONG_N held calls, see 2026-11-13) sets the KEY SHIFT view (V_VIEW 1) and, when not in PERFORM,
+  edge). A LONG press (LONG_N held calls, see "The MASTER TEMPO long press") sets the KEY SHIFT view (V_VIEW 1) and, when not in PERFORM,
   pulses PERFORM's own key - raw buffer **+0x66 bit 0x08** (found by diffing the raw buffer with a touch held on the
   button; mirror +0x9a, like MASTER TEMPO's +0x55 / +0x89) - so the stock opens PERFORM and keeps the screen it came
   from; the release of a long press does not toggle. Our on-screen MASTER TEMPO button holds the bit while touched.
@@ -241,7 +240,7 @@ below KS_LIMIT 0x092f4000, so the FLAC variant's decoder still fits below 0x0930
   clears the shift.
 * Title bar: the track's key parsed ("Am"), the shifted key shown, back to the original key at shift 0.
 
-The MASTER TEMPO key is raw key buffer **+0x55 bit 0x04** and the setting is the byte 0x0b6c4308 (see 2026-11-08). The
+The MASTER TEMPO key is raw key buffer **+0x55 bit 0x04** and the setting is the byte 0x0b6c4308 (see "The on-key window"). The
 bit is set after the key mapper FUN_08d51a56 returns (literal 0x08d50ad0; the touch handler is called inside the
 mapper); empty title frames (screen changes) are ignored for the new-track test.
 
@@ -251,7 +250,7 @@ The Filter's default top bar keeps PERFORM stock, so node 8 stays at the stock x
 the stock PERFORM art (its collapse icon in PERFORM mode) with the toggle under it (`ks_art.Art.perform(stock)`; the
 Filter's narrowed style only for a Combined built with FILTER_PERFORM=narrow).
 
-### 2026-11-07: stage 1 complete, in the Combined build (stage 19b)
+### Stage 1 in the Combined build (stage 19b)
 
 * **Reset on load**: a load through the browse task's load handler (the Filter's hook at 0x08b84dee, kind @(0x38c, r15)
   == 0x11; every load this deck starts, from any source) resets the shift, also a reload of the same track; a new title
@@ -269,24 +268,36 @@ Filter's narrowed style only for a Combined built with FILTER_PERFORM=narrow).
 * RAM: the flac variant's decoder has to end below 0x09300000; any growth of Key Shift (or an earlier stage) has to
   keep that in mind (KS_LIMIT 0x092f4000).
 
-### 2026-11-07: stage 2, the pitch shift (details in docs/stage2_dsp.md)
+### Stage 2, the pitch shift (details in docs/stage2_dsp.md)
 
 * `src/build_keyshift_dsp.py <stage 1 app> <out> [syms]`: DSP code (src/dsp/ks_dsp.c, ks_thunk.S) in the DSP program's
-  gap 0xc005a480, six DSP sites, MAIN ks_blk on the deck block writer's literal 0x08bef2a4.
+  gap 0xc005a480, seven DSP sites, MAIN ks_blk on the deck block writer's literal 0x08bef2a4.
 * `src/verify_keyshift_dsp.py <stage 1 app> <stage 2 app>`: the diff, the sites re-decoded, no B14, L2 data in the
   padding, ks_blk on the interpreter, `tests/ks_dsp_test.c` on the host (shift 0 = stock bit for bit, tempo kept, pitch
   exact for -12..+12 at 0.92 / 1.0 / 1.08 / 1.5 x speed).
 * Combined: stage 19b writes stages/ks19b_keyshift.bin (outside check_combined's stage names), 19c the final app; dsp /
   dspcpu copy it (their DSP program is the route B one: no host-port write into it).
 
+### Both master tempo routines go through ks_pull
+
+* The DSP has two master tempo routines with the same block puller call: 0xc00088f4 (call 0xc0008d64) and 0xc0008524
+  (call 0xc0008728). The staging address constants inside the puller point to RS for both, so a call that bypasses
+  ks_pull makes the stretcher read 16 stale RS frames every block: a 2.76 kHz tone while paused in CDJ mode with
+  MASTER TEMPO on or a shift set (a shift forces the master tempo path on, MASTER TEMPO off included). Stock: a short
+  clean cue-search loop. Both calls are hooked (`PULL_CALLS` in build_keyshift_dsp.py); verify_keyshift_dsp.py decodes
+  the whole DDR program and fails on any direct puller call left.
+* Shift 0 copies the whole 32-frame staging buffer into RS and returns the puller's count uncapped, as the stock puller
+  reads the buffer and the stock dequeue handles a count above the fill (it takes nothing). The host test runs shift 0
+  with the producer stalled (the FIFO short) and compares every puller frame with the staging buffer.
+
 ## Design decisions on top of the README
 
 * The physical MASTER TEMPO key: a long press opens the KEY SHIFT view, a short press toggles at its release (the
   section above); the TRANSPORT / KEY SHIFT toggle in PERFORM opens it too.
-* Row text (key names, shift, +/-) is blended with the pixels under it (the MK2's fixed edge colours look rough on the
+* Row text (key names, shift, +/-) is blended with the pixels under it (the MK2's fixed edge colors look rough on the
   light field). The tabs of '-' / '+' reach the border rows and have anti-aliased points.
 * '-' and '+' buttons: 4 round corners. RESET: 4 sharp corners, 105 px wide; its grey RESET strip touches the border,
-  the light shift field touches the top and right border, 1 px between field and strip.
+  the light shift field touches the top and right border and runs down to the strip (no dark row between them).
 * All four spaces beside the level bars are 4 px (row: '-' 0..108, bars 113..193, RESET 198..302, bars 307..387,
   '+' 392..500; row-local x, the row's node at screen x 116, y 232).
 * Images are compressed as in the earlier mods (img_lz), streams shared where possible.
@@ -313,7 +324,7 @@ Filter's narrowed style only for a Combined built with FILTER_PERFORM=narrow).
   PERFORM strip: G 0x0e735fb8, rect (116, 64, 504, 72), layer 0x3b, renderer FUN_08dc2754.
 * Creation sequence (as the main refresh): params memset 52; +8 w, +10 h, +12 = 9, +16 = 0, +20 layer, +28 x,
   +32 y; FUN_08c2d510(&handle, params) -> 0 ok; FUN_08c2acc0(h, 1, 8); FUN_08c2acc0(h, 1, 1);
-  FUN_08c2ad4e(h, 2 / 1, stack colour 0xffff00ff); FUN_08c2d31a(h, stack {0, 0, w | h << 16}).
+  FUN_08c2ad4e(h, 2 / 1, stack color 0xffff00ff); FUN_08c2d31a(h, stack {0, 0, w | h << 16}).
   Destroy: FUN_08db5e40(&handle) (destroys and zeroes).
 * In PERFORM, layer 0x3a (58) is refused: use 0x3b. G 0x0e736160 gets cleared between frames during PERFORM, so the
   big surface has its OWN handle (our VARS) and G holds it only while FUN_08dc39b6 draws.
@@ -323,7 +334,7 @@ Filter's narrowed style only for a Combined built with FILTER_PERFORM=narrow).
 ### Title bar
 
 * The UI copies the title model each frame: FUN_08db45fc (one call, literal 0x08db6048 at 0x08db5e92), from
-  0x0ba34f80 into the table **0x0ba39ab4**: 2 lines x 8 entries x 0x220 B, **+0x10 colour index** (0 white, 1 the
+  0x0ba34f80 into the table **0x0ba39ab4**: 2 lines x 8 entries x 0x220 B, **+0x10 color index** (0 white, 1 the
   greyed title's 0xff808080: table 0x0e734870, setter FUN_08db7c4a), +0x14 icon type, +0x28 length,
   +0x2a UTF-16 text. On the main screen (UI mode 1) line 0 entry 0 = title, line 1 entry 0 (0x0ba3abea) = key text.
   In PERFORM the table is empty. Writing the text by hand is undone the next frame: patch it right after the copy.
@@ -372,6 +383,6 @@ Filter's narrowed style only for a Combined built with FILTER_PERFORM=narrow).
    interpolation has no low-pass for shifts up), the GUI on the real touch screen.
 2. If needed: a better resampler for shifts up (windowed sinc), the DSP load measured on the player.
 
-## 2026-11-09: no track loaded - the shift buttons do not change the shift
+## No track loaded - the shift buttons do not change the shift
 ks_touch: with the player state 0x0b6c4264 == 0 the '-' / RESET / '+' touch is still ours (pressed look, region dead)
 but the shift stays, so the level bars do not fill. verify_keyshift [8].

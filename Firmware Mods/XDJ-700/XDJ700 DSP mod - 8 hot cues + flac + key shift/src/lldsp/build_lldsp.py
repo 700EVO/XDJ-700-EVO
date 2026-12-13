@@ -10,8 +10,8 @@ compressed stream (MK2CORE_FLAC / MK2CORE_ALAC in src/mk2core).  The 700's DSP p
 module: module.c, flacdec.c, alacdec.c, frame.c, lld_core.c, libc.c, stack.S + lib/ (GCC tic6x C674x: the library
         FLAC -O2 / ALAC -O3, the rest -O2 -Wall -Wextra; -msdata=none, no B14 anywhere: checked on the disassembly),
         linked at 0xc1f40000 (module.ld); header: size (32-aligned) and CRC-32 of [16, size).
-stage:  1. hooks.c into the DDR program's 0xff gap at 0xc005ae00 (after Key Shift's code, which ends 0xc005ad68; the
-           gap ends 0xc005f000);
+stage:  1. hooks.c into the DDR program's 0xff gap at 0xc005ae00 (after Key Shift's code, which ends at or below
+           0xc005ad68; the gap ends 0xc005f000);
         2. the 13 engine calls (SITES) retargeted to the hooks: each a 32-bit `b .S1` / `callp .S2` (21-bit
            displacement), the original target checked before, re-decoded after (xdjtools c6x), not a compact slot;
         3. the module appended to the app (32-aligned) and `ll_up` after it: the 700's DSP uploader (0x08c3777c) calls
@@ -23,8 +23,9 @@ stage:  1. hooks.c into the DDR program's 0xff gap at 0xc005ae00 (after Key Shif
         Checked: only the gap bytes, the 13 site words, the literal, L_dhi and the appended tail differ from the input.
         No DSP bootstrap / start-up / EMIF / SDRAM / PLL / MAR / cache byte changes; nothing runs at DSP start-up (the
         hooks check the module - magic, API, size, CRC-32 - at the first FLAC / ALAC request).
-Toolchain: C6X_TC (default ~/Development/c6x-toolchain/bin: binutils 2.42 + GCC 13.3.0 for tic6x-elf)."""
-import hashlib, json, os, re, struct, subprocess, sys, tempfile, zlib
+Toolchain: C6X_TC, else tools/toolchain/tic6x-elf/bin, else tic6x-elf-gcc on PATH (binutils 2.42 + GCC 13.3.0 for
+tic6x-elf)."""
+import hashlib, json, os, re, shutil, struct, subprocess, sys, tempfile, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, 'lib')
@@ -33,14 +34,35 @@ sys.path.insert(0, os.path.join(FM, 'lib'))
 sys.path.insert(0, os.path.join(HERE, '..', 'mk2core'))
 from xdjtools import c6x                                              # noqa: E402  (read-only use of the shared tool)
 
-TC = os.environ.get('C6X_TC', os.path.expanduser('~/Development/c6x-toolchain/bin'))
+
+def find_tc(env, target, root):
+    """the toolchain's bin folder: $env (it must hold <target>-gcc), else <root>/tools/toolchain/<target>/bin (shipped
+    with the source), else the folder of <target>-gcc on the command search path"""
+    e = os.environ.get(env)
+    if e:
+        if os.path.isfile(os.path.join(e, target + '-gcc')):
+            return e
+        raise SystemExit('set %s to the bin folder of your %s toolchain (see tools/toolchain/README.md): %s has no %s-gcc'
+                         % (env, target, e, target))
+    d = os.path.normpath(os.path.join(root, 'tools', 'toolchain', target, 'bin'))
+    if os.path.isfile(os.path.join(d, target + '-gcc')):
+        return d
+    w = shutil.which(target + '-gcc')
+    if w:
+        return os.path.dirname(w)
+    raise SystemExit('set %s to the bin folder of your %s toolchain (see tools/toolchain/README.md)' % (env, target))
+
+
+# the tic6x-elf toolchain: $C6X_TC, else <source root>/tools/toolchain/tic6x-elf/bin, else tic6x-elf-gcc on PATH
+TC = find_tc('C6X_TC', 'tic6x-elf', os.path.join(HERE, '..', '..', '..', '..', '..'))
 C6 = os.path.join(TC, 'tic6x-elf-')
 B = 0x08000000
 LLDM_BASE, LLDM_LIMIT, LLDM_MAGIC, LLDM_API = 0xc1f40000, 0xc2000000, 0x314d4c4c, 3
 DSP = 0xc0000000
 DDR_LEN = 0x5f4c0
 GAP = (0xc005a480, 0xc005f000)          # the DDR program's 0xff gap; Key Shift's code from its start
-KS_END = 0xc005ad68                     # Key Shift's code end (build_keyshift_dsp.py: 0xc005a480..0xc005ad68)
+KS_END = 0xc005ad68                     # the end of the room kept for Key Shift's code (build_keyshift_dsp.py: from
+                                        # 0xc005a480, ending at or below this)
 HK_AT = 0xc005ae00
 PROBE_SITE, PROBE_WORD = 0xc004c914, 0x0ffb9490      # a branch that stays the stock 'b .S1 0xc004a5a4'
 # (call site, original target, hook)
@@ -227,7 +249,7 @@ def stage(src, dst):
     blob = c6x.Blob(bytes(app[ddr - B:ddr - B + DDR_LEN]), DSP)
     g0 = HK_AT - DSP
     assert blob.d[KS_END - DSP:GAP[1] - DSP] == b'\xff' * (GAP[1] - KS_END), 'the gap after Key Shift (%#x) is not free' % KS_END
-    assert blob.d[KS_END - DSP - 4:KS_END - DSP] != b'\xff' * 4, 'Key Shift\'s code does not end at %#x' % KS_END
+    assert blob.d[GAP[0] - DSP:GAP[0] - DSP + 4] != b'\xff' * 4, 'no Key Shift code at %#x' % GAP[0]
     assert blob.word(PROBE_SITE) == PROBE_WORD, 'the word at %#x is not the stock branch' % PROBE_SITE
     d = bytearray(blob.d)
     d[g0:g0 + len(hk)] = hk

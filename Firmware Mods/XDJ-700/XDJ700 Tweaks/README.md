@@ -37,7 +37,7 @@ command line. Tool changes go into `lib/xdjtools`, not into this folder.
 
 | # | Stage (script) | What it does on the player |
 |---|---|---|
-| 1 | HOT CUE COLOR (`build_hotcue.py`) | MK2 hot cue colour model; HOT CUE COLOR and HOT CUE AUTO LOAD UTILITY rows |
+| 1 | HOT CUE COLOR (`build_hotcue.py`) | MK2 hot cue color model; HOT CUE COLOR and HOT CUE AUTO LOAD UTILITY rows |
 | 2 | PHASE METER (`build_phasemeter.py`) | PHASE METER TYPE 1 / TYPE 2 (NXS2 / MK2 look) |
 | 3 | QUANTIZE BEAT VALUE (`build_qbv.py`) | 1/8 .. 1 beat quantize; MY SETTINGS / DUPLICATION fields table |
 | 4 | PLAYHEAD POSITION (`build_wcp.py`) | detail waveform playhead LEFT (25 %) or CENTER |
@@ -52,10 +52,12 @@ command line. Tool changes go into `lib/xdjtools`, not into this folder.
 | 13 | MY SETTINGS ROWS (`build_myrows.py`) | PLAYHEAD POSITION and PHASE METER TYPE through the one MY SETTINGS engine |
 | 14 | REKORDBOX LOGO (`build_logo.py`) | the rekordbox logo in pure white |
 | 15 | GATE CUE (`build_gate.py`) | gated hot cues A..C and the GATE button |
+| 16 | BPM WITH TWO DECIMALS (`build_bpm2.py`) | a tap on the BPM box switches the info bar's BPM to hundredths (SYNC, MASTER and the BPM box wider) and back to stock; record byte 5 bit 5 |
+| 17 | FINE TEMPO (`build_tempo.py`) | while BPM WITH TWO DECIMALS is ON: the pitch fader in 0.01 % steps on every TEMPO RANGE, 0.00 at the centre as stock; OFF: the stock steps |
 
 Findings for each stage (how each address was found, hook points, MK2 behaviour) are in `docs/*_FINDINGS.md`. The
-docstring at the top of each script describes what the stage patches. Stages 11 to 15 have no findings file; their script
-docstring is the description.
+docstring at the top of each script describes what the stage patches. Stages 11 to 16 have no findings file; their script
+docstring is the description. Stage 17's findings are in `docs/tempo_FINDINGS.md`.
 
 ### Settings storage
 
@@ -65,7 +67,8 @@ written by stock firmware reads as all defaults.
 
 | Record byte | Bits | Option | Stage |
 |---|---|---|---|
-| 5 | 3..5 | QUANTIZE BEAT VALUE (the MK2's place) | 3 |
+| 5 | 3..4 | QUANTIZE BEAT VALUE (the MK2's place) | 3 |
+| 5 | 5 | BPM WITH TWO DECIMALS (0 = OFF, the stock bottom half) | 16 |
 | 5 | 6 | PHASE METER WAVEFORM (stacked), Combined only | s17 below |
 | 5 | 7 | GATE CUE | 15 |
 | 6 | 7 | HOT CUE COLOR (the MK2's bit) | 1 |
@@ -105,24 +108,24 @@ image and records its area in its syms file. This keeps the stock padding free f
 the MK2's font data (about 94 KB).
 
 ### 1. HOT CUE COLOR (`src/build_hotcue.py`, `docs/hotcue_color_FINDINGS.md`)
-The XDJ-1000MK2's hot cue colour model.
+The XDJ-1000MK2's hot cue color model.
 * UTILITY row **HOT CUE COLOR** (OFF / ON, default OFF), and row **HOT CUE AUTO LOAD** (OFF / rekordbox SETTING / ON,
   default rekordbox SETTING) above it, in the MK2's order.
-* A hot cue shows the colour stored with it (PCP2 colour block in the `.EXT`) on the pad, the overview and the detail
-  waveforms, whatever HOT CUE COLOR says. A cue without a colour is the stock green. A hot loop without a colour is
+* A hot cue shows the color stored with it (PCP2 color block in the `.EXT`) on the pad, the overview and the detail
+  waveforms, whatever HOT CUE COLOR says. A cue without a color is the stock green. A hot loop without a color is
   orange `0xfb80`.
-* HOT CUE COLOR decides the colour of a cue recorded on the player. ON stores the pad's MK2 palette colour (A red,
+* HOT CUE COLOR decides the color of a cue recorded on the player. ON stores the pad's MK2 palette color (A red,
   B cyan, C green, D blue-violet, E green, F orange, G blue, H yellow) in the cue entry exactly as the MK2 writes it.
-  OFF stores none. A loop recorded on the player never gets a colour. The new cue shows its colour at once.
+  OFF stores none. A loop recorded on the player never gets a color. The new cue shows its color at once.
 * HOT CUE AUTO LOAD acts at every track load. The deck's load handler copies the track's rekordbox flag into the deck's
   track descriptor (`0x0b6c41e4 + 0x3c`, hook at `0x08d31daa`), and the option overrides it (ON = 1, OFF = 0). The stock
   deck then loads A..C itself. rekordbox SETTING also auto-loads a track that is not a rekordbox track, as the MK2 does.
-* Colours come from the loaded track's cue list. Because the deck's cue block can hold a `.DAT` list without colours,
-  `get_colours` remembers each track's colours (`COLCACHE`, key = the deck's track record). It exports them at `ST+0x38`
+* Colors come from the loaded track's cue list. Because the deck's cue block can hold a `.DAT` list without colors,
+  `get_colours` remembers each track's colors (`COLCACHE`, key = the deck's track record). It exports them at `ST+0x38`
   and `ST+0x3c` for stage 6 and the 8 hot cues stage. With `TW_COLOURS_FROM_LIST=1` the 8 hot cues stage fills COLCACHE
   from its own cue list and `get_colours` has no reader of the ANLZ cue block.
-* Images are recoloured through an entry hook on the image accessor `FUN_08b29708`: it points an image record at a
-  recoloured clone in free RAM (`HOTCUE_CLONE_BASE`, stock `0x09560000`), written through P2 and invalidated with `ocbi`.
+* Images are recolored through an entry hook on the image accessor `FUN_08b29708`: it points an image record at a
+  recolored clone in free RAM (`HOTCUE_CLONE_BASE`, stock `0x09560000`), written through P2 and invalidated with `ocbi`.
 * To record a hot cue on the 700: REC, the pad, REC again.
 
 ### 2. PHASE METER (`src/build_phasemeter.py`, `docs/phasemeter_FINDINGS.md`)
@@ -159,19 +162,24 @@ The XDJ-1000MK2's hot cue colour model.
 * Player only (record byte 7 bits 4..6). Other players have a physical brake control.
 
 ### 6. MK2 HOT CUE MARKERS (`src/build_markers.py`, `docs/markers_FINDINGS.md`)
-* Hot cues on the overview and the detail waveforms are the MK2's boxes: 11 x 10 px in the cue's colour with the letter
+* Hot cues on the overview and the detail waveforms are the MK2's boxes: 11 x 10 px in the cue's color with the letter
   cut out in black. They sit above and below the main detail waveform, above the PERFORM waveform, and above and below
   the overview. The letter art is the MK2's (images 964..971).
-* Colour: always the stored colour, else green; a loop without a colour is orange (see stage 1).
+* Color: always the stored color, else green; a loop without a color is orange (see stage 1).
 * Memory cues and the cue point use the MK2's images and rows too (`MARKERS_MK2CUES=1`), and the markers are drawn in the
   MK2's order (`MARKERS_ZORDER=1`).
 * The detail waveforms draw a hot cue from two flag families: the cue list's (upper triangle) and the deck slot's (lower
   triangle). A cue recorded on the player can come in either one. The stage reads both and clears every stock hot cue
   triangle.
 * The overview box sits at the marker x + 4 (box columns 1..11), like the MK2's drawer `FUN_09527926`.
+* The cue walk (`MARKERS_ZORDER=1` + `MARKERS_MK2CUES=1`, with stage 4 in front): the stock per-column cue routines are no
+  longer called. The post-pass collects the frame's letters, memory cues and cue points itself, once per frame (`mk_walk`:
+  one scan of the flag table over the windows' entries), and draws them as before; the marker strips get no pixel, so no
+  strip is cleared and the stock strip overlays are skipped. Same pixels, about two thirds less time for a main-screen
+  frame at zoom 0 (see `docs/markers_FINDINGS.md`).
 * With `TW_HC8_SYMS=<the 8 hot cues stage's syms>` the boxes show all 8 letters from that stage's cue table.
-* Options: `MARKERS_MK2GREEN` (the MK2's default colours for a cue without a colour), `MARKERS_LOWROW` (the lower overview
-  row in the slot colours), `MARKERS_ZORDER`, `MARKERS_MK2CUES`. All default to 1; 0 gives the plain look.
+* Options: `MARKERS_MK2GREEN` (the MK2's default colors for a cue without a color), `MARKERS_LOWROW` (the lower overview
+  row in the slot colors), `MARKERS_ZORDER`, `MARKERS_MK2CUES`. All default to 1; 0 gives the plain look.
 
 ### 7. MK2 SYSTEM FONT (`src/build_font.py`, `docs/font_FINDINGS.md`)
 * All system-font text (browse lists, UTILITY, popups, track info) is drawn in the MK2's anti-aliased 27 px font. This
@@ -180,8 +188,8 @@ The XDJ-1000MK2's hot cue colour model.
 * The browse labels' brackets 【 】 and the rating stars ☆ ★ of the TRACK FILTER screen are the MK2's glyphs (from its
   Korean font 3). Every other two-byte character is the 700's own glyph, widened from 1 to 2 bits per pixel.
 * The 700's font engine is older than the MK2's. The stage adds:
-  * an anti-aliasing pixel writer. The edge greys are the MK2's own fixed colours from its gradient table, picked by text
-    colour and by whether the background is dark or light. Black text on the grey title bars, greyed text on the coloured
+  * an anti-aliasing pixel writer. The edge greys are the MK2's own fixed colors from its gradient table, picked by text
+    color and by whether the background is dark or light. Black text on the grey title bars, greyed text on the colored
     bars, the playing green on light rows and the scrolling title all use the MK2's rows;
   * a taller clip for strings in the MK2 font (2 px at the top, 3 px at the bottom), because the 700's boxes are made for
     24 px glyphs and would cut the descenders. Boxes of 27 px or more keep their own clip;
@@ -278,27 +286,148 @@ The MK2's SYNC - INST.D. button:
   art, stored LZ-compressed. A PERFORM touch toggles the option and packs the record. In the Combined build the Beat Jump
   stage draws the button.
 
+### 16. BPM WITH TWO DECIMALS (`src/build_bpm2.py`)
+* **A tap on the BPM box switches it on and off.** OFF (the default) is the exact stock bottom half: stock positions, the
+  stock-size SYNC / MASTER / BPM frame, one decimal, the stock touch areas. ON shows the two-decimal layout below. The
+  tap area is the BPM frame's art (OFF x 699..781, ON x 683..781, y 403..455); it works on every screen that shows the
+  info bar (main, PERFORM), never while the search keyboard is up, and in the Combined chain never while the Filter's BPM
+  keypad covers the info bar. One switch per press (region code `0x2b` while held). `BP_LOCK=<frames>` at build time
+  ignores the tap for that many info-bar frames after a switch (default 0 = off).
+* Stored in the player's flash settings record, **byte 5 bit 5** (stage 3's QUANTIZE BEAT VALUE uses bits 3..4); a
+  settings reset and every older record read OFF. The packer `bp_pack` heads the record chain (in front of stage 15's
+  `gt_pack`), the reader `bp_unpack` sets the word `VAR_BP` at boot.
+* Going back to an app without this stage: its QUANTIZE BEAT VALUE reader takes bits 3..5, so a record stored with
+  BPM WITH TWO DECIMALS ON reads 4..7, which that reader maps to 1 Beat; its packer then clears bit 5. Both settings
+  are lost once (QUANTIZE BEAT VALUE back to 1 Beat, the BPM bit gone), nothing else.
+* The switch applies in the next frame, without a reload: the info-bar pass compares `VAR_BP` with what the screen shows
+  (`APPLIED`) and then sets the node boxes and the RAM copies of the node records, the two point nodes, the five touch
+  table words (written through P1 with a cache push), and moves the six static plane objects of the overview with the
+  stock mover (a move the 2D library refuses is retried the next frame). Plane objects created later (the overview's 8
+  create calls and stage 8's needle line) get their x through the stage's create wrapper, the two position lines through
+  its move wrapper. If a panel is rebuilt, a sentinel node (the BPM frame) shows it and the nodes are set again. The image
+  itself keeps every stock node record, touch word and plane immediate: OFF is the image.
+* ON: the info bar's BPM shows two decimals (for example 128.00, 99.95, 256.00 at +100 %). Hundreds and tens are hidden
+  when zero, as stock. Both color sets (white, and orange while the deck is the tempo master) have the second decimal.
+* The value is BPM x 100 from the formatter's own product (track BPM x 100 times (tempo + 10000), debug words
+  `0x0c0e6ad0` / `0x0c0e6ad4`), rounded. If it does not fit the stock one-decimal value (no track BPM, an old product)
+  the stock value is shown with a 0 as the second decimal. The phase meter and everything else keep reading the stock
+  one-decimal value.
+* A post-pass behind stage 3's info-bar wrapper (pool word `0x08dbd0f0`) sets the digits after the stock drawer ran (ON
+  only; OFF keeps the stock digits): the first decimal and the point are one image (".d" ids `0xc40..0xc53`, point +
+  small digit), the second decimal uses the stock small digits.
+* ON layout: only the overview row moves 16 px left (the overview strip and its plane objects, the hot cue letters above
+  and below it, stage 8's needle line, the loop icon, the range and loop-length badges, touch area #13). SYNC moves
+  16 px and MASTER 8 px left, each 8 px wider (80x53): SYNC's left edge sits on the badges' new left edge, the 6 px gap
+  between them is kept, touch areas #11 / #12 follow. The BPM box is 16 px wider (104x53) to the left. Everything above
+  the overview row keeps its stock x: TRACK, the TIME / A.CUE key and its touch area, REMAIN / ELAPSE, the time
+  readout, stage 3's QUANTIZE label, TEMPO and the tempo readout with its sign.
+* Images: nothing is scaled. The wide images are made at build time by repeating columns of the flat fill (column maps
+  computed from the stock art, the glow bars included); stage 9's INST.D. SYNC art is widened the same way. They and the
+  ".d" images (35 images, 154 KB) are stored compressed (`img_lz`, 32 KB) and unpacked by the stage's image lookup entry
+  into one slot per kind (SYNC, MASTER, frame, ".d"), with the cache write-back before the slot is marked. While OFF the
+  entry cuts the inserted column blocks out of every row again (a pair of columns per row and the block width), which
+  gives the stock image pixel for pixel; the slot's tag holds the image and its width. The entry asks the chain for the
+  id, so stage 9 still picks INST.D. or plain SYNC. The narrow originals (11 stock images and stage 9's 4) are
+  zero-filled.
+* For a later stage: the setting is the word `VAR_BP` in this stage's syms (`bp.VAR_BP`; 0 OFF / 1 ON, valid from the
+  boot record load on), what the screen shows is `bp.APPLIED`. A stage that behaves differently while ON (stage 17's
+  fine tempo steps) loads `VAR_BP` through a literal and tests bit 0.
+* A stage built BEFORE this one (in the Combined chain FINE TEMPO, s15j, comes before bp19) cannot read this stage's
+  syms. It leaves a 4-byte word per place it reads the setting, holding a placeholder (FINE TEMPO: the address of a byte
+  of its own with bit 0 set, so it gives the fine steps until filled); this stage, given that stage's syms (`--tempo`),
+  writes `bp.VAR_BP` into the words (each checked to hold the placeholder first), and owners.py declares them as a
+  CROSS of bp19 over that stage (like the s15b needle create literal).
+* `verify_bpm2.py` (with `--stock`): the byte diff is the stage's hooks, area and zero-filled art; every node record,
+  the touch table and the plane immediates equal the stock app's; the tables (OFF = stock, ON = the layout); on the
+  interpreter: the switch both ways (node boxes, RAM records, point nodes, redraw mark, touch words with their cache
+  pushes, plane object moves, a refused move retried, the sentinel; after ON -> OFF everything equals the stock app),
+  the create / move wrappers, the tap (each rectangle edge, latch, held, keyboard, Filter keypad, release, BP_LOCK,
+  the record packed with FPSCR PR / SZ clear),
+  the record bit (pack / unpack), the lookup (OFF = the input's art and the stock app's pixel for pixel, ON = the maps,
+  cache write-back order, switching), the digits for 3,900 random BPM / tempo pairs plus the edge and fallback cases,
+  and mutants that each must fail.
+
+### 17. FINE TEMPO (`src/build_tempo.py`, `docs/tempo_FINDINGS.md`)
+* **Switched with BPM WITH TWO DECIMALS (stage 16).** OFF (the default, the stock layout) is the exact stock tempo: the
+  stock steps 0.02 % (+-6), 0.05 % (+-10, +-16) and 0.5 % (WIDE), bit for bit the stock value at every fader position.
+  ON (the two-decimal layout) sets the tempo in 0.01 % steps on every TEMPO RANGE, outside a 0.00 band at the centre that
+  is exactly as wide as stock's. The tap on the BPM box switches both at once, and the setting is kept in the flash
+  settings record (stage 16's byte 5 bit 5).
+* ON: one A/D step of the fader moves the tempo by about 0.012 % (+-6), 0.02 % (+-10), 0.032 % (+-16) or 0.2 % (WIDE)
+  around the centre, so at 120 BPM the BPM moves by about 0.014 / 0.024 / 0.038 / 0.24 per step (stock 0.024 / 0.06 /
+  0.06 / 0.6). Stock's steps are coarser than what the fader's A/D converter delivers.
+* The centre: wherever stock shows 0.00 %, ON shows 0.00 % too, so the centre detent always lands on 0.00 % (the fader
+  filter leaves the position 48 counts short of where the fader stopped, well inside the band). Leaving the band, the
+  first value is the fine value at that position: at least the stock first step and less than two (a slow move
+  typically shows 0.02 / 0.05-0.06 / 0.07 / 0.6 %), then the fine steps. Everywhere the ON tempo is the stock value plus
+  less than one stock step, away from the centre.
+* A switch with the fader standing still takes effect at once: the handler recomputes the tempo from the last fader
+  position on every pass in which no new report moves the fader, so the next pass writes the other mode's value (the
+  tempo jumps by less than one stock step; at the centre it stays 0.00).
+* How: the fader handler `FUN_08d49e68` computes `q = trunc(steps[range] * distance / half travel)` and multiplies it
+  by 2 / 5 / 5 / 50. The stage sets the steps table (`0x080b7d50`) to the clamp values 600 / 1000 / 1600 / 10000 (so q
+  is the tempo in 0.01 %) and rewrites the two range blocks after the conversion in place (79 halfwords). Each block
+  tests bit 0 of the setting: ON stores 0 when |q| < 2 / 5 / 5 / 50, else q; OFF stores q rounded toward zero to a
+  multiple of 2 / 5 / 5 / 50 (a 17-step restoring division, no multiply unit used). Because the stock steps are the
+  clamp values divided by 2 / 5 / 5 / 50, `trunc(trunc(clamp * d / s) / m) = trunc(stock steps * d / s)`, so OFF is the
+  stock value exactly, and ON is 0 exactly where stock is 0. This holds for every fader position whenever the fader's
+  centre reference is not within 1.2 to 1.7 % of either end of the A/D scale (there the tempo value
+  reaches the 16-bit limit; the panel's centre is near the middle). The hysteresis, the clamp, TEMPO RESET, the end stops, the coarse copy for the
+  takeover arrows and every reader of the tempo are unchanged. No hook, nothing appended.
+* The setting's address: built after stage 16, this stage takes `bp.VAR_BP` from stage 16's syms (`--bp`). In the
+  Combined chain it is built before BPM WITH TWO DECIMALS, so each block holds a placeholder that stage writes over (see
+  section 16). Built without `--bp` and without that later stage, the placeholder gives the fine steps always.
+* The panel's M16C is not touched (main-only update). `TW_TEMPO_FINE=0` builds the stage as a no-op (stock steps in both
+  modes).
+* `verify_tempo.py`: the byte diff and both blocks decoded (table alignment, the setting word, branch targets, delay
+  slots, pool words, padding; nothing else leads into them); the domain of the OFF = stock argument (every centre word)
+  and the floor identity; each block alone for every q, every range, both modes; the real patched handler on the
+  interpreter in both modes for every raw position 0x0200..0xFDFC in steps of 4, the four ranges and seven centre words
+  (OFF against the input app, which is the stock handler, ON against the model, the stock zero region, the input app's
+  coarse copy and the speed word); every position within 400 counts of the centre (the band edge); the fresh-report path
+  with the hysteresis, fader sweeps in A/D steps, the centre detent from both sides; the switch with the fader still;
+  setting values other than 0 / 1; a range word outside 0..3; TEMPO RESET; 33 planted mutants (the switch inverted, on
+  the wrong bit, reading the wrong word, the OFF rounding broken, ...).
+
 ## Combined-only stages
 
-These three stages live in this folder, but `make.sh` does not run them. They patch the Colored Waveforms and Beat Jump
-stages, which only the `XDJ700 Combined` chain has. Their tests run in the Combined `make.sh`.
+These four stages live in this folder, but `make.sh` does not run them. They patch the Colored Waveforms, Beat Jump and
+Shortcut Screen stages, which only the `XDJ700 Combined` chain has. Their tests run in the Combined `make.sh`.
 
 ### MONO WAVEFORM COLOR (`src/build_mono.py`, `src/mono_colours.py`, `src/verify_mono.py`, `docs/mono_FINDINGS.md`)
 * UTILITY row **MONO WAVEFORM COLOR** under QUANTIZE BEAT VALUE: PINK, RED, ORANGE, YELLOW, GREEN, AQUA, **BLUE (DEFAULT)**,
-  PURPLE, USB BACKGROUND. It sets the base colour of the blue ("MONO") waveform look, keeping its gradients and shades.
+  PURPLE, USB BACKGROUND. It sets the base color of the blue ("MONO") waveform look, keeping its gradients and shades.
   USB BACKGROUND uses the BACKGROUND COLOR of the loaded track's source medium (BLUE when it has none).
 * Player only: record byte 6 bits 4..6 and byte 7 bit 3. The stock boot loader reads byte 6 bit 0 as "erase the settings"
   and bits 4..6 as the record version (0 or 1 migrates), so bit 0 is always 0 and the 3-bit field is always 2..7. The
   extra bit in byte 7 gives the ninth code.
-* The colour sets are copied over the five tables the blue look reads, only when the set changes (`mono_sync`).
+* The color sets are copied over the five tables the blue look reads, only when the set changes (`mono_sync`).
 
 ### WIDE DETAIL WAVEFORM (`src/build_wide.py`, `src/verify_wide.py`)
 * The main detail window and the PERFORM half waveform are 534 columns at screen x 99..632 (the 1-beat arrows' outer
   edges; stock 500 at 116..615). Pixels per beat are unchanged at every zoom, so the window shows 34 columns more time.
   CENTER is at canvas column 267 (screen 365..367, where the stock playhead is), LEFT at 133.
-* Canvas rows are 0x430 bytes. The three 5-row marker strips move to RAM `0x09517000..0x0951aed0`. The canvas to surface
-  copies are one row-major copy in a cave at `0x080ff000`. Every renderer of the window follows (the blue rasterizers,
+* Canvas rows are 0x430 bytes. The three 5-row marker strips move to RAM `0x09517000..0x0951aed0`; since stage 6's cue
+  walk nothing reads or draws them, so their memsets are 0 bytes long (the stock routines' strip constants are kept in
+  step). The canvas to surface copies are one row-major copy in a cave at `0x080ff000` (32-bit moves, 4 a loop, when the
+  surface is 4-aligned). Every renderer of the window follows (the blue rasterizers,
   the RGB / 3Band configs, PLAYHEAD POSITION's lines, the MK2 markers, Key Shift's view).
+* Faster grid, same pixels: in both rasterizers the 14 beat-grid / tick line loops call the RGB565 packer once per line
+  instead of once per row (their tails rewritten in place, 12 bytes each), and the per-column beat-grid window scan jumps
+  to `gs_scan` in the same cave (the window clipped once and scanned backwards to its last nonzero byte; one entry = one
+  bounds test). `verify_wide.py` runs every loop and both scan sites against the stock code (S8 / S9) and the whole
+  rasterizers again with `gs_scan`'s exits poisoned (D5).
+
+### SOURCE BUTTONS (`src/build_srccol.py`, `src/verify_srccol.py`)
+* The rekordbox / LINK / USB buttons in the left column follow the 30-row title bars of stage 7: the rekordbox button's
+  top is the title bar's top (y 73), the USB button's bottom stays at y 318, and each button is one row taller (81 / 80 /
+  81 rows on the screen). The 2-row gaps between them stay.
+* The 12 button images (lit / unlit x normal / pressed, the rekordbox ones with the Shortcut Screen's "- SHORTCUT") keep
+  their size and pixel memory: each drops one black row and draws one plain row twice (a row of only the dithered
+  background, the borders and the straight part of the source bar). The extra row goes above LINK's and USB's labels
+  and below the rekordbox logo, which keeps every label as close to its button's centre as stock or closer.
+* The nav panel's nodes 0 / 1 move up (screen y 73 / 155) and touch regions 5..7 become 73..154, 155..236, 237..318.
+* Combined stage 17b, after the Shortcut Screen's stage 17 (it relabels the rekordbox images). Data only, no hook.
 
 ### PHASE METER STACKED / WAVEFORM (`src/build_stacked.py`, `src/stacked/`, `src/test_stacked.py`, `src/verify_stacked.py`)
 * PHASE METER gets a third value, WAVEFORM (code name STACKED): record byte 5 bit 6, `MYSETTING.DAT` byte 29 = 0x82. It
@@ -318,12 +447,13 @@ Unset, the chain builds the standard Tweaks update. The Combined build sets thes
 
 | Option | Used by | Meaning |
 |---|---|---|
-| `HOTCUE_CLONE_BASE`, `HOTCUE_CLONE_END` | stage 1 | RAM block of the colour clones (stock `0x09560000`, which the RGB project's PWV7 copy grows over) |
+| `HOTCUE_CLONE_BASE`, `HOTCUE_CLONE_END` | stage 1 | RAM block of the color clones (stock `0x09560000`, which the RGB project's PWV7 copy grows over) |
 | `TW_COLOURS_FROM_LIST=1` | stage 1 | `get_colours` without the ANLZ-block reader, for builds with the 8 hot cues stage after it |
 | `TW_HC_SYMS=<stage 1 syms>` | stage 3 (required) | stage 1's HOT CUE COLOR / AUTO LOAD words for MY SETTINGS and DUPLICATION |
 | `TW_HC8_SYMS=<8 hot cues syms>` | stage 6 | markers use the 8-cue table; the 8 hot cues stage's own overview markers are switched off |
 | `MARKERS_*` | stage 6 | see stage 6 |
 | `VERSION_TEXT`, `VERSION_UTILITY` | stage 12 | see stage 12 |
+| `TW_TEMPO_FINE=0` | stage 17 | stock tempo steps in both modes of BPM WITH TWO DECIMALS (the stage writes nothing) |
 | `TW_FREE_ID`, `TW_QV`, `TW_WS`, `TW_BV`, `TW_GATE` ... | verifiers | where the verifier finds state words and the first free image id when other mods moved them |
 
 Every stage is chainable: it takes any already-modified app, finds the UTILITY record array, the pool words and the pack /

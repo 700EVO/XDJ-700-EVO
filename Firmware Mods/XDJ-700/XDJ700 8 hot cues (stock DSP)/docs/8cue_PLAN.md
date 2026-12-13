@@ -8,13 +8,13 @@ Goal: rework the PERFORM hot-cue area to match the XDJ-1000MK2:
 - Combined DELETE/CALL button (right of BANK), copied from the MK2:
   - short press => red "delete" mode (lets you delete hot cue points),
   - long press  => call (recall) the hot cues — like the stock XDJ-700 CALL but for all 8.
-Builds on the colour stage (the 8-slot colour model in the Tweaks project's build_hotcue.py); this folder = the controls/layout redesign (+ colour).
+Builds on the color stage (the 8-slot color model in the Tweaks project's build_hotcue.py); this folder = the controls/layout redesign (+ color).
 
 ## Investigation so far (700)
 - Hot-cue engine cluster at ~0x08c0d920..0x08c183a6 (11+ functions), all referencing the deck hot-cue struct 0x0b6c4114 (24 refs). Cue struct stride appears to be 0x68 (same as the MK2's). Entry points dispatched from 0x08c079xx / 0x08c06xxx / 0x08c070xx tables.
 - Loops bounded by **3** exist (e.g. in FUN_08c14240: `iVar12 == 3` / `!= 3`) — the 3 GUI pads — and some bounded by **8** (`iVar6 == 8`). So the 3-pad limit is in the engine/GUI, while 8-cue structures exist. This fits the observation that CALL touches only 3 cues.
-- PERFORM pad artwork + screen positions (from the colour mod): pads A/B/C = images 304/321/338 (104×63), at A(165,252) B(280,252) C(395,252), REC(485,252) CALL(565,252). Image dir 0x08100000.
-- Hot cue list per track: ctx(=*(0x09826be4))+0x1368 block (count +0x1388, array +0x138c, 0x38-byte entries, number u16 @+0xe, colour tail @+0x34). Colour mod already reads 8 slots.
+- PERFORM pad artwork + screen positions (from the color mod): pads A/B/C = images 304/321/338 (104×63), at A(165,252) B(280,252) C(395,252), REC(485,252) CALL(565,252). Image dir 0x08100000.
+- Hot cue list per track: ctx(=*(0x09826be4))+0x1368 block (count +0x1388, array +0x138c, 0x38-byte entries, number u16 @+0xe, color tail @+0x34). Color mod already reads 8 slots.
 
 ## Stages (order: logic first, GUI last)
 1. **Call all 8** — find the CALL (recall) loop (bound 3) and extend to 8. Small and testable; it answers whether CALL really touches only 3.
@@ -29,7 +29,7 @@ Builds on the colour stage (the 8-slot colour model in the Tweaks project's buil
 ## Risks / open questions
 - GUI (stage 5) is the biggest unknown (layout is node-descriptor + blit driven; resizing pads and adding 2 buttons is non-trivial). Logic stages (1–4) are more self-contained and independently testable in the emulator.
 - Whether the 700 engine can cleanly drive 8 pads or assumes 3 in many places (needs per-stage RE).
-- Interaction with the colour stage's accessor hook (pad/letter images change for 4-pad A–H).
+- Interaction with the color stage's accessor hook (pad/letter images change for 4-pad A–H).
 
 ## Directive
 - For the logic, use as much of the XDJ-1000MK2 as possible: prefer transplanting/mirroring the MK2 hot-cue routines (call/record/delete/bank) over hand-editing the 700 engine, as was done for the RGB waveform block.

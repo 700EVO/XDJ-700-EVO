@@ -378,7 +378,7 @@ entries are snapshotted by the handler (as the MK2's) instead of read live each 
 clear size (71 words), `FUN_08dc57d8`'s 3-slot loop (no MK2 twin), the stock pass's bound 3 and cap, the hot cue list
 pass bound and the handler's A..C hot cue walk. Not ported (no 700 twin): the MK2's REC-time OR path / flag
 0x80 (`FUN_09498cec`: the 700 deck getter block `0x08d4cf68..0x08d4d174` matches the MK2's function by function except
-that one; no stride-108 table in the 700; the MK2 builder never reads 0x80), the MK2's entry colour word +0 and its D..H
+that one; no stride-108 table in the 700; the MK2 builder never reads 0x80), the MK2's entry color word +0 and its D..H
 column marker bits (the 700's column flag word is 16 bits with no free bits; Tweaks stage 14 draws the D..H letters), its
 previous-state block `0x0e31f66c`. No DSP program / start-up / EMIF / SDRAM change; no PANL. `verify_list8.py` (13 checks:
 V1..V11 + V8 static; V7 = the handler loop on the interpreter, 441 states against the MK2 rule as mapped, V8 = `l8_pass`

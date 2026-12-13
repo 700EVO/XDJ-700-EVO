@@ -26,12 +26,32 @@ rejects itself (format, > 2 channels, rate, 17..23 / 32 bit, AIF COMM / compress
    head (TYPE_HEAD) at e_type.
 Nothing else changes: the DSP program and its start-up are the input's (route B), checked by verify_cpudec.py.
 Writes <out app.bin>, <out app.bin>.syms.json (the input's + 'cpudec'), <out app.bin>.cpudec.txt.
-Toolchain: SH_TC (default ~/Development/sh2a-toolchain/bin: GCC 14.2.0 for sh-elf)."""
-import os, re, struct, subprocess, sys, json, tempfile
+Toolchain: SH_TC, else tools/toolchain/sh-elf/bin, else sh-elf-gcc on PATH (GCC 14.2.0 for sh-elf)."""
+import os, re, struct, subprocess, sys, json, tempfile, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 FL = os.path.join(HERE, '..', 'flacdsp')
 
-TC = os.environ.get('SH_TC', os.path.expanduser('~/Development/sh2a-toolchain/bin'))
+
+def find_tc(env, target, root):
+    """the toolchain's bin folder: $env (it must hold <target>-gcc), else <root>/tools/toolchain/<target>/bin (shipped
+    with the source), else the folder of <target>-gcc on the command search path"""
+    e = os.environ.get(env)
+    if e:
+        if os.path.isfile(os.path.join(e, target + '-gcc')):
+            return e
+        raise SystemExit('set %s to the bin folder of your %s toolchain (see tools/toolchain/README.md): %s has no %s-gcc'
+                         % (env, target, e, target))
+    d = os.path.normpath(os.path.join(root, 'tools', 'toolchain', target, 'bin'))
+    if os.path.isfile(os.path.join(d, target + '-gcc')):
+        return d
+    w = shutil.which(target + '-gcc')
+    if w:
+        return os.path.dirname(w)
+    raise SystemExit('set %s to the bin folder of your %s toolchain (see tools/toolchain/README.md)' % (env, target))
+
+
+# the sh-elf toolchain: $SH_TC, else <source root>/tools/toolchain/sh-elf/bin, else sh-elf-gcc on PATH
+TC = find_tc('SH_TC', 'sh-elf', os.path.join(HERE, '..', '..', '..', '..', '..'))
 CC, NM, OBJCOPY, OBJDUMP = (os.path.join(TC, 'sh-elf-' + t) for t in ('gcc', 'nm', 'objcopy', 'objdump'))
 ARCH = ['-ml', '-m4-nofpu', '-mrenesas', '-mdiv=call-div1']   # the 700 keeps FPSCR.PR / SZ 0; this code never touches it
 CFLAGS = ARCH + ['-O2', '-ffreestanding', '-fno-builtin', '-ffunction-sections', '-fdata-sections',

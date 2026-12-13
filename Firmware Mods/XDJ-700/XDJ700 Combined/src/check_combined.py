@@ -234,13 +234,14 @@ CALLR = AR.get('LN_IDS', [])                     # the right CUE/LOOP CALL arrow
                                                  # stock 0x16b's connector line below (Beat Jump 3c's ln_lookup)
 BAR30 = SY['s15']['LIST_IDS'] + [SY['s15']['PANEL_ID']]   # (option B) checked below: 30-row versions
 LOGO = SY['s15g']['IDS']                         # the rekordbox logo: checked below
-bad = [i for i in range(1019) if i not in RB + NAV + SYNC + ROWS + CALLR + BAR30 + LOGO and
+SRCCOL = SY['s17b']['IDS']                       # the source buttons one row taller (rekordbox / LINK / USB): checked below
+bad = [i for i in range(1019) if i not in RB + NAV + SYNC + ROWS + CALLR + BAR30 + LOGO + SRCCOL and
        lookup(STOCK, i)[1:] != lookup(FINAL, i)[1:]]
 check(not bad and RB == [0x35c, 0x35d, 0x35e, 0x35f] and SYNC == [898, 899, 900, 901] and len(BAR30) == 20 and
-      LOGO == [0x10e, 0x10f, 0x110],
+      LOGO == [0x10e, 0x10f, 0x110] and sorted(SRCCOL) == list(range(0x358, 0x364)),
       f"all 1019 stock ids: the stock image (colour option off), but the rekordbox button's {RB} (the Shortcut Screen's "
-      f"\"- SHORTCUT\"), the top bar's, SYNC's, the UTILITY rows', the right CALL arrow's, the 30-row bars' and the rekordbox "
-      f"logo's; differing: {bad[:10]}")
+      f"\"- SHORTCUT\"), the top bar's, SYNC's, the UTILITY rows', the right CALL arrow's, the 30-row bars', the rekordbox "
+      f"logo's and the source buttons' 0x358..0x363 (one row taller); differing: {bad[:10]}")
 # the rekordbox logo (start-up fade-in 0x10e / 0x10f / 0x110, the main screen without a
 # medium 0x110): the REKORDBOX LOGO stage's pictures - stock record, size and pixel memory, white letters, the rest stock
 import build_logo as BLOGO  # noqa: E402  (the stage's pinned constants: stock records / sha256, result sha256, columns)
@@ -317,8 +318,12 @@ check(not bad and SC['CMAX'] <= nc_ids.start and nc_ids.stop <= FB['IMG0'],
       f"NEEDLE COUNTDOWN ids {nc_ids.start:#x}..{nc_ids.stop - 1:#x}: the needle stage's images {bad}")
 bad = [i for i in NAV if lookup(FLAPP, i)[1:3] + lookup(FLAPP, i)[4:] != lookup(FINAL, i)[1:3] + lookup(FINAL, i)[4:]]
 check(not bad, f"the top bar's ids {NAV[0]:#x}..{NAV[-1]:#x}: the Filter build's (narrowed, the FILTER key) {bad}")
-bad = [i for i in RB if lookup(SCAPP, i)[1:] != lookup(FINAL, i)[1:]]
-check(not bad, f"the rekordbox button's 4 ids: the Shortcut Screen build's images {bad}")
+S17 = open(os.path.join(SD, 's17_shortcut.bin'), 'rb').read()
+S17B = open(os.path.join(SD, 's17b_srccol.bin'), 'rb').read()
+bad = [i for i in RB if lookup(SCAPP, i)[1:] != lookup(S17, i)[1:]]
+check(not bad, f"the rekordbox button's 4 ids: the Shortcut Screen stage's images = the Shortcut Screen build's {bad}")
+bad = [i for i in SRCCOL if lookup(S17B, i)[1:] != lookup(FINAL, i)[1:] or lookup(S17B, i)[1:4] != lookup(STOCK, i)[1:4]]
+check(not bad, f"the source buttons' 12 ids: the source buttons stage's (s17b) images, stock size and pixel memory {bad}")
 if HC:
     check(HC['CMAX'] - 1019 == HC['NZ'] == 64, f"8 hot cues ids: exactly its NZ = {HC['NZ']} compressed images, no overview "
           f"marker images (HC4_OVERVIEW=0, T4-3): CMAX {HC['CMAX']:#x}")
@@ -371,7 +376,7 @@ ar_ids = range(AR['FIRST_A'], AR['CMAX_A'])
 sa_ar = lambda i: i - AR['FIRST_A'] + RGSA['FIRST_A']
 bad = [i for i in ar_ids if lookup(RGAPP, sa_ar(i), 20_000_000)[1:3] + lookup(RGAPP, sa_ar(i), 20_000_000)[4:]
        != lookup(FINAL, i, 20_000_000)[1:3] + lookup(FINAL, i, 20_000_000)[4:]]
-check(not bad and AR['FIRST_A'] == RG['CMAX_R'] and len(ar_ids) == 3 and AR['SLOT_A'] != BJ['SLOT'] and
+check(not bad and AR['FIRST_A'] == RG['CMAX_R'] and len(ar_ids) == 8 and AR['SLOT_A'] != BJ['SLOT'] and
       (AR['SLOT_A'] + AR['SLOT_A_SZ'] <= RG['SLOT'] or RG['SLOT'] + RG['SLOT_SZ'] <= AR['SLOT_A']),
       f"main-screen arrows ids {ar_ids.start}..{ar_ids.stop - 1}: the Beat Jump build's images (own slot {AR['SLOT_A']:#x}) {bad[:10]}")
 sc_ids = range(SC['IMG0'], SC['CMAX'])
@@ -632,13 +637,26 @@ check(u32(FINAL, PERF_REFRESH) == RG['rg_ui'] and RG['UI_PREV'] == BJ['ui_wrappe
       BJ['UI_ORIG'] == (HC['ui_wrapper'] if HC else REFRESH_FN),
       "screen table in use (PERFORM) -> BEAT JUMP RANGE refresh -> Beat Jump refresh -> " + ("8 hot cues refresh" if HC else "stock refresh"))
 NODE0, VTBL, SETVIS = 0x0c700000, 0x0c7f0000, 0x0c7f1000
+NODE_SZ, IMG_OFF = 0x80, 0x44                   # a node object: the vtable at +0, its image id at +0x44 (SetImage keeps it)
+# the deck's buffer questions BEAT JUMP RANGE's rg_grey asks (bj_avail, as the deck's beat jump FUN_08d42f80 asks them):
+# loop on / hot loop on / QUANTIZE on, the beats a jump / loop move has backward (r4 = 1) or forward (r4 = 0)
+JUMP_AVAIL, LOOP_AVAIL, LOOP_ON, HOTLOOP_ON, QUANT_ON = 0x08d2e856, 0x08d2e876, 0x08d3ba02, 0x08d3ba0e, 0x08cf4340
+FULL = 0x7fffffff                               # the whole track buffered that way: no pad greyed
 IMGSET = {}
+LASTC = []
 
 
-def refresh(bj, rng=0):
+def refresh(bj, rng=0, back=FULL, fwd=FULL):
     c = cpu_for(FINAL)
+    LASTC[:] = [c]
     vis, grp = {}, {}
     IMGSET.clear()
+    for kid, i4, i8 in [struct.unpack_from('<HHH', FINAL, RG['PADSWAP'] - B + 6 * i) for i in range(36)]:
+        c.poke32(NODE0 + kid * NODE_SZ + IMG_OFF, i4)  # the pad nodes as built: the page-1 images
+    def avail(cc):
+        cc.r[0] = back if cc.r[4] == 1 else fwd
+    for a, f in ((JUMP_AVAIL, avail), (LOOP_AVAIL, avail), (LOOP_ON, 0), (HOTLOOP_ON, 0), (QUANT_ON, 0)):
+        c.stubs[a] = f if callable(f) else (lambda cc, v=f: cc.r.__setitem__(0, v))
     c.poke32(RG['VAR_RANGE'], rng)
     c.poke32(SCREEN_VAR, 0x0c6f0000); c.poke32(BJ['VAR_BJ'], bj); c.poke32(REGION_VAR, 0x1e)
     c.wb(SLIP_FLAG, 0); c.poke32(BJ['SLIP_PREV'], 0); c.poke32(LOOP_VAR, 0)
@@ -648,17 +666,22 @@ def refresh(bj, rng=0):
         c.poke32(0x0b6c4264, 3)                           # a track loaded (player state 3, playing): 0 = no track = empty pads
         c.poke32(HC['VAR_LOADED'], 0x0f); c.poke32(HC['VAR_REBUILT'], 0); c.poke32(HC['VAR_EXTRA'], 0)
         c.stubs[HC['paint_bars'] & 0x1fffffff] = lambda cc: None
+    if (back, fwd) != (FULL, FULL):
+        c.poke32(0x0b6c4264, 3)                           # the grey cases: a track loaded (rg_grey greys none without one)
     c.poke32(VTBL + 0x14, SETVIS)
     c.stubs[REFRESH_FN] = lambda cc: None
 
     def getnode(cc):
-        node = NODE0 + cc.r[5] * 0x40
+        node = NODE0 + cc.r[5] * NODE_SZ
         cc.poke32(node, VTBL)
         cc.r[0] = node
+    def setimage(cc):
+        IMGSET[cc.r[5]] = cc.r[6]
+        cc.poke32(NODE0 + cc.r[5] * NODE_SZ + IMG_OFF, cc.r[6])
     c.stubs[GETNODE] = getnode
-    c.stubs[SETVIS] = lambda cc: vis.__setitem__((cc.r[4] - NODE0) // 0x40, cc.r[5])
+    c.stubs[SETVIS] = lambda cc: vis.__setitem__((cc.r[4] - NODE0) // NODE_SZ, cc.r[5])
     c.stubs[SETGROUP] = lambda cc: grp.__setitem__(cc.r[5], cc.r[6])
-    c.stubs[SETIMAGE] = lambda cc: IMGSET.__setitem__(cc.r[5], cc.r[6])
+    c.stubs[SETIMAGE] = setimage
     c.call(u32(FINAL, PERF_REFRESH), max_steps=400000)
     return vis, grp
 
@@ -688,6 +711,37 @@ check(set8 == {k: i8 for k, i4, i8 in padswap} and all(RG['CMAX_M'] <= i < RG['C
 check(pb() == [RG['page_ids'][1], RG['page_ids'][3]], f"BEAT JUMP mode, page 2: the label nodes -> label + page button 2 ({pb()})")
 refresh(0, rng=1)
 check(pb() == LABEL_IMGS, f"HOT CUE mode: the label nodes -> the stock labels ({pb()})")
+# the greyed pads (rg_grey at the end of the final chain's PERFORM refresh): a pad whose count (this page's jump table
+# entry, rg_ui sets it first) is more than the beats its direction has shows its faded image (child 4's) in children
+# 0..3, the others their own; HOT CUE mode: none
+PADS = [padswap[6 * p:6 * p + 6] for p in range(6)]
+
+
+def grey_case(rng, back, fwd, bj=1):
+    refresh(bj, rng=rng, back=back, fwd=fwd)
+    c = LASTC[0]
+    jt = [(c.peek32(RG['JTAB'] + 8 + 8 * p), c.peek32(RG['JTAB'] + 12 + 8 * p)) for p in range(6)]
+    f = 2 if rng else 1
+    want, greyed = {}, []
+    for p, (cnt, d) in enumerate(jt):
+        g = bj and cnt > (back if d else fwd)
+        greyed += [p] if g else []
+        for ch in range(4):
+            want[PADS[p][ch][0]] = PADS[p][4 if g else ch][f]
+    now = {k: c.peek32(NODE0 + k * NODE_SZ + IMG_OFF) for k in want}
+    return jt, greyed, now == want
+
+
+jt, greyed, ok = grey_case(0, 3, FULL)
+check(ok and [c for c, d in jt] == [1, 1, 2, 2, 4, 4] and [d for c, d in jt] == [1, 0] * 3 and greyed == [4],
+      f"greyed pads, page 1, 3 beats back / all forward: <<4 faded, the others their own images (table {jt}, greyed {greyed})")
+jt, greyed, ok = grey_case(1, FULL, 10)
+check(ok and [c for c, d in jt] == [8, 8, 16, 16, 32, 32] and greyed == [3, 5],
+      f"greyed pads, page 2, 10 beats forward: >>16 / >>32 faded, the others their own (table {jt}, greyed {greyed})")
+jt, greyed, ok = grey_case(1, 0, 0)
+check(ok and greyed == [0, 1, 2, 3, 4, 5], f"greyed pads, page 2, nothing buffered: all six faded (greyed {greyed})")
+jt, greyed, ok = grey_case(0, 0, 0, bj=0)
+check(ok and not greyed, f"greyed pads: HOT CUE mode, nothing buffered: none faded")
 
 # ------------------------------------------------------------------------------------------------ 6 MY SETTINGS
 print("[6] MY SETTINGS rows")
@@ -734,10 +788,13 @@ ms = SY['s16']
 s15f = open(os.path.join(SD, 's15f_version.bin'), 'rb').read()
 s15g = open(os.path.join(SD, 's15g_logo.bin'), 'rb').read()      # (s16's input after s15g)
 s15h = open(os.path.join(SD, 's15h_mono.bin'), 'rb').read()      # (s16's input after s15h)
-# s16's input is s15i (GATE CUE)
-_s15i = [open(os.path.join(SD, 's15i_gate.bin'), 'rb').read()] if os.path.exists(os.path.join(SD, 's15i_gate.bin')) else []
-check(all(tuple(u32(x, a) for a in (POOL_SHOW, POOL_PUSH, POOL_BUILD)) == (SHOW, 0x08b8ca40, 0x08b8a9f0) for x in [s15f, s15g, s15h] + _s15i),
-      "s15f, s15g, s15h" + (" and s15i" if _s15i else "") + " still hold the stock pool words (no stage before s16 hooks MY SETTINGS)")
+# then s15i (GATE CUE) and s15j (FINE TEMPO, s16's input)
+_s15ij = [(n_, open(os.path.join(SD, f_), 'rb').read()) for n_, f_ in (('s15i', 's15i_gate.bin'), ('s15j', 's15j_tempo.bin'))
+          if os.path.exists(os.path.join(SD, f_))]
+check(all(tuple(u32(x, a) for a in (POOL_SHOW, POOL_PUSH, POOL_BUILD)) == (SHOW, 0x08b8ca40, 0x08b8a9f0)
+          for x in [s15f, s15g, s15h] + [d_ for n_, d_ in _s15ij]),
+      "s15f, s15g, s15h" + "".join(", " + n_ for n_, d_ in _s15ij) + " still hold the stock pool words (no stage before s16 "
+      "hooks MY SETTINGS)")
 check(tuple(u32(FINAL, a) for a in (POOL_SHOW, POOL_PUSH, POOL_BUILD)) == (ms['ms_show'], ms['ms_push'], ms['ms_build'])
       and all(ms['ME'] <= ms[k] < ms['ME'] + 0x1000 for k in ('ms_show', 'ms_push', 'ms_build')),
       "the three pool words -> the s16 engine page")

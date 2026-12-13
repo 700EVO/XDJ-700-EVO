@@ -28,6 +28,18 @@ PART 2 (with the stock + MK2 apps given): the pads' page 2 art, the page button,
   label nodes' images to label + page button (BEAT JUMP mode) or the stock label (HOT CUE mode) when they differ.
 * refresh_jtab(r4 = multiplier): rescales the table copy when the multiplier differs from the one it holds (JT_CUR).
   The main screen's arrows (stage 3) call it with 1 from their refresh, so they jump one beat on any page.
+* the pads whose jump is not buffered yet are greyed (rg_grey, at the end of rg_ui, after the table is set: the counts
+  are the page shown's). bj_avail(direction) asks the beats available that way exactly as the deck's beat
+  jump FUN_08d42f80 asks before it jumps or moves a loop (it refuses at 0x08d433aa when the count is larger): a loop on
+  -> the loop-move getter FUN_08d2e876(direction, current hot cue, hot loop), else the jump getter
+  FUN_08d2e856(direction, quantized). Both read the engine's buffer (min(buffered, track) + 2 frames in beats): the
+  stock engine's, or on route B, through the stage-20 shims, the copied MK2 engine's streaming window (forward its
+  read-ahead, backward the reverse buffer, about 25..29 s once it is full). A pad is greyed while a track is loaded,
+  BEAT JUMP mode is on and its count (table entry pad + 1) is larger than what its direction has; greyed, its four lit
+  states (normal, pressed, orange, orange pressed) show its faded image (the XDJ-1000MK2's own faded pad, the state
+  build_mod shows with SLIP and a loop), set with SetImage only where a child's image differs. A press is not stopped:
+  the deck's own guard refuses the jump as before (nothing happens, as on the XDJ-1000MK2), and a pad greyed a moment
+  too long still jumps. bj_avail is exported for the arrows (stage 3).
 PART 3 is the table: FUN_08d42f80 reads the beat-jump table at 0x080b7d18 (pool word 0x08d4343c, uncached alias),
 8-byte entries, +0 = beat count, +4 = direction, +0 passed straight to the jump FUN_08d436ac; the pool word is
 repointed at our writable copy.
@@ -52,6 +64,17 @@ ENTRY_PATCH = (0xd001, 0x402b, 0x0009)          # mov.l @(1,pc),r0 / jmp @r0 / n
 MODE_VAR = 0x0ba371d4                           # UI mode (1 main, 7 perform)
 GETNODE = 0x08db57b4                            # (screen, index) -> node object (0 if none); +0x44 its image id
 IMG_OFF = 0x44
+
+# ---- the beat jump's buffer check (the deck's beat jump FUN_08d42f80, its guard at 0x08d433aa)
+JUMP_AVAIL = 0x08d2e856                         # (direction 1 back / 0 forward, quantized) -> beats available
+LOOP_AVAIL = 0x08d2e876                         # (direction, current hot cue, hot loop) -> beats a loop can move
+LOOP_ON = 0x08d3ba02                            # () -> a loop is on (0x0b6c3d4c)
+HOTLOOP_ON = 0x08d3ba0e                         # (hot cue) -> its hot loop is on
+QUANT_ON = 0x08cf4340                           # () -> QUANTIZE on
+CUR_HC = 0x0b6c41dc                             # the current hot cue
+LMODE, LSUB = 0x0b6c3e7c, 0x0b6c3e80            # mode 1 with sub 3 / 4 / 9 / 10: the deck's loop-move kind 5
+PSTATE = 0x0b6c4264                             # the deck's state: 0 no track, 3 playing, 4 looping, 8 ...
+QBLOCK = 0x0b6c4282                             # (byte) != 0: no quantized jump
 
 # ---- the page button
 PAGE_NODES = [141, 142]                         # the beat loop row's label nodes: "BEAT LOOP ---" / "BEAT JUMP ---"
@@ -599,7 +622,7 @@ T_py:
     .word {PAGE_SY}
 .align 4
 {GATE_T3}
-rg_ui:                              ; perform refresh wrapper: build_mod's refresh, then the table, the pads, the button
+rg_ui:                              ; perform refresh wrapper: build_mod's refresh, then the table, the pads, the button, the grey
     mov.l r8,@-r15
     mov.l r9,@-r15
     mov.l r13,@-r15
@@ -620,7 +643,7 @@ rg_ui:                              ; perform refresh wrapper: build_mod's refre
     bt rg_ui_jt
     mov #{MULT[1]},r4
 rg_ui_jt:
-    bsr refresh_jtab                ; the engine's table for the page shown
+    bsr refresh_jtab                ; the engine's table for the page shown (rg_grey reads this page's counts)
     nop
     mov.l U_var,r0
     mov.l @r0,r0
@@ -727,6 +750,10 @@ rg_ui_pn:
     mov r13,r0
     cmp/eq #{len(PAGE_NODES)},r0
     bf rg_ui_pl
+    mov r8,r4                       ; the pads whose jump is not buffered: greyed
+    mov.l U_grey,r0
+    jsr @r0
+    nop
 rg_ui_ret:
     lds.l @r15+,pr
     mov.l @r15+,r14
@@ -755,6 +782,8 @@ U_getnode:
     .long {GETNODE:#x}
 U_pagetab:
     .long {PAGE_TAB:#x}
+U_grey:
+    .long RG_GREY
 {GATE_U2}
 refresh_jtab:                       ; r4 = multiplier wanted: rescale the beat-jump table's counts when it differs
     mov.l JT_cur,r1
@@ -797,8 +826,271 @@ JT_mine:
 """
     C2N = 0x700 if GATE else 0x600                      # (the gate branches)
     code2 = alloc(C2N, 4)
+    # the grey: bj_avail (the deck's buffer question) and rg_grey (the pads' images), in a block of their own after code2
+    P3 = f"""
+; ---- rg_grey(r4 = the PERFORM screen object): the BEAT JUMP pads whose jump is not buffered show their faded image.
+; Greyed: a track loaded, BEAT JUMP mode, the pad's count (the jump table entry pad + 1, this page's: rg_ui set the table
+; first) larger than bj_avail(its direction). Each pad's children 0..3 (normal, pressed, orange, orange pressed) get the
+; page's image of their own state, or greyed the pad's faded one (child 4's); SetImage only where a node's image differs.
+rg_grey:
+    mov.l r8,@-r15
+    mov.l r9,@-r15
+    mov.l r10,@-r15
+    mov.l r11,@-r15
+    mov.l r12,@-r15
+    mov.l r13,@-r15
+    mov.l r14,@-r15
+    sts.l pr,@-r15
+    mov r4,r8                       ; r8 = the screen object
+    mov #0,r9                       ; r9 = the greyed pads (bit p = pad p)
+    mov.l G_bj,r0
+    mov.l @r0,r0
+    tst r0,r0
+    bt gr_paint                     ; HOT CUE mode: none (the pads are hidden; their own images go back)
+    mov.l G_pstate,r0
+    mov.l @r0,r0
+    tst r0,r0
+    bt gr_paint                     ; no track: none (the pads keep the XDJ-1000MK2's no-track look)
+    mov #1,r4
+    bsr bj_avail
+    nop
+    mov r0,r10                      ; r10 = beats available backwards
+    mov #0,r4
+    bsr bj_avail
+    nop
+    mov r0,r11                      ; r11 = forwards
+    mov.l G_jtab,r12                ; entries 1..6 = pads 0..5 (Rev1, Fwd1, Rev2, Fwd2, Rev4, Fwd4): count, direction
+    mov #1,r13                      ; r13 = the pad's bit
+gr_mask:
+    mov.l @r12+,r1                  ; the beat count
+    mov.l @r12+,r0                  ; the direction (1 back)
+    tst r0,r0
+    bt/s gr_m1
+    mov r11,r2
+    mov r10,r2
+gr_m1:
+    cmp/gt r2,r1
+    bf gr_m2                        ; count <= available: the jump goes
+    or r13,r9
+gr_m2:
+    shll r13
+    mov r13,r0
+    cmp/eq #64,r0
+    bf gr_mask
+gr_paint:
+    mov.l G_page,r0
+    mov.l @r0,r0
+    and #1,r0
+    shll r0
+    add #2,r0
+    mov r0,r14                      ; r14 = the PADSWAP field of the page shown (+2 page 1, +4 page 2)
+    mov.l G_swap,r12                ; r12 -> the pad's 6 PADSWAP entries (child node, page-1 image, page-2 image)
+    mov #6,r10                      ; r10 = pads left
+gr_pad:
+    mov #0,r11                      ; r11 = the child (0..3)
+gr_kid:
+    mov r9,r0
+    tst #1,r0
+    bt/s gr_own
+    mov r11,r1                      ; its own state's entry
+    mov #4,r1                       ; greyed: child 4's entry (the faded image)
+gr_own:
+    mov r1,r0
+    shll r0
+    add r1,r0
+    shll r0                         ; 6 x entry
+    add r12,r0
+    add r14,r0
+    mov.w @r0,r13
+    extu.w r13,r13                  ; r13 = the image wanted
+    bsr gr_node                     ; r5 = the child's node index
+    nop
+    mov r8,r4
+    mov.l G_getnode,r0
+    bsr gr_call
+    nop
+    tst r0,r0
+    bt gr_next
+    mov r0,r2
+    mov #{IMG_OFF},r0
+    mov.l @(r0,r2),r1
+    cmp/eq r13,r1
+    bt gr_next                      ; already the image wanted
+    bsr gr_node
+    nop
+    mov r8,r4
+    mov r13,r6
+    mov.l G_setimage,r0
+    bsr gr_call
+    nop
+gr_next:
+    add #1,r11
+    mov r11,r0
+    cmp/eq #4,r0
+    bf gr_kid
+    shlr r9
+    add #36,r12                     ; the next pad's entries
+    dt r10
+    bf gr_pad
+    lds.l @r15+,pr
+    mov.l @r15+,r14
+    mov.l @r15+,r13
+    mov.l @r15+,r12
+    mov.l @r15+,r11
+    mov.l @r15+,r10
+    mov.l @r15+,r9
+    rts
+    mov.l @r15+,r8
+gr_node:                            ; r5 = the node index of child r11 of the pad at r12
+    mov r11,r0
+    shll r0
+    add r11,r0
+    shll r0
+    mov.w @(r0,r12),r5
+    rts
+    extu.w r5,r5
+gr_call:                            ; r0 = a firmware function, called in the FPU mode the firmware expects (PR, SZ clear)
+    sts fpscr,r1
+    mov.l G_fpmask,r2
+    and r2,r1
+    jmp @r0
+    lds r1,fpscr
+
+; ---- bj_avail(r4 = direction, 1 back / 0 forward, as the jump table's +4) -> r0 = the beats the deck has that way,
+; asked as the deck's beat jump FUN_08d42f80 asks before it jumps / moves a loop (and refuses when the count is larger):
+; a loop on (FUN_08d3ba02) -> FUN_08d2e876(direction, current hot cue, its hot loop on; 0 in the deck's kind 5: mode
+; 0x0b6c3e7c = 1 with 0x0b6c3e80 = 3 / 4 / 9 / 10), else FUN_08d2e856(direction, quantized: QUANTIZE on, the deck's
+; state 3 / 4 / 8 and the byte 0x0b6c4282 clear). r8..r14 kept.
+bj_avail:
+    mov.l r8,@-r15
+    mov.l r9,@-r15
+    sts.l pr,@-r15
+    mov r4,r8                       ; r8 = the direction
+    mov.l A_loopon,r0
+    bsr gr_call
+    nop
+    tst r0,r0
+    bt av_jump
+    mov.l A_cur,r1
+    mov.l @r1,r4
+    mov.l A_hotloop,r0
+    bsr gr_call
+    nop
+    mov #0,r9
+    tst r0,r0
+    bt av_mode
+    mov #1,r9                       ; r9 = 1: the hot loop moves (the deck's kind 3), 0: the beat loop (kind 1)
+av_mode:
+    mov.l A_mode,r1
+    mov.l @r1,r0
+    cmp/eq #1,r0
+    bf av_loop
+    mov.l A_sub,r1
+    mov.l @r1,r0
+    cmp/eq #3,r0
+    bt av_k5
+    cmp/eq #4,r0
+    bt av_k5
+    cmp/eq #9,r0
+    bt av_k5
+    cmp/eq #10,r0
+    bf av_loop
+av_k5:
+    mov #0,r9                       ; kind 5
+av_loop:
+    mov r8,r4
+    mov.l A_cur,r1
+    mov.l @r1,r5
+    mov.l A_loopavail,r0
+    bra av_end
+    mov r9,r6
+av_jump:
+    mov #0,r9                       ; r9 = quantized
+    mov.l A_qon,r0
+    bsr gr_call
+    nop
+    tst r0,r0
+    bt av_j
+    mov.l A_pstate,r1
+    mov.l @r1,r0
+    cmp/eq #3,r0
+    bt av_q
+    cmp/eq #4,r0
+    bt av_q
+    cmp/eq #8,r0
+    bf av_j
+av_q:
+    mov.l A_qblock,r1
+    mov.b @r1,r0
+    tst r0,r0
+    bf av_j
+    mov #1,r9
+av_j:
+    mov r8,r4
+    mov r9,r5
+    mov.l A_jumpavail,r0
+av_end:
+    bsr gr_call
+    nop
+    mov r0,r9
+    sts fpscr,r1
+    mov.l G_fpmask,r2
+    and r2,r1
+    lds r1,fpscr
+    mov r9,r0
+    lds.l @r15+,pr
+    mov.l @r15+,r9
+    rts
+    mov.l @r15+,r8
+.align 4
+G_bj:
+    .long {BM['VAR_BJ']:#x}
+G_pstate:
+    .long {PSTATE:#x}
+G_jtab:
+    .long {JTAB_UNCACHED + 8:#x}
+G_page:
+    .long {VAR_RANGE:#x}
+G_swap:
+    .long {PADSWAP:#x}
+G_getnode:
+    .long {GETNODE:#x}
+G_setimage:
+    .long {bm.SETIMAGE:#x}
+G_fpmask:
+    .long 0xffe7ffff
+A_loopon:
+    .long {LOOP_ON:#x}
+A_hotloop:
+    .long {HOTLOOP_ON:#x}
+A_cur:
+    .long {CUR_HC:#x}
+A_mode:
+    .long {LMODE:#x}
+A_sub:
+    .long {LSUB:#x}
+A_loopavail:
+    .long {LOOP_AVAIL:#x}
+A_qon:
+    .long {QUANT_ON:#x}
+A_pstate:
+    .long {PSTATE:#x}
+A_qblock:
+    .long {QBLOCK:#x}
+A_jumpavail:
+    .long {JUMP_AVAIL:#x}
+"""
+    C3N = 0x200
+    code3 = alloc(C3N, 4)
+    a3 = Asm(code3, {})
+    a3.src(P3)
+    c3 = a3.assemble()
+    assert len(c3) <= C3N, hex(len(c3))
+    put_bytes(code3, c3)
+    L3 = a3.labels
     a2 = Asm(code2, {'FIRST': CMAX_M, 'CMAX': CMAX_R, 'EXTDIR': EXTDIR_R, 'PREV_LOOKUP': BM_LOOKUP,
-                     'RZ_CTAB': CTAB_R, 'RZ_LAST': BM['LAST'], 'RZ_SLOT': SLOT_R, 'RZ_TAG0': TAG0_R})
+                     'RZ_CTAB': CTAB_R, 'RZ_LAST': BM['LAST'], 'RZ_SLOT': SLOT_R, 'RZ_TAG0': TAG0_R,
+                     'RG_GREY': L3['rg_grey']})
     a2.src(P2)
     c2 = a2.assemble()
     assert len(c2) <= C2N, hex(len(c2))
@@ -829,7 +1121,9 @@ if DO_PADS:
                  'JTAB': JTAB, 'JTAB_ROM': JTAB_ROM, 'JTAB_POOL': JTAB_POOL, 'JT_CUR': JT_CUR, 'MULT': MULT,
                  'refresh_jtab': L2['refresh_jtab'], 'PAGE_NODES': PAGE_NODES, 'LABEL_IMGS': LABEL_IMGS, 'PAGE_TAB': PAGE_TAB,
                  'PAGE_XY': (PAGE_X, PAGE_Y), 'PAGE_RECT': (PAGE_SX, PAGE_SY, PB_BODY, PB_H), 'REG_P': REG_P,
-                 'VAR_BJ': BM['VAR_BJ'], 'PAGE2': PAGE2})
+                 'VAR_BJ': BM['VAR_BJ'], 'PAGE2': PAGE2,
+                 'labels_grey': L3, 'bj_avail': L3['bj_avail'], 'rg_grey': L3['rg_grey'], 'CODE3': (code3, len(c3)),
+                 'PSTATE': PSTATE})
     if GATE:
         syms.update({'GATE': 1, 'VAR_GATE': VAR_GATE, 'GATE_ENG': GATE_ENG, 'G_STATE': G_STATE, 'G_SLOT': G_SLOT,
                      'gate_ids': gate_ids, 'GATE_TAB': GATE_TAB, 'LABEL_POS': label_pos, 'PB_WH': (PB_W, PB_H),

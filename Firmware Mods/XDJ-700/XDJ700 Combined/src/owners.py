@@ -61,6 +61,8 @@ def chain_files(variant, build=None):
     # the wide detail waveform comes after the Filter's stage 19; it is Key Shift's input
     out.append(('wd19', os.path.join(sd, 'wd19_wide.bin')))
     out.append(('ks19b', os.path.join(sd, 'ks19b_keyshift.bin')))
+    # BPM with two decimals (Tweaks build_bpm2.py) after Key Shift's GUI stage: stage 19c's / stage 20's input
+    out.append(('bp19', os.path.join(sd, 'bp19_bpm2.bin')))
     if variant == 'full':
         # full: stage 19c into its own file (outside stages/), stage 26 (PHASE METER STACKED)
         # writes the final app
@@ -164,15 +166,18 @@ CHAIN = [
     # (resolver -> word addresses, ordered writer list, why)
     (lambda c: _s01_cont(c, 0x08b29714), ['s01', 's02', 's03', 's03b', 's03c'],
      'image lookup continuation (colour hook -> [8 hot cues ->] Beat Jump -> BEAT JUMP RANGE -> arrows)'),
-    (lambda c: [LOOKUP_FN + 8], ['s01', 's15', 's15b', 's15c', 's17', 's18', 's19', 'ks19b'],
-     'image lookup entry (stage 1\'s colour hook -> font / needle / instant doubles / Shortcut / Filter / Key Shift in front)'),
-    (lambda c: [TOUCH_LIT], ['s02', 's03', 's03b', 's03c', 's17', 's18', 's19', 'ks19b', 's26'],
+    (lambda c: [LOOKUP_FN + 8], ['s01', 's15', 's15b', 's15c', 's17', 's18', 's19', 'ks19b', 'bp19'],
+     'image lookup entry (stage 1\'s colour hook -> font / needle / instant doubles / Shortcut / Filter / Key Shift / '
+     'BPM with two decimals in front)'),
+    (lambda c: [0x08dbd0f0], ['s11', 'bp19'],
+     'info-bar drawer pool word (QUANTIZE beat value qb_info -> BPM with two decimals bp_info, which calls it first)'),
+    (lambda c: [TOUCH_LIT], ['s02', 's03', 's03b', 's03c', 's17', 's18', 's19', 'ks19b', 'bp19', 's26'],
      'touch handler (8 hot cues -> Beat Jump -> BEAT JUMP page -> arrows -> Shortcut Screen -> Filter -> Key Shift -> '
-     'PHASE METER STACKED)'),
+     'BPM with two decimals (the tap on the BPM box) -> PHASE METER STACKED)'),
     (lambda c: [MODETAB_PTR], ['s02', 's03', 's03b'], 'perform refresh (8 hot cues -> Beat Jump -> BEAT JUMP RANGE)'),
-    (lambda c: [REC_PACK + 6, REC_UNPACK + 8], ['s01', 's03b', 's05', 's10', 's11', 's12', 's13', 's15h', 's15i'],
+    (lambda c: [REC_PACK + 6, REC_UNPACK + 8], ['s01', 's03b', 's05', 's10', 's11', 's12', 's13', 's15h', 's15i', 'bp19'],
      'settings record packer / reader (the stages chain their packers / readers; s15h MONO since 2026-11-30, audit T6-5; '
-     's15i GATE CUE since 2026-12-06, audit T6-13)'),
+     's15i GATE CUE since 2026-12-06, audit T6-13; bp19 BPM WITH TWO DECIMALS byte 5 bit 5)'),
     # (MY SETTINGS show / push / build are no chain words - the one MY SETTINGS engine in s16 is their only writer, a
     # SITES entry of s16; check_combined [6b] asserts s15f, s15g and s15h (s16's input) still hold the stock values)
     (lambda c: LIT_BASE + LIT_CNT, ['s01', 's11', 's13', 's15h', 's15i'],
@@ -181,7 +186,11 @@ CHAIN = [
      'MYSETTING.DAT load / LINK apply / save tail literal (Tweaks 2 / 3)'),
     (lambda c: [0x08d90ef0], ['s01', 's02'], 'hot-cue record send (8 hot cues rec_send -> HOT CUE COLOR rc_hook -> stock thunk)'),
     (lambda c: _s01_cont(c, 0x08dc4140), ['s01', 's14'],
-     'detail marker routine continuation (stage 1 pre-hook -> MK2 markers capture)'),
+     'detail marker routine continuation (stage 1 pre-hook -> MK2 markers capture; with s14\'s cue walk the routine is no '
+     'longer called and s14 leaves the word as stage 1 set it)'),
+    (lambda c: [0x08dc3a60, 0x08dc27e8], ['s12', 's14'],
+     'detail / PERFORM window-block literals (PLAYHEAD POSITION qw_win -> MK2 markers\' cue walk mk_qwd / mk_qwp, which call '
+     'qw_win and keep the frame\'s first / end column)'),
     (lambda c: [0x08daaac4], ['s17', 's18', 's19'], 'key table init (Shortcut Screen -> Filter key -> Filter screens)'),
     (lambda c: [0x08db1ba8], ['s17', 's19'], 'display-mode function hook (Shortcut Screen -> Filter screens in front)'),
     (lambda c: [0x08dcd978], ['s17', 's19'], 'MODE_CHANGE check (Shortcut Screen -> Filter screens)'),
@@ -260,7 +269,7 @@ def _claims_s21(c):
 
 def _claims_wd19(c):
     s = c.sy('wd19')
-    return [(s['CAVE'], s['CAVE_END'])]              # the two copies + the relocated DCOLS / PCOLS / ZMAP
+    return [(s['CAVE'], s['CAVE_END'])]              # the two copies + gs_scan
 
 
 def _claims_s26(c):
@@ -311,17 +320,22 @@ def _rules_s17(c):
 
 
 def _rules_s19c(c):
-    # Key Shift stage 2 on the 700's own DSP program (full / no8hc): its gap, 7 sites and L2 words, and the deck
+    # Key Shift stage 2 on the 700's own DSP program (full / no8hc): its gap, 8 sites and L2 words, and the deck
     # block writer's literal (MAIN2.BLK_LIT, a stock pool word)
     m = c.sy('s19c')['MAIN2']
     return _dsp_map(c, 's19c') + [(m['BLK_LIT'], m['BLK_LIT'] + 4)]
 
 
-RULES = {'s15e': _rules_s15e, 's15g': _rules_s15g, 's17': _rules_s17, 's19c': _rules_s19c}
+def _rules_s17b(c):
+    # the source buttons (rekordbox / LINK / USB) re-laid one row taller in their own pixel memory (verify_srccol)
+    return stock_pixels(c.sy('s17b')['IDS'])
+
+
+RULES = {'s15e': _rules_s15e, 's15g': _rules_s15g, 's17': _rules_s17, 's17b': _rules_s17b, 's19c': _rules_s19c}
 
 # ------------------------------------------------------------------------------------------------ SHRINK / INHERITS
 SHRINK = {'s21': lambda c: c.sy('s21')['end']}       # route B: the MK2 DSP program (s20) -> port8's, shorter
-INHERITS = {'s03c': ('s03b', ()), 's19c': ('ks19b', ('END', 'img_end')), 's21': ('s20', ('end',)),
+INHERITS = {'s03c': ('s03b', ()), 'bp19': ('ks19b', ('END', 'img_end')), 's19c': ('bp19', ('END', 'img_end')), 's21': ('s20', ('end',)),
             's22': ('s21', ()), 's23': ('s22', ()), 's24': ('s23', ()),
             's25': ('s24', ('end',)),
             's26': ('s25', ())}                # PHASE METER STACKED: its own keys under 'stacked'          # (dspcpu) stage 25 appends the lossless module + ll_up: a new 'end'
@@ -361,6 +375,16 @@ def _runtime_s09(c):
 RUNTIME = {'s09': _runtime_s09}
 RUNTIME_COUNT = {'s09': (13, 10)}                   # (entries, rewritten at run time) - linklayout.C2_PATCH
 RUNTIME_HOOKS = {'s09': ('C2_SITES', ('c2_init', 'tg_guard'))}
+# RUNTIME WORDS of a stage whose code switches a layout at run time from tables built off the image's stock words:
+# bp19 (BPM WITH TWO DECIMALS) leaves every node record, touch word and plane immediate of the image stock (OFF) and
+# writes the ON / OFF values at run time - the touch table words in place ('image'), the node records' RAM copies
+# ('ram': the data ROM word is the build-time value the RAM copy starts from), the plane objects' x immediates read
+# into its table at build time ('read'). check_owners pins: the count, every word's build-time value in the stage's own
+# image and in every later one (a later stage changing one would make OFF differ from the image or the table stale),
+# and the stage's hook words unchanged to the variant's last image (the touch head excepted: s26 re-hooks it, CHAIN)
+RUNTIME_WORDS = {'bp19': lambda c: [tuple(r) for r in c.sy('bp19')['bp']['RUNTIME']]}
+RUNTIME_WORDS_COUNT = {'bp19': 5 + 24 + 2 + 2 + 6}   # touch words, node x, point x / y, point image, plane x
+RUNTIME_WORDS_KEEP = {'bp19': lambda c: [(at, lab) for at, old, lab in c.sy('bp19')['bp']['HOOKS'] if at != TOUCH_LIT]}
 
 # ------------------------------------------------------------------------------------------------ CROSS
 
@@ -437,7 +461,8 @@ def _s21_xmap(c):
     return [(s['code_base'], s['code_used'])]
 
 
-S21_XMAP_BYTES = 337           # pinned: the shared-memory accessor translation inside s20's code (routeb.py xmap sites)
+S21_XMAP_BYTES = 349           # pinned: the shared-memory accessor translation inside s20's code (routeb.py xmap sites)
+# (+12 = routeb.REQ_ZERO: 6 halfword reads of the active memory loop entry past the 700's 0x38-byte entry -> mov #0)
 # (routeb.ADDR_FNS translates the address-only helper 0x0931e168's literal (copy 0x0800faa4) 0x11837670 -> 0x11837bf0 (the
 # 700 twin 0x08bf5d44's): 2 bytes (0x70 -> 0xf0, 0x76 -> 0x7b).  s20 relocates the dead word 0x0801697c (MK2 0x093250bc) to
 # C(0x0931a840) = 0x0800c100, so s21's xl_rd 0x0806c000 there differs from s20 in 2 bytes, not 4; measured: nothing else)
@@ -489,18 +514,31 @@ def _wd19_over(over):
     return lambda c: [tuple(r) for r in c.sy('wd19')['CROSS'].get(over, [])]
 
 
+def _bp19_over(over):
+    """ BPM with two decimals' writes into another stage's bytes: exactly its syms bp.CROSS[over] (build_bpm2.py asserts
+    each word's old value; verify_bpm2 S1 checks the byte diff = its declared writes)"""
+    return lambda c: [tuple(r) for r in c.sy('bp19')['bp']['CROSS'].get(over, [])]
+
+
 CROSS = [
     # (writer, over, resolver -> ranges, why, pinned byte count or None)
+    ('bp19', 's15b', _bp19_over('s15b'), 'BPM with two decimals: the needle countdown line\'s create literal (one pool '
+                                         'word in s15b\'s area) -> bp_create, which moves the line with the overview '
+                                         'row while ON', 4),
+    ('bp19', 's15c', _bp19_over('s15c'), 'BPM with two decimals: the instant doubles stage\'s four 72 x 53 SYNC images '
+                                         'zero-filled (bp19 stores them 80 wide; s15c\'s records and choice unchanged)', None),
+    ('bp19', 's15j', _bp19_over('s15j'), 'BPM with two decimals: FINE TEMPO\'s two VAR_BP words (one per range block of '
+                                         'the fader handler FUN_08d49e68, each holding its placeholder in s15j) -> '
+                                         'bp.VAR_BP, so the handler picks the fine or the stock steps by the setting', 8),
     ('wd19', 's04', _wd19_over('s04'), 'wide detail (T6-11): the RGB / 3Band detail config d_cfg +0 / +8 (bottom row 70 x 0x430, '
-                                       'step -0x430) and d_finish\'s bottom-row literal', None),
+                                       'step -0x430) and d_finish\'s bottom-row literal (the reference route; blue_fast reads the config)', None),
     ('wd19', 's07', _wd19_over('s07'), 'wide detail (T6-11): the PERFORM RGB / 3Band config p_cfg +0 / +8 and p_finish\'s '
-                                       'bottom-row literal', None),
+                                       'bottom-row literal (the reference route)', None),
     ('wd19', 's12', _wd19_over('s12'), 'wide detail (T6-11): PLAYHEAD POSITION\'s line offsets / row words (W_off_c / W_off_l / '
                                        'W_row / W_r13 / W_p14 / W_2rows), the main line\'s 2-row step, and the half window 267 + '
                                        'PERFORM\'s surface width 536 in s12\'s dead window-block nops', None),
-    ('wd19', 's14', _wd19_over('s14'), 'wide detail (T6-11): MK2 markers\' widths / pitch / strips / overlay counts, the box '
-                                       'and item clips 525, the sort key << 22, the ERASE / region maps 67 / 2 x 68 B, the '
-                                       'references to DCOLS / PCOLS / ZMAP re-pointed into wd19\'s cave', None),
+    ('wd19', 's14', _wd19_over('s14'), 'wide detail (T6-11): MK2 markers\' canvas width / pitch / bottom rows, the box '
+                                       'and item clips 525 (mk_item and the cue walk\'s scan), the sort key << 22', None),
     ('s20', 's03b', lambda c: [(c.sy('s03b')['GATE_ENG'], c.sy('s03b')['GATE_ENG'] + 4)],
      'gated hot cues (T6-13): own8.apply writes 1 into stage 3b\'s GATE_ENG word (the GATE button and the UTILITY row GATE '
      'CUE (s15i) show themselves by it; asserted 0 before, with VAR_GATE)', None),
@@ -519,7 +557,7 @@ CROSS = [
     ('s22', 's20', _s22_over_s20, 'the safety net in the dead DSP area + the uploader call literal s20 set', None),
     ('s23', 's20', _s23_over_s20, 'cpudec in the dead DSP area, its vfs words / message copy / stream-open head in s20\'s code', None),
     ('s24', 's20', _s24_over_s20, 'Key Shift stage 2 MAIN area in s20\'s zero run, the deck block literal in s20\'s code', None),
-    ('s24', 's21', lambda c: _dsp_map(c, 's24'), 'Key Shift stage 2 on the port8 DSP program (gap, 7 sites, L2 words)', None),
+    ('s24', 's21', lambda c: _dsp_map(c, 's24'), 'Key Shift stage 2 on the port8 DSP program (gap, 8 sites, L2 words)', None),
     # PHASE METER STACKED: its module in s20's zero run between Key Shift's END and the pinned DSP
     # program (build_stacked / verify_stacked S4 assert that run zero in the input and the rest of it zero after)
     ('s26', 's20', lambda c: [(c.sy('s26')['stacked']['ST_BASE'], c.sy('s26')['stacked']['ST_MAX'])],
@@ -837,13 +875,20 @@ SERVER_OK = {
     # prologue and at 0x08dc25ae in FUN_08dc217e, the PERFORM refresh table 0x08e63804 entry, GUI): mw_perform = push pr, bsr
     # mono_sync (r0..r3 / T only, no call, no OS call; writes only its own APPLIED byte and the blue look's tables, both
     # read only by these GUI renderers), pop, jmp the stock memset with r4..r7 untouched (verify_mono)
-    'FUN_08dc2754:code': _GUI + 'PERFORM waveform rasterizer (s07 / s12 / s14 / wd19: the wide geometry, its copy -> wd19 p_blit), called by the PERFORM refresh',
+    'FUN_08dc2754:code': _GUI + 'PERFORM waveform rasterizer (s07 / s12 / s14 / wd19: the wide geometry, its copy -> wd19 p_blit, '
+                         'the grid line loops\' tails rewritten in place, the grid window scan -> wd19 gsp_scan: register-only '
+                         'code, no call, no write; s14 skips the per-column cue call block, its post-pass walks the cues), '
+                         'called by the PERFORM refresh',
     'FUN_08dc2754:pool': _GUI + 'PERFORM waveform rasterizer literal -> s07 RGB entry; its memset '
                          'pool word 0x08dc2808 -> s15h mw_perform (mono_sync, then the stock memset; GUI only: see '
                          'FUN_08dc217e:pool)',
-    'FUN_08dc2e56:code': _GUI + 's14 marker capture in the PERFORM waveform path',
+    'FUN_08dc2e56:code': _GUI + 'the PERFORM per-column cue routine: wd19\'s immediates kept in step (no longer called: s14\'s cue '
+                         'walk skips the call block in FUN_08dc2754)',
     'FUN_08dc32b4:code': _GUI + 's15b needle countdown in the main screen refresh (table 0x08e63814)',
-    'FUN_08dc39b6:code': _GUI + 'main detail waveform rasterizer (s04 / s12 / s14 / wd19: the wide geometry, its copy -> wd19 d_blit), called by the main refresh',
+    'FUN_08dc39b6:code': _GUI + 'main detail waveform rasterizer (s04 / s12 / s14 / wd19: the wide geometry, its copy -> wd19 d_blit, '
+                         'the grid line loops\' tails rewritten in place, the grid window scan -> wd19 gsm_scan: register-only '
+                         'code, no call, no write; s14 skips the per-column cue call block, its post-pass walks the cues; the '
+                         'marker strips\' memsets 0 bytes), called by the main refresh',
     'FUN_08dc39b6:pool': _GUI + 'main detail rasterizer literal -> s04 rgb_detail; its memset pool '
                          'word 0x08dc3b44 (loaded only at 0x08dc39ca) -> s15h mw_detail (push pr, bsr mono_sync: r0..r3 / T, '
                          'no call, writes only APPLIED and the blue look\'s tables; pop, jmp the stock memset)',
@@ -858,9 +903,9 @@ SERVER_OK = {
     'FUN_08dc217e:code': _GUI + 'wd19: the PERFORM refresh\'s surface x 116 -> 99, width 536 (mov.l of a word in s12\'s dead '
                          'PERFORM window-block nops 0x08dc27f0, the shll2 -> nop): register / immediate bytes only',
     'FUN_08dc4136:pool': _GUI + 'wd19: the main per-column cue routine\'s marker strip literals A / B -> RAM 0x09517000 / '
-                         '0x095184f0 (ram_map wd19); GUI only, called by the main rasterizer FUN_08dc39b6',
-    'FUN_08dc2e56:pool': _GUI + 'wd19: the PERFORM per-column cue routine\'s strip P literals -> RAM 0x095199e0 (ram_map wd19); '
-                         'GUI only, called by the PERFORM rasterizer FUN_08dc2754',
+                         '0x095184f0 (ram_map wd19), kept in step; GUI only, no longer called (s14\'s cue walk)',
+    'FUN_08dc2e56:pool': _GUI + 'wd19: the PERFORM per-column cue routine\'s strip P literals -> RAM 0x095199e0 (ram_map wd19), '
+                         'kept in step; GUI only, no longer called (s14\'s cue walk)',
     'FUN_08dd18e0:pool': _GUI + 's15f ver_get (the version text getter; returns a pointer to a constant string)',
     'FUN_08dd2af0:pool': _GUI + 'screen manager tables (CHAIN: Shortcut -> Filter screens), screen root constructor table 0x080f3188',
     'FUN_08dd2e74:pool': _GUI + 's15f ver_get (UTILITY > VERSION No.)',

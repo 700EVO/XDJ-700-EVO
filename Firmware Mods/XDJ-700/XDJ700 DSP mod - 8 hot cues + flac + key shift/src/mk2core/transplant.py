@@ -276,6 +276,48 @@ assert NBNONE_ENV in ('0', '1'), 'MK2CORE_NBNONE: 0 or 1'
 NBNONE_ON = NBNONE_ENV == '1'
 
 
+# Deck / link context fields the copied code reaches as base + offset.  The context's base literal (MK2 0x0c7a30fc ->
+# the 700's 0x0a8bcdfc, manual.MANUAL_GLOB) is relocated, an offset built in r0 (`mov #h,r0 ; shll8 r0 ; add #l,r0`)
+# is not, and from ~0x1400 on the two layouts differ.  deckoffs.py finds every such site (verify_transplant's census:
+# four with the context's base and an offset >= 0x1400, all here); each one's 700 twin is the same instruction
+# sequence with the 700's offset, so only the `add #l,r0` immediate changes:
+#   0x093131d6  the core tick's event 3 (the DB confirmed a GRID edit): reads the confirmed grid offset, MK2 +0x162c =
+#               700 +0x1640 (twin FUN_08bebbe6 0x08bebe46).  With the MK2 offset it read 700 +0x162c (0) and every
+#               GRID edit snapped back to 0 at the DB's confirmation, and the save then wrote 0.
+#   0x09343194  the load function FUN_093430c0 clears the deck's grid word, MK2 +0x187c = 700 +0x1854 (twin 0x08c1738a;
+#   0x0933c054  the same in its sibling FUN_0933bf46, twin 0x08c104bc); the MK2 offset wrote 0 into the object
+#               after the context (0x0a8be660 + 0x18).  The literal 0x0c7a4978 (+0x187c) already maps to 0x0a8be650.
+#   0x0931276e  the core tick reads a halfword set by the deck's setter MK2 0x0943deec (writes 0x0c7a45b4 = +0x14b8) =
+#               700 0x08cf3cd0 (byte for byte the same, writes 0x0a8be340 = +0x1544): 700 +0x1544 (twin 0x08beb3fa).
+#               The copied core calls the 700 setter (mapped), so with the MK2 offset it read a field nobody writes.
+# {site: (MK2 halfword, 700 halfword, MK2 pattern ((address, halfword), ...), MK2 base literal pool word,
+#         700 twin site, 700 twin base literal pool word, 700 twin pattern)}
+DECK_FIX = {
+    0x093131d6: (0x702c, 0x7040, ((0x093131c8, 0xd895), (0x093131cc, 0xe016), (0x093131d2, 0x4018), (0x093131de, 0x018d)),
+                 0x09313420, 0x08bebe46, 0x08bec07c,
+                 ((0x08bebe38, 0xd690), (0x08bebe3c, 0xe016), (0x08bebe42, 0x4018), (0x08bebe4e, 0x076d))),
+    0x09343194: (0x707c, 0x7054, ((0x0934318c, 0xd249), (0x09343190, 0xe018), (0x09343192, 0x4018), (0x09343198, 0x02c6)),
+                 0x093432b4, 0x08c1738a, 0x08c174b4,
+                 ((0x08c17382, 0xd24c), (0x08c17386, 0xe018), (0x08c17388, 0x4018), (0x08c1738e, 0x02c6))),
+    0x0933c054: (0x707c, 0x7054, ((0x0933c02c, 0xd142), (0x0933c050, 0xe018), (0x0933c052, 0x4018), (0x0933c058, 0x0156)),
+                 0x0933c138, 0x08c104bc, 0x08c10544,
+                 ((0x08c104a2, 0xd128), (0x08c104b8, 0xe018), (0x08c104ba, 0x4018), (0x08c104c2, 0x0156))),
+    0x0931276e: (0x70b8, 0x7044, ((0x09312766, 0xd246), (0x09312768, 0xe015), (0x0931276a, 0x4018), (0x0931276c, 0xe7ff),
+                                  (0x09312770, 0x062d)),
+                 0x09312880, 0x08beb3fa, 0x08beb53c,
+                 ((0x08beb3f2, 0xd252), (0x08beb3f4, 0xe015), (0x08beb3f6, 0x4018), (0x08beb3f8, 0xe6ff), (0x08beb3fc, 0x022d))),
+}
+DECK_MK2, DECK_700 = 0x0c7a30fc, 0x0a8bcdfc
+# the +0x14b8 / +0x1544 setter twins (above): MK2 / 700 entry, the pool word of the field's address, its value
+DECK_SETTER = ((0x0943deec, 0x0943e148, 0x0c7a45b4), (0x08cf3cd0, 0x08cf3dc0, 0x0a8be340))
+DECK_SETTER_LEN = 0x34                             # the setter's code (both: rts + slot at +0x30)
+# The converted grid's offset (FUN_0932af52 0x0932b06e..0x0932b070: analysis +0x110 = grid +0x14 as `extu.w`): the
+# GRID offset is a signed 16-bit ms value (the .DAT's PQTZ header), so -100 read as 65436 until the next core tick
+# recomputed it.  exts.w (the stock 700 copies the DB record's signed word, FUN_08c009f0).
+GRID_REC_OFF, GRID_HDR_OFF = 0x88, 0x14             # the 700 DB record's GRID offset word, the MK2 grid header's halfword
+GRID_SIGN = (0x0932b070, 0x690d, 0x690f, (0x0932b06e, 0x859a))   # extu.w r0,r9 -> exts.w r0,r9 (after mov.w @(20,r9),r0)
+
+
 def bra16(site, target):
     """SH-4 bra site -> target (12-bit displacement in halfwords from site + 4)"""
     d = (target - (site + 4)) // 2
@@ -968,6 +1010,45 @@ def main():
         else 'the MK2\'s (MK2CORE_IDSTART=0: start at the master\'s next beat from the park point; the deck\'s sync hold '
         'places the copy - MK2CORE_HOLDSYNC %s)' % ('on' if HOLDSYNC_ON else 'OFF: the copy one beat ahead under route B')))
 
+    # the deck / link context offsets >= 0x1400 (DECK_FIX): MK2 pattern + base literal, the 700 twin's pattern + base
+    # literal and its offset, the copy unchanged so far and its base literal relocated to the 700 context; then the
+    # add immediate.  (verify_transplant's census proves no other site of this kind is left.)
+    imm8 = lambda op: (op & 0xff) - 0x100 if op & 0x80 else op & 0xff
+    for site, (old, new, pat, lit, t_site, t_lit, t_pat) in sorted(DECK_FIX.items()):
+        ns = C(site)
+        assert ns is not None and all(C(a) == ns + (a - site) for a, _ in pat), 'DECK_FIX %#x: not in one span' % site
+        for a, h in pat + ((site, old),):
+            assert fm.u16(a) == h, 'DECK_FIX %#x: MK2 %#x is %#06x, not %#06x' % (site, a, fm.u16(a), h)
+            assert struct.unpack_from('<H', out, C(a) - B)[0] == h, 'DECK_FIX %#x: copy %#x changed' % (site, C(a))
+        for a, h in t_pat + ((t_site, new),):
+            assert f7.u16(a) == h, 'DECK_FIX %#x: 700 twin %#x is %#06x, not %#06x' % (site, a, f7.u16(a), h)
+        ld, t_ld = pat[0][0], t_pat[0][0]
+        assert (ld & ~3) + 4 + 4 * (fm.u16(ld) & 0xff) == lit and fm.u32(lit) == DECK_MK2 and \
+            (t_ld & ~3) + 4 + 4 * (f7.u16(t_ld) & 0xff) == t_lit and f7.u32(t_lit) == DECK_700, \
+            'DECK_FIX %#x: the base literals' % site
+        assert u32(out, C(lit), B) == DECK_700, 'DECK_FIX %#x: the copy\'s base literal %#x is %#x' % (
+            site, C(lit), u32(out, C(lit), B))
+        hi8 = next(h & 0xff for a, h in pat if h >> 8 == 0xe0)          # mov #h,r0 (then shll8 r0)
+        assert old >> 8 == new >> 8 == 0x70 and (hi8 << 8) + imm8(old) >= 0x1400 and old != new, \
+            'DECK_FIX %#x: not add #imm,r0 at an offset >= 0x1400' % site
+        struct.pack_into('<H', out, ns - B, new)
+    st_m, st_7 = DECK_SETTER
+    assert all(fm.u16(st_m[0] + i) == f7.u16(st_7[0] + i) for i in range(0, DECK_SETTER_LEN, 2)
+               if not (fm.u16(st_m[0] + i) >> 12 == 0xd)), 'DECK_FIX: the +0x14b8 / +0x1544 setters differ'
+    assert fm.u32(st_m[1]) == st_m[2] == DECK_MK2 + 0x14b8 and f7.u32(st_7[1]) == st_7[2] == DECK_700 + 0x1544 and \
+        emap.get(st_m[0]) == st_7[0], 'DECK_FIX: the +0x14b8 setter twin / mapping'
+    R('deck / link context offsets (the MK2 layout differs from 0x1400 on): %s' % ', '.join(
+        '%#x (copy %#x) %04x -> %04x (700 twin %#x)' % (s, C(s), o, n, t) for s, (o, n, p, l, t, tl, tp) in
+        sorted(DECK_FIX.items())))
+    # the converted grid's offset read as a signed halfword
+    gs, gs_old, gs_new, gs_pat = GRID_SIGN
+    ng = C(gs)
+    assert ng is not None and C(gs_pat[0]) == ng + (gs_pat[0] - gs) and fm.u16(gs_pat[0]) == gs_pat[1] and \
+        fm.u16(gs) == gs_old and struct.unpack_from('<HH', out, C(gs_pat[0]) - B) == (gs_pat[1], gs_old), \
+        'GRID_SIGN %#x: MK2 / copy changed' % gs
+    struct.pack_into('<H', out, ng - B, gs_new)
+    R('beat grid offset: FUN_0932af52 %#x (copy %#x) extu.w -> exts.w (a negative GRID offset stays negative)' % (gs, ng))
+
     na = C(GT_STUB)
     assert na is not None and C(GT_STUB + 0x10) == na + 0x10, 'GT_STUB not in one span'
     assert tuple(fm.u16(GT_STUB + 2 * i) for i in range(9)) == GT_OLD, 'GT_STUB: MK2 image changed'
@@ -1557,6 +1638,19 @@ def main():
                   'L_go_hdr: .long %#x' % greg, 'L_go_malloc: .long %#x' % EDBMALLOC_700,
                   'L_go_free: .long %#x' % EDBFREE_700, 'L_go_fpm: .long 0xffe7ffff', 'L_go_g14: .long 0x00140000',
                   'L_go_g10: .long 0x00010000', 'L_go_conv: .long grid_conv']
+    # gc_off (the gridfix stub calls it): gc_own, then the track's GRID offset into the converted grid.  A GRID edit is
+    # one signed 16-bit offset in ms (the .DAT's PQTZ header); the 700 DB record carries it at +0x88 (the stock 700's
+    # FUN_08c009f0 copies it to analysis +0x10c), the MK2 code takes it from its grid header +0x14 (FUN_0932af52:
+    # analysis +0x110), which grid_conv / gc_own write 0 - so a saved edit was ignored at every load, and the next save
+    # wrote 0 over it.  The record's low half -> conv +0x14 whenever a converted grid came back (r0 != the 700 grid in r4:
+    # not grid_conv's refusal of no grid / count 0): owned grid, buffer and cache hit alike.  r14 = the record (the
+    # hook's register), r5 is free (the stub's `mov r0,r5` sets it next), r0 = the converted grid on return, T is dead at
+    # the hook site; nothing else changes.
+    src_lines += ['.align 4', 'gc_off:', 'sts.l pr,@-r15', 'mov.l L_gf_own,r0', 'jsr @r0', 'nop',
+                  'cmp/eq r0,r4', 'bt gf_x', 'mov r0,r5', 'mov.w L_gf_off,r0', 'mov.l @(r0,r14),r0',
+                  'mov.w r0,@(%d,r5)' % GRID_HDR_OFF, 'mov r5,r0',
+                  'gf_x:', 'lds.l @r15+,pr', 'rts', 'nop', 'L_gf_off: .word %#x' % GRID_REC_OFF, '.align 4',
+                  'L_gf_own: .long gc_own']
     # go_sweep (from gc_own, the task of the file opens): every RELEASED entry whose grid is no longer held is freed:
     # with interrupts masked it checks the entry is still RELEASED, no mirror_sync is running (BUSY 0), >= 2 have
     # finished since the release (PASS - stamp), and no word of the gc_refs table points into the converted grid or the
@@ -1720,9 +1814,9 @@ def main():
     assert all(a not in tr.code for a in range(GF_STUB, GF_STUB + 0x4a, 2)), 'gridfix stub area is live code'
     assert GF_STUB + 0x4a in tr.code and GF_STUB + 0x4a in fm.fn, 'gridfix: 0x0932af52 is no longer the next entry'
     ga = Asm(C(GF_STUB))
-    # -> gc_own, the owned grid per reply; grid_conv is its fallback
+    # -> gc_off: gc_own (the owned grid per reply; grid_conv is its fallback) + the record's GRID offset
     for l in ['sts.l pr,@-r15', 'mov #124,r0', 'mov.l @(r0,r14),r4', 'mov.l L_gc,r0', 'jsr @r0', 'nop', 'mov r0,r5',
-              'lds.l @r15+,pr', 'rts', 'nop', '.align 4', 'L_gc:', '.long %#x' % L['gc_own']]:
+              'lds.l @r15+,pr', 'rts', 'nop', '.align 4', 'L_gc:', '.long %#x' % L['gc_off']]:
         ga.src(l)
     gcode = ga.assemble()
     assert len(gcode) <= 0x30
@@ -1742,8 +1836,10 @@ def main():
     d = (C(GF_STUB) - (C(GF_AT) + 4)) // 2
     assert -2048 <= d < 2048
     struct.pack_into('<HH', out, C(GF_AT) - B, 0xb000 | (d & 0xfff), 0x0009)
-    R('beat grid conversion hooked at %#x (stub %#x -> gc_own %#x, MK2 tail %#x..%#x + literal %#x zero), fallback '
-      'buffers %#x / %s' % (C(GF_AT), C(GF_STUB), L['gc_own'], C(GF_STUB) + len(gcode), C(GF_STUB) + 0x4a, C(GF_LIT),
+    R('beat grid conversion hooked at %#x (stub %#x -> gc_off %#x -> gc_own %#x, the record\'s GRID offset +%#x -> '
+      'grid +%#x; MK2 tail %#x..%#x + literal %#x zero), fallback buffers %#x / %s' % (
+          C(GF_AT), C(GF_STUB), L['gc_off'], L['gc_own'], GRID_REC_OFF, GRID_HDR_OFF, C(GF_STUB) + len(gcode),
+          C(GF_STUB) + 0x4a, C(GF_LIT),
                             grid_buf[0], grid_buf[1] if grid_buf[1] == 'pool' else hex(grid_buf[1])))
     # the copied core's frees of a grid handle -> gfree (GFREE_LITS, found by their MK2 addresses); the edbfree and
     # edbmalloc gc_own / the sweep / gfree call are the ones the transplant maps the MK2's to

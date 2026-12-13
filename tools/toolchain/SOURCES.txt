@@ -1,0 +1,75 @@
+Toolchain sources
+=================
+
+GNU release tarballs (ftp.gnu.org). Signatures (.sig) verified with gpg against the GNU keyring
+https://ftp.gnu.org/gnu/gnu-keyring.gpg (imported into a throw-away GNUPGHOME):
+
+  https://ftp.gnu.org/gnu/gcc/gcc-14.2.0/gcc-14.2.0.tar.xz
+    sha256 a7b39bc69cbf9e25826c5a60ab26477001f7c08d85cec04bc0e29cabed6f3cc9
+    gpg: Good signature from "Jakub Jelinek" (RSA key 6C35B99309B5FA62)
+  https://ftp.gnu.org/gnu/gcc/gcc-13.3.0/gcc-13.3.0.tar.xz
+    sha256 0845e9621c9543a13f484e94584a49ffc0129970e9914624235fc1d061a0c083
+    gpg: Good signature from "Jakub Jelinek" (RSA key 6C35B99309B5FA62)
+  https://ftp.gnu.org/gnu/binutils/binutils-2.43.tar.xz
+    sha256 b53606f443ac8f01d1d5fc9c39497f2af322d99e14cea5c0b4b124d630379365
+    gpg: Good signature from "Nick Clifton (Chief Binutils Maintainer)" (RSA key 3A24BC1E8FB409FA9F14371813FCEF89DD9E3C4F)
+  https://ftp.gnu.org/gnu/binutils/binutils-2.42.tar.xz
+    sha256 f6e4d41fd5fc778b06b7891457b3620da5ecea1006c6a4a41ae998109f85a800
+    gpg: Good signature from "Nick Clifton (Chief Binutils Maintainer)" (RSA key 3A24BC1E8FB409FA9F14371813FCEF89DD9E3C4F)
+  https://ftp.gnu.org/gnu/gnu-keyring.gpg
+    sha256 4ca09b53f83528ed6b73d2e212f03f659fedc7e16da6369f0ae7b6da5c0acf82
+  (each tarball's .sig: same URL + ".sig")
+
+GCC prerequisites, the versions named by contrib/download_prerequisites of BOTH gcc-14.2.0 and
+gcc-13.3.0 (same four), fetched from GCC's infrastructure directory over https. No GPG signature
+there: verified with contrib/prerequisites.sha512 from the (signed) gcc-14.2.0 tarball - all OK.
+They are built inside the GCC tree and linked statically (the same versions as in the toolchain
+the release was first built with: gmp 6.2.1, mpfr 4.1.0, mpc 1.2.1, isl-0.24).
+
+  https://gcc.gnu.org/pub/gcc/infrastructure/gmp-6.2.1.tar.bz2
+    sha256 eae9326beb4158c386e39a356818031bd28f3124cf915f8c5b1dc4c7a36b4d7c
+  https://gcc.gnu.org/pub/gcc/infrastructure/mpfr-4.1.0.tar.bz2
+    sha256 feced2d430dd5a97805fa289fed3fc8ff2b094c02d05287fd6133e7f1f0ec926
+  https://gcc.gnu.org/pub/gcc/infrastructure/mpc-1.2.1.tar.gz
+    sha256 17503d2c395dfcf106b622dc142683c1199431d095367c6aacba6eec30340459
+  https://gcc.gnu.org/pub/gcc/infrastructure/isl-0.24.tar.bz2
+    sha256 fcf78dd9656c10eb8cf9fbd5f59a0b6b01386205fe1934b3b287a0a1898145c0
+
+Not fetched: gettext-0.22.tar.gz (gcc-14.2.0's download_prerequisites also lists it, gcc-13.3.0's
+does not). It only provides NLS message catalogues; both toolchains are --disable-nls and
+their cc1 links no libintl.
+
+Versions and configure options
+==============================
+
+  sh-elf     binutils 2.43 + GCC 14.2.0   (bin/sh-elf-gcc, the SH-4 main CPU code)
+  tic6x-elf  binutils 2.42 + GCC 13.3.0   (bin/tic6x-elf-gcc, the C674x DSP code)
+
+binutils (both targets):
+  ../binutils-<v>/configure --target=<target> --prefix=/opt/xdj700-toolchain/<target> \
+      --disable-nls --disable-werror --without-zstd --with-system-zlib
+
+GCC (both targets):
+  ../gcc-<v>/configure --target=<target> --prefix=/opt/xdj700-toolchain/<target> \
+      --enable-languages=c --without-headers --with-newlib --disable-nls --disable-libssp \
+      --disable-shared --disable-threads --disable-libquadmath --disable-libatomic \
+      --disable-libgomp --with-system-zlib
+
+  binutils: make install-strip; <target>-gprof (a profiler the build never uses) is removed from the tree.
+  make all-gcc + install-strip-gcc; tic6x-elf also all-target-libgcc + install-strip-target-libgcc
+  (multilibs: default, be, c674x, be/c674x). sh-elf has no libgcc: the SH code links with
+  -nostdlib and brings its own helper functions. No newlib / C library in either tree.
+  Every make call gets MAKEINFO=true (no documentation is built).
+
+Installed with "make install-strip DESTDIR=<staging dir>", then moved out of the staging
+directory: the prefix /opt/xdj700-toolchain/<target> is only the configured name, the trees
+run from any folder. After install, the target libraries (lib/gcc/**/*.a, *.o) get
+"<target>-strip --strip-debug" (their debug info only records the build directory), and
+share/ (info / man pages) and the empty include/ are removed.
+
+Host: macOS on Apple silicon (arm64), Apple clang from the Xcode command line tools, run with
+PATH=/usr/bin:/bin:/usr/sbin:/sbin. The binaries link only system libraries (libSystem,
+libc++, libiconv, libz).
+
+All of this is tools/toolchain/build_toolchain.sh: running it rebuilds the trees from the
+tarballs above (it downloads a missing tarball and checks its SHA-256).

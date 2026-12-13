@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """web/make_feat.py <docs/screenshots dir> <out dir> : the feature cutouts of the builder page (web/feat/*.webp), cut from
-the release screenshots (800 x 480, emulator). Needs Pillow; the .webp files are kept in the repository, so make_web.sh /
+the release screenshots (800 x 480, emulator); every crop keeps whole UI elements only and stays inside the purple
+PERFORM frame. Needs Pillow; the .webp files are kept in the repository, so make_web.sh /
 make_html.py do not need Pillow. Rerun only when a screenshot or a crop below changes."""
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -10,7 +11,8 @@ os.makedirs(OUT, exist_ok=True)
 PERFORM = (12, 58, 637, 305)        # PERFORM: waveform + pads (rows 64..294, pads to x 632); no purple PERFORM frame (x 9-10 / 789-790,
                                     # y 4-5 / 310-311), no CALL arrows (x 642..) and no cut-off top strip (rows ..52)
 PLAYERBOX = (0, 0, 96, 67)           # the PLAYER number box (to row 64) above REV: cut by PERFORM's top, so blacked out
-WAVE = (100, 186, 636, 276)         # the detail waveform band of the main screen
+WAVE = (98, 196, 634, 286)           # detail waveform band, 90 rows centred on the waveform centre line (rows 240 | 241),
+                                    # playhead (365..367) centred, no beat tick rows (170..184 / 297..311) cut
 
 
 def shot(name, box, masks=()):
@@ -32,7 +34,8 @@ save(shot('14_beat_jump_page1.png', PERFORM, [PLAYERBOX]), 'beatjump')
 save(shot('17_key_shift.png', PERFORM, [PLAYERBOX]), 'keyshift')
 save(shot('27_track_filter_bpm_key.png', (0, 0, 800, 302)), 'filter')
 save(shot('11_shortcut_screen.png', (0, 0, 800, 302)), 'shortcut')
-save(shot('10_phase_meter_type2_quantize_value.png', (95, 68, 800, 314), [(640, 296, 800, 320)]), 'tweaks')   # title bar .. lower tick row; ZOOM button out
+save(shot('33_bpm_two_decimals.png', (95, 166, 800, 462), [(636, 100, 800, 230)]), 'tweaks')   # detail waveform .. overview:
+                                    # BPM 120.14 (two decimals), QUANTIZE : 1, SYNC - INST.D.; CUE/LOOP CALL arrows (cut by the top) out
 
 # waveform colours: MONO / RGB / 3BAND bands stacked, each with its name
 f = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf', 15)

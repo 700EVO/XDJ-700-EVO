@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>XDJ-700 2.0 EVO Firmware 1.0.2 - User Manual</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<!--
+  Source of the user manual. Build the PDF with make_manual.py (same folder).
+  Screenshots: ../screenshots/*.png. data-crop="x0,y0,x1,y1" (pixels of the 800 x 480 screenshot) crops an image,
+  data-mask="x0,y0,x1,y1;..." leaves cut-off UI parts out of a crop (filled with the surrounding background),
+  data-scale="n" enlarges the crop. h1 / h2 are numbered and listed in the contents by make_manual.py
+  (data-nonum: not numbered, data-notoc: not listed). {{DATE}} is the release date (make_manual.py --date).
+-->
+
+<!-- ===================================================================== COVER -->
+<section class="cover">
+  <div class="brand">Custom firmware for the Pioneer DJ XDJ-700</div>
+  <h1 class="title" data-nonum data-notoc>XDJ-700 <b>2.0 EVO</b> Firmware</h1>
+  <p class="sub">User manual</p>
+  <p class="ver"><b>Version 1.0.2</b> &nbsp;&middot;&nbsp; Release date: {{DATE}}<br>Based on the XDJ-700 firmware 1.15</p>
+  <div class="foot">An independent community firmware, not affiliated with Pioneer DJ / AlphaTheta.
+    Builder and source: https://700evo.github.io/XDJ-700-EVO/</div>
+</section>
+
+<!-- ===================================================================== INTRO -->
+<h1 id="about" data-nonum>About this firmware</h1>
+
+<p class="lead">XDJ-700 2.0 EVO is a custom firmware for the Pioneer DJ XDJ-700. It keeps everything the player does
+today and adds many features of its bigger brothers, the XDJ-1000MK2, the CDJ-2000NXS2 and the CDJ-3000, plus a few
+extras of its own.</p>
+
+<div class="intro-grid">
+  <div class="box">
+    <h3>What you get</h3>
+    <ul>
+      <li>8 instant hot cues (A-H) with colors, hot loops, DELETE / CALL and GATE CUE.</li>
+      <li>BEAT JUMP pads on two pages and 1BEAT jump arrows.</li>
+      <li>KEY SHIFT, with the shifted key in the title bar.</li>
+      <li>Waveforms in MONO, RGB or 3BAND, a choice of MONO colors, and a LEFT playhead.</li>
+      <li>PHASE METER TYPE 2, QUANTIZE BEAT VALUE, BPM with two decimals.</li>
+      <li>The SHORTCUT screen, TRACK FILTER and the MATCHING browse category.</li>
+      <li>FLAC playback.</li>
+      <li>Instant doubles, vinyl brake length, needle countdown and more.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>What stays the same</h3>
+    <ul>
+      <li>Everything this manual does not mention works as on the stock XDJ-700 1.15: browsing, loading, CUE, loops,
+        memory cues, SLIP, REV, the jog wheel, TEMPO RANGE, MASTER TEMPO and so on.</li>
+      <li>Your USB sticks need nothing new: use them as exported by rekordbox.</li>
+      <li>The firmware stays compatible with other players over PRO DJ LINK and with rekordbox. Other players and
+        rekordbox see an XDJ-700 with firmware 1.15.</li>
+      <li>Going back to the stock firmware is always possible with Pioneer's own 1.15 update file.</li>
+    </ul>
+  </div>
+</div>
+
+<h3>How to read this manual</h3>
+<table class="conv small">
+  <tbody>
+  <tr><td>Tap</td><td>Touch a button on the touch screen and let go.</td></tr>
+  <tr><td>Hold</td><td>Keep a button pressed for about half a second (a long press), as you do to open UTILITY with MENU.</td></tr>
+  <tr><td>Press</td><td>Push a hardware key on the player (PLAY/PAUSE, MASTER TEMPO, ...).</td></tr>
+  <tr><td>BUTTON NAMES</td><td>Names in capitals are written as they appear on the player, for example
+    <span class="key">PERFORM</span>, <span class="key">DELETE - CALL</span>, <span class="key">HOT CUE AUTO LOAD</span>.</td></tr>
+  <tr><td>UTILITY</td><td>Hold <span class="key">MENU</span> (the button reads MENU - UTILITY) to open the UTILITY list.
+    Turn the rotary selector to a row and push it to change the value.</td></tr>
+  <tr><td>MY SETTINGS</td><td>Tap <span class="key">BROWSE</span>, then <span class="key">MENU</span>: the MY SETTINGS list opens.</td></tr>
+  <tr><td>Stock</td><td>The original Pioneer XDJ-700 firmware 1.15.</td></tr>
+  </tbody>
+</table>
+<p class="small">The screenshots come from the player's screen (800 x 480 pixels), taken on 1.0.2.</p>
+
+<!-- ===================================================================== CONTENTS -->
+<h1 id="contents" data-nonum data-notoc>Contents</h1>
+<nav id="toc"></nav>
+
+<!-- ===================================================================== 1 INSTALL -->
+<h1 id="install">Installation &amp; going back</h1>
+
+<p class="lead">The firmware file is not downloaded ready-made. You build it in your web browser from your own copies
+of two official Pioneer DJ updates, then install it on the player with a forced update.</p>
+
+<h2 id="install-need">What you need</h2>
+<ul>
+  <li>The official <b>XDJ-700 firmware 1.15</b> update from Pioneer DJ (file <code>XDJ700.UPD</code>, or the .zip it comes in).</li>
+  <li>The official <b>XDJ-1000MK2 firmware 1.45</b> update from Pioneer DJ (file <code>XDJ1KMK2.UPD</code>, or its .zip).
+    It is only an ingredient for the build: you do not need an XDJ-1000MK2, and nothing is installed on one.</li>
+  <li>A computer with a web browser.</li>
+  <li>A USB stick formatted as FAT32.</li>
+</ul>
+
+<h2 id="install-build">Build the firmware file</h2>
+<ol class="steps">
+  <li>Open the builder page: <b>https://700evo.github.io/XDJ-700-EVO/</b>. You can also download
+    <code>xdj700_2.0_evo_firmware_builder.html</code> from the latest release on GitHub and open it from your computer.</li>
+  <li>Pick your two official updates: the .zip files as downloaded, or the .UPD files inside them.</li>
+  <li>Press <b>Build</b>. The page works entirely in your browser: your files are never uploaded, and it also works offline.</li>
+  <li>Press <b>Download XDJ700M.UPD</b>. The page only offers the file when it is exactly the 1.0.2 release
+    (checksum below). If it refuses, check that you picked the right official files.</li>
+</ol>
+<table class="small">
+  <thead><tr><th>File</th><th>What it is</th><th>sha256 checksum</th></tr></thead>
+  <tbody>
+  <tr><td><code>XDJ700.UPD</code></td><td>XDJ-700 1.15 (input)</td><td><code>73edec9802da51672257c2599efc04209dc92478fcbaa1a0425b3b122e33f99c</code></td></tr>
+  <tr><td><code>XDJ1KMK2.UPD</code></td><td>XDJ-1000MK2 1.45 (input)</td><td><code>6fd2a5002b297b86fb8a5931d3debf1b607ff6abaf9d49cd737d3a530002dbcd</code></td></tr>
+  <tr><td><code>XDJ700M.UPD</code></td><td>2.0 EVO 1.0.2 (result)</td><td><code>4fec765636823d83ed7c35464c7494fe47ca3e9dc7455acc62929b97288e387b</code></td></tr>
+  </tbody>
+</table>
+<div class="warn"><p>Never install a file whose checksum is different.</p></div>
+<p class="small">Advanced users can build the same file from the source code (see the README of the source).
+The result is byte for byte the same.</p>
+
+<h2 id="install-player">Install it on the player</h2>
+<div class="cols">
+  <div>
+    <ol class="steps">
+      <li>Copy <code>XDJ700M.UPD</code> to the top folder (root) of a FAT32 USB stick. Keep the file name.</li>
+      <li>Switch the player off.</li>
+      <li>Hold <span class="key">IN</span>, <span class="key">RELOOP/EXIT</span> and <span class="key">USB STOP</span>
+        together and switch the player on.</li>
+      <li>If the stick is not in the player yet, the player asks for it: insert it now. With the stick already in, the
+        update starts at once.</li>
+      <li>Wait until the update has finished and the player restarts. Do not switch the player off during the update.</li>
+      <li>Check the start-up screen: it now reads <b>Ver 2.0 EVO</b> at the bottom right. UTILITY &gt;
+        <span class="key">VERSION No.</span> shows the same.</li>
+    </ol>
+  </div>
+  <figure><img src="../screenshots/01_startup_ver_2.0_evo.png"><figcaption>The start-up screen after the update.</figcaption></figure>
+</div>
+<div class="note">
+  <p><b>Why the key combination?</b> The file keeps the official version number 1.15 on purpose, so that rekordbox,
+  other players and the update screen keep seeing a normal XDJ-700 1.15. A normal update would therefore skip it; the
+  forced update (IN + RELOOP/EXIT + USB STOP) installs it anyway.</p>
+  <p>The 2.0 EVO file only updates the main firmware. It never touches the controller of the buttons and LEDs.</p>
+</div>
+
+<h2 id="install-update">Update from an earlier 2.0 EVO version</h2>
+<p>Install the new <code>XDJ700M.UPD</code> exactly as above. The update rewrites the firmware only, not the
+player's settings area: your UTILITY settings and everything on your USB sticks stay as they are. BPM WITH TWO
+DECIMALS is new in 1.0.2 and starts switched off.</p>
+<div class="note"><p><b>Going back to an earlier 2.0 EVO version:</b> if BPM with two decimals is switched on when you
+install 1.0.0 or 1.0.1, QUANTIZE BEAT VALUE is set back to 1 Beat once, and BPM with two decimals is off when you
+come back to 1.0.2. Nothing else is lost.</p></div>
+
+<h2 id="install-stock">Go back to the stock firmware</h2>
+<ol class="steps">
+  <li>Copy Pioneer's own <code>XDJ700.UPD</code> (version 1.15) to the root of a FAT32 USB stick.</li>
+  <li>With the player off, hold <span class="key">IN</span> + <span class="key">RELOOP/EXIT</span> +
+    <span class="key">USB STOP</span> and switch it on.</li>
+  <li>Wait until the update has finished and the player restarts. It now shows Ver 1.15 again.</li>
+</ol>
+<ul>
+  <li>Your stock settings stay. The settings that only 2.0 EVO knows are ignored by the stock firmware.
+    Settings stored on USB sticks (waveform color, playhead position) stay on the sticks.</li>
+  <li>Pioneer's full update file also re-programs the button and LED controller at the end. Do not switch the player
+    off during that step.</li>
+</ul>
+<div class="tip"><p><b>Safety net:</b> if the player ever cannot start its audio processor after an update, it shows
+Pioneer's red <b>MAIN CPU ERROR</b> emergency-update screen instead of staying dark. Install the stock
+<code>XDJ700.UPD</code> from a USB stick to recover.</p></div>
+
+<!-- ===================================================================== 2 PLAYBACK -->
+<h1 id="playback">Playback &amp; performance</h1>
+
+<p class="lead">Most new performance features live on the PERFORM screen. Press <span class="key">PERFORM</span> to open it.</p>
+
+<figure class="full"><img src="../screenshots/12_perform_hot_cues_A-D.png" data-crop="11,6,789,300">
+<figcaption>The PERFORM screen in HOT CUE mode. Upper pad row: BEAT LOOP (stock). Left: the GATE button and the
+HOT CUE / BEAT JUMP toggle. Lower pad row: hot cues A-D, BANK and DELETE - CALL. Under PERFORM: the TRANSPORT /
+KEY SHIFT toggle.</figcaption></figure>
+
+<table class="small">
+  <thead><tr><th>Control on the PERFORM screen</th><th>What it does</th></tr></thead>
+  <tbody>
+  <tr><td class="key">TRANSPORT / KEY SHIFT</td><td>Under PERFORM. TRANSPORT shows the pads; KEY SHIFT shows the key shift controls.</td></tr>
+  <tr><td class="key">HOT CUE / BEAT JUMP</td><td>Left of the lower pad row. Chooses what the lower pads do.</td></tr>
+  <tr><td class="key">GATE</td><td>Above the toggle, in HOT CUE mode: switches GATE CUE on and off.</td></tr>
+  <tr><td class="key">[1 | 2]</td><td>Same place, in BEAT JUMP mode: switches between the two beat jump pages.</td></tr>
+  <tr><td class="key">BANK</td><td>Switches the hot cue pads between A-D and E-H.</td></tr>
+  <tr><td class="key">DELETE - CALL</td><td>Tap: delete hot cues. Hold: call stored hot cues.</td></tr>
+  </tbody>
+</table>
+
+<!-- ------------------------------------------------ hot cues -->
+<h2 id="hotcues">Hot cues A-H</h2>
+<p>The player now has <b>8 hot cues, A to H</b>, on two banks of four pads, as on the XDJ-1000MK2. All 8 hot cues of
+a track are prepared in the audio engine when the track loads, so every pad jumps instantly.</p>
+<div class="pair">
+  <figure><img src="../screenshots/12_perform_hot_cues_A-D.png" data-crop="12,200,620,298" data-mask="100,198,620,209"><figcaption>Bank 1: A-D. The color bar on each pad shows the cue's color. A hot loop shows a loop arrow next to its letter.</figcaption></figure>
+  <figure><img src="../screenshots/13_perform_hot_cues_E-H.png" data-crop="12,200,620,298" data-mask="100,198,620,209"><figcaption>Bank 2: E-H (BANK).</figcaption></figure>
+</div>
+
+<h3>Jump to a hot cue</h3>
+<ol class="steps">
+  <li>Press <span class="key">PERFORM</span>. Make sure the toggle under PERFORM is on <span class="key">TRANSPORT</span>
+    and the toggle left of the lower pads is on <span class="key">HOT CUE</span>.</li>
+  <li>Tap <span class="key">BANK</span> to switch between A-D and E-H.</li>
+  <li>Tap a pad with a colored bar. The player jumps to the cue and plays, also when it was paused (as on stock and the XDJ-1000MK2).</li>
+</ol>
+<div class="facts">
+  <p><span class="lbl">Pads</span>A pad with a navy bar is empty. Pads show the cues that are loaded on them (see HOT CUE AUTO LOAD and CALL).</p>
+  <p><span class="lbl">No track</span>Without a track, a pad only shows its pressed look and does nothing, as on the XDJ-1000MK2.</p>
+  <p><span class="lbl">Stock</span>3 hot cues (A, B, C) with separate REC and CALL buttons. Hot cues D-H from rekordbox were ignored.</p>
+</div>
+
+<h3>Set a hot cue</h3>
+<ol class="steps">
+  <li>Go to the position where you want the cue (playing or paused).</li>
+  <li>Tap an empty pad (navy bar). No REC button is needed. The cue is stored at once and the pad lights in its color.</li>
+</ol>
+<ul>
+  <li>With <span class="key">QUANTIZE</span> on, the cue is placed on the beat grid.</li>
+  <li>Every new hot cue is written to the USB stick at once, like a hot cue set in rekordbox. Cues E-H are stored as
+    rekordbox hot cues E-H, so rekordbox and players with 8 hot cues see them; a stock XDJ-700 shows only A-C.</li>
+</ul>
+<div class="note"><p>A pad that shows no cue always records, even when the track has a stored cue on that letter that is
+not loaded on the pads yet (as on the XDJ-1000MK2). Use CALL first if you want to keep the stored cue.</p></div>
+
+<h3>Record a hot loop</h3>
+<ol class="steps">
+  <li>Start a loop: a BEAT LOOP, a LOOP IN / OUT loop or another hot loop.</li>
+  <li>While the loop plays, tap an empty pad. The new hot loop is stored and keeps looping.</li>
+  <li>Later, tap the pad to start that loop.</li>
+</ol>
+<p>Hot loops work on all 8 pads and show the XDJ-1000MK2 loop arrow on the pad. Hot loops stored in rekordbox play as
+loops too.</p>
+
+<h3>Delete hot cues (DELETE mode)</h3>
+<ol class="steps">
+  <li>Tap <span class="key">DELETE - CALL</span> and let go. The button turns red: DELETE mode is on.</li>
+  <li>Tap a pad to delete its hot cue. You can delete several in a row.</li>
+  <li>Tap <span class="key">DELETE - CALL</span> again to leave DELETE mode.</li>
+</ol>
+<ul>
+  <li>DELETE mode only starts when at least one pad holds a cue. It stays on until you tap the button again, also after
+    the last cue is gone.</li>
+  <li>Deletions are written to the USB stick at once. The stock XDJ-700 cannot delete hot cues at all.</li>
+</ul>
+
+<h3>Call stored hot cues (CALL mode)</h3>
+<p>When a track's stored hot cues are not on the pads (for example with HOT CUE AUTO LOAD set to OFF), call them one by one:</p>
+<ol class="steps">
+  <li>Hold <span class="key">DELETE - CALL</span> for half a second. The pads of the stored cues that are not loaded yet
+    start blinking (cue color / black).</li>
+  <li>Tap a blinking pad. The cue is loaded on the pad and the player jumps to it.</li>
+  <li>Tap <span class="key">DELETE - CALL</span> again to leave CALL mode.</li>
+</ol>
+<p class="small">If no stored cue is waiting, the hold does not start CALL mode; when you let go, DELETE mode starts instead.</p>
+
+<h2 id="hotcue-color">Hot cue colors and HOT CUE COLOR</h2>
+<div class="cols">
+  <div>
+    <p>Every hot cue shows the color stored with it in rekordbox: on the pad's color bar and on the overview and detail
+    waveforms. A cue without a color is green, a hot loop without a color is orange.</p>
+    <p>The <span class="key">HOT CUE COLOR</span> setting (as on the XDJ-1000MK2) only decides which color a
+    <b>new</b> hot cue gets when you set it on the player:</p>
+    <ul>
+      <li><b>OFF</b> (default): no color is stored; the cue shows green.</li>
+      <li><b>ON</b>: the cue gets the pad's own color: A red, B cyan, C green, D blue-violet, E green, F orange, G blue,
+        H yellow.</li>
+    </ul>
+    <h4>Change it</h4>
+    <ol class="steps">
+      <li>Hold <span class="key">MENU</span> to open UTILITY.</li>
+      <li>Select <span class="key">HOT CUE COLOR</span> and choose <b>OFF</b> or <b>ON</b>.</li>
+    </ol>
+  </div>
+  <figure><img src="../screenshots/21_utility_rows_hot_cue_color.png"><figcaption>UTILITY, scrolled down to HOT CUE COLOR.</figcaption></figure>
+</div>
+<div class="facts">
+  <p><span class="lbl">Notes</span>The color of a new cue shows at once. A hot loop recorded on the player never gets a
+  color (it shows orange), whatever HOT CUE COLOR says, the same as on the XDJ-1000MK2.</p>
+  <p><span class="lbl">Stored</span>In the player. Also saved to the stick by MY SETTINGS SAVE, and sent to other players by UTILITY &gt; DUPLICATION.</p>
+  <p><span class="lbl">Stock</span>No hot cue colors: all cues are green.</p>
+</div>
+
+<h2 id="autoload">HOT CUE AUTO LOAD</h2>
+<div class="cols">
+  <div>
+    <p>The XDJ-1000MK2's setting that decides whether a track's stored hot cues go onto the pads when the track loads.</p>
+    <table class="small">
+      <thead><tr><th>Value</th><th>When a track loads</th></tr></thead>
+      <tbody>
+      <tr><td><b>ON</b></td><td>Its hot cues are always loaded on the pads.</td></tr>
+      <tr><td><b>rekordbox SETTING</b> (default)</td><td>Follows the track's auto-load setting in rekordbox. Tracks without
+        rekordbox data (FOLDER browsing) load their cues, as on the XDJ-1000MK2.</td></tr>
+      <tr><td><b>OFF</b></td><td>Its hot cues are not loaded; use CALL. The pads keep the previous track's cues (see
+        hot cue carry-over).</td></tr>
+      </tbody>
+    </table>
+    <h4>Change it</h4>
+    <ol class="steps">
+      <li>Hold <span class="key">MENU</span> &gt; <span class="key">HOT CUE AUTO LOAD</span>, or</li>
+      <li>open the SHORTCUT screen (hold the rekordbox button) and tap <b>ON</b>, <b>SETTINGS</b> (rekordbox SETTING) or <b>OFF</b>.</li>
+    </ol>
+  </div>
+  <figure><img src="../screenshots/20_utility_rows.png"><figcaption>The new UTILITY rows: VINYL BRAKE LENGTH (top), QUANTIZE BEAT VALUE, GATE CUE, MONO WAVEFORM COLOR, HOT CUE AUTO LOAD.</figcaption></figure>
+</div>
+<div class="facts">
+  <p><span class="lbl">Stored</span>In the player. Also in MY SETTINGS (SAVE / LOAD) and sent by UTILITY &gt; DUPLICATION.</p>
+  <p><span class="lbl">Stock</span>No such setting. Tracks without rekordbox data never loaded their cues.</p>
+</div>
+
+<h2 id="carry">Hot cue carry-over</h2>
+<p>As on the XDJ-1000MK2: when a new track's cues are <b>not</b> loaded automatically, the pads keep the previous
+track's hot cues, with their colors and loop arrows. Tapping such a carried pad switches the player instantly back to
+the previous track, at that cue. Title, BPM and waveform follow.</p>
+<ol class="steps">
+  <li>Set HOT CUE AUTO LOAD to <b>OFF</b> (or rekordbox SETTING with tracks whose auto-load is off in rekordbox).</li>
+  <li>Load the next track. The pads still show the hot cues of the previous track.</li>
+  <li>Tap a carried pad to jump back into the previous track at that cue.</li>
+</ol>
+<ul>
+  <li><b>CALL mode:</b> carried pads go dark; a stored cue of the loaded track on that letter shows instead and takes
+    the pad when you call it.</li>
+  <li><b>DELETE mode:</b> a carried pad is emptied. The cue on the other track is not deleted.</li>
+  <li>Carried pads are cleared when you switch the player off.</li>
+</ul>
+<div class="facts">
+  <p><span class="lbl">Notes</span>Carry-over does not work with FLAC files: loading a FLAC track clears the carried
+  pads, and a FLAC track's cues are never carried. After a switch, CUE while playing returns to the previous track's
+  CUE point with PLAY MODE CONTINUE (as on the XDJ-1000MK2), not with SINGLE. A KEY SHIFT stays as it was.</p>
+</div>
+
+<h2 id="quantize-hc">Hot cues and QUANTIZE</h2>
+<p>With <span class="key">QUANTIZE</span> on, a new hot cue is placed on the beat grid, and a hot cue tap while playing
+waits for the next beat, or for the next part of a beat set by QUANTIZE BEAT VALUE (1/8, 1/4, 1/2 or 1 beat). This works
+the same for all 8 pads, with the XDJ-1000MK2's own timing. QUANTIZE needs a beat grid (rekordbox analysis).</p>
+
+<h2 id="gate">GATE CUE</h2>
+<div class="cols">
+  <div>
+    <p>Gated hot cues. With GATE CUE on and the deck <b>paused</b>, a hot cue plays only while you
+    hold its pad.</p>
+    <ol class="steps">
+      <li>In PERFORM, HOT CUE mode, tap <span class="key">GATE</span> above the HOT CUE / BEAT JUMP toggle. It lights:
+        GATE CUE is on. (Or: hold MENU &gt; <span class="key">GATE CUE</span> &gt; ON.)</li>
+      <li>Pause the deck.</li>
+      <li>Hold a hot cue pad: the track plays from the cue while you hold it.</li>
+      <li>Let go: it stops and returns to the cue.</li>
+      <li>To keep playing, press <span class="key">PLAY/PAUSE</span> while you still hold the pad, then let go.</li>
+    </ol>
+  </div>
+  <figure><img src="../screenshots/16_gate_cue_button.png" data-crop="12,200,620,298" data-mask="100,198,620,209"><figcaption>The GATE button, lit: GATE CUE is on.</figcaption></figure>
+</div>
+<ul>
+  <li>A hot loop pad plays its loop while held and returns to the loop start when you let go.</li>
+  <li>While the deck is playing, the pads work as normal hot cues.</li>
+  <li>Works on all 8 pads. The GATE button and the UTILITY row change the same setting.</li>
+</ul>
+<div class="facts">
+  <p><span class="lbl">Setting</span>UTILITY &gt; GATE CUE: OFF / ON, default OFF. Stored in the player, not on the stick.</p>
+  <p><span class="lbl">Stock</span>Not available.</p>
+</div>
+
+<!-- ------------------------------------------------ beat jump -->
+<div class="keep">
+<h2 id="beatjump">BEAT JUMP pads</h2>
+<p>The XDJ-1000MK2's HOT CUE / BEAT JUMP toggle, with a second page as on the CDJ-3000. In BEAT JUMP mode the lower pads
+jump back (left pad of a pair) or forward (right pad).</p>
+<div class="pair">
+  <figure><img src="../screenshots/14_beat_jump_page1.png" data-crop="12,200,620,298" data-mask="100,198,620,209"><figcaption>Page 1: 1, 2 and 4 beats.</figcaption></figure>
+  <figure><img src="../screenshots/15_beat_jump_page2.png" data-crop="12,200,620,298" data-mask="100,198,620,209"><figcaption>Page 2: 8, 16 and 32 beats.</figcaption></figure>
+</div>
+</div>
+<ol class="steps">
+  <li>In PERFORM, tap the HOT CUE / BEAT JUMP toggle to <span class="key">BEAT JUMP</span>.</li>
+  <li>Tap <span class="key">[1 | 2]</span> above the toggle to switch between page 1 (1, 2, 4 beats) and page 2 (8, 16, 32 beats).</li>
+  <li>Tap the left pad of a pair to jump back, the right pad to jump forward.</li>
+</ol>
+<ul>
+  <li><b>Loop move:</b> while a loop is active, the pads turn orange and move the loop instead.</li>
+  <li><b>QUANTIZE:</b> with QUANTIZE on while playing, a jump waits for the beat and lands on the beat grid, as on the XDJ-1000MK2.</li>
+  <li><b>Dimmed pads:</b> a pad is dimmed while its jump is not possible yet, for example right after loading a track or
+    after a jump (longer jumps back need some 25-30 seconds of buffered audio), or near the end of the track. It comes
+    back as soon as the jump is possible. A tap on a dimmed pad does nothing.</li>
+  <li>With SLIP on and a loop active, the pads are faded, as on the XDJ-1000MK2.</li>
+</ul>
+<div class="facts">
+  <p><span class="lbl">Stored</span>The page (1 or 2) is kept in the player. After power on, the toggle starts on HOT CUE.</p>
+  <p><span class="lbl">Notes</span>There is no 64-beat jump: the player only buffers a limited stretch of audio around the playhead.</p>
+  <p><span class="lbl">Stock</span>No beat jump pads.</p>
+</div>
+
+<h2 id="onebeat">1BEAT jump arrows</h2>
+<div class="cols">
+  <div>
+    <p>The CDJ-2000NXS2's one-beat jump buttons, left and right of the phase meter on the main screen.</p>
+    <ol class="steps">
+      <li>Tap the left <span class="key">1BEAT</span> arrow to jump one beat back.</li>
+      <li>Tap the right <span class="key">1BEAT</span> arrow to jump one beat forward.</li>
+    </ol>
+    <ul>
+      <li>Always one beat, whatever page the PERFORM pads are on.</li>
+      <li>During a loop they move the loop by one beat.</li>
+      <li>With QUANTIZE on the jump lands on the beat grid.</li>
+      <li>Dimmed, like the BEAT JUMP pads, while the jump is not possible yet.</li>
+    </ul>
+  </div>
+  <figure><img src="../screenshots/10_phase_meter_type2_quantize_value.png" data-crop="95,105,640,320"><figcaption>The 1BEAT arrows on both sides of the phase meter (here TYPE 2 with a LINK master), above the wide detail waveform.</figcaption></figure>
+</div>
+
+<!-- ------------------------------------------------ key shift -->
+<div class="keep">
+<h2 id="keyshift">KEY SHIFT</h2>
+<p>The CDJ-3000's key shift: shift the key up or down in semitones, from -12 to +12. It works with MASTER TEMPO on or
+off, as on the CDJ-3000: the tempo follows the pitch fader, the key shift comes on top.</p>
+<figure class="full"><img src="../screenshots/17_key_shift.png" data-crop="11,6,789,310"><figcaption>The KEY SHIFT view: the key shifted +2 (Am to Bm). The "-" and "+" buttons show the key they lead to (Bbm, Cm); RESET in the middle. MASTER TEMPO sits where MEMORY - DELETE was.</figcaption></figure>
+</div>
+<h3>Shift the key</h3>
+<ol class="steps">
+  <li>Load a track and press <span class="key">PERFORM</span>.</li>
+  <li>Tap <span class="key">KEY SHIFT</span> on the toggle under PERFORM. Or simply hold the <span class="key">MASTER TEMPO</span>
+    key on the player: the KEY SHIFT view opens directly, without switching MASTER TEMPO.</li>
+  <li>Tap <span class="key">-</span> to go one semitone down, <span class="key">+</span> to go one semitone up. The level bars show the shift.</li>
+  <li>Tap <span class="key">RESET</span> to go back to the original key.</li>
+  <li>Tap <span class="key">TRANSPORT</span> to return to the pads.</li>
+</ol>
+<ul>
+  <li>The KEY SHIFT view shows the full-size waveform. An on-screen <span class="key">MASTER TEMPO</span> button replaces
+    MEMORY - DELETE in this view; QUANTIZE stays where it is.</li>
+  <li>A short press of the MASTER TEMPO key switches MASTER TEMPO when you let go of it.</li>
+</ul>
+<div class="facts">
+  <p><span class="lbl">Reset</span>The shift is not stored. It goes back to 0 on every track load (also a reload of the
+  same track) and whenever MASTER TEMPO is switched.</p>
+  <p><span class="lbl">Notes</span>Without a track loaded, the buttons do nothing. The shift is not sent over LINK.</p>
+  <p><span class="lbl">Stock</span>No key shift.</p>
+</div>
+
+<h2 id="title-key">The key in the title bar</h2>
+<div class="cols">
+  <div>
+    <p>The title bar of the main screen shows the <b>resulting</b> key instead of only the key from rekordbox:</p>
+    <ul>
+      <li>With a KEY SHIFT, the new key and the amount: for example <b>Bm (+2)</b> or <b>Dbm (-12)</b>. Camelot keys
+        the same way: <b>12A (+12)</b>.</li>
+      <li>With MASTER TEMPO off, the key also follows the pitch fader (nearest key). Example: Fm at -10 % shows Ebm.</li>
+      <li>When the pitch fader puts the track off key (more than about 0.5 %, or 9 cents, away from a semitone) the key is
+        drawn <b>grey</b>, as on the CDJ-3000. On key it is white.</li>
+    </ul>
+  </div>
+  <figure><img src="../screenshots/18_key_in_title_shifted.png" data-crop="95,71,800,105" data-scale="2"><figcaption>The title bar with a shift of +2: "Bm (+2)".</figcaption></figure>
+</div>
+<div class="facts">
+  <p><span class="lbl">Notes</span>The key follows the pitch fader only, not a bend with the jog wheel. With SYNC on, it
+  follows your own fader position, not the synced tempo. At -100 % no key is shown. Key names follow the player's key
+  notation (classic or Camelot).</p>
+</div>
+
+<!-- ------------------------------------------------ tempo -->
+<h2 id="bpm2">BPM with two decimals and finer tempo steps</h2>
+<div class="cols">
+  <div>
+    <p>Tap the BPM box to switch between two modes:</p>
+    <ul>
+      <li><b>OFF</b> (default): exactly as stock. One decimal (120.1) and the stock tempo steps.</li>
+      <li><b>ON</b>: the BPM shows two decimals (120.14) and the pitch fader works in finer steps, using the fader's full
+        resolution on every TEMPO RANGE. TEMPO shows 0.01 % steps.</li>
+    </ul>
+    <ol class="steps">
+      <li>Tap the BPM box at the bottom right of the main or PERFORM screen.</li>
+      <li>The change applies at once. Tap again to go back.</li>
+    </ol>
+  </div>
+  <figure><img src="../screenshots/33_bpm_two_decimals.png" data-crop="480,330,800,472" data-scale="2"><figcaption>Two decimals on: 120.14 BPM at +0.12 %.</figcaption></figure>
+</div>
+<table class="small">
+  <thead><tr><th>TEMPO RANGE</th><th>OFF: tempo step (stock)</th><th>ON: one fader step (about)</th><th>ON: at 120 BPM (about)</th></tr></thead>
+  <tbody>
+  <tr><td>&plusmn;6</td><td>0.02 %</td><td>0.012 %</td><td>0.014 BPM</td></tr>
+  <tr><td>&plusmn;10</td><td>0.05 %</td><td>0.02 %</td><td>0.024 BPM</td></tr>
+  <tr><td>&plusmn;16</td><td>0.05 %</td><td>0.032 %</td><td>0.038 BPM</td></tr>
+  <tr><td>WIDE</td><td>0.5 %</td><td>0.2 %</td><td>0.24 BPM</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li>The centre detent still reads exactly 0.00 %, as wide as on stock.</li>
+  <li>With two decimals on, SYNC, MASTER and the BPM box are slightly wider and the overview waveform moves a little to the left.</li>
+  <li>The phase meter and other readouts keep using the one-decimal BPM.</li>
+</ul>
+<div class="facts">
+  <p><span class="lbl">Stored</span>In the player (kept after power off). Not on the USB stick.</p>
+  <p><span class="lbl">Notes</span>Switching while playing with SYNC off changes the tempo a tiny bit at once, because the
+  step size changes (at most 0.49 % on WIDE, 0.04 % on &plusmn;10 / &plusmn;16, 0.01 % on &plusmn;6). The tap does nothing
+  while the search keyboard or the TRACK FILTER BPM keypad is open.</p>
+  <p><span class="lbl">Stock</span>One decimal only.</p>
+</div>
+
+<h2 id="qbv">QUANTIZE BEAT VALUE</h2>
+<div class="cols">
+  <div>
+    <p>The XDJ-1000MK2's quantize beat value. Quantized actions (hot cues, loops, beat loops, beat jumps, REV) snap to
+    <b>1/8, 1/4, 1/2 or 1 beat</b>.</p>
+    <ol class="steps">
+      <li>Hold <span class="key">MENU</span> &gt; <span class="key">QUANTIZE BEAT VALUE</span> (under LOAD LOCK), or tap
+        a value on the SHORTCUT screen.</li>
+      <li>Choose 1/8 Beat, 1/4 Beat, 1/2 Beat or 1 Beat (default).</li>
+    </ol>
+    <p>The info bar shows the value next to REMAIN: <b>QUANTIZE : 1</b>, <b>: 1/2</b>, <b>: 1/4</b> or <b>: 1/8</b>,
+    in red while QUANTIZE is on. When A.CUE is shown, the label sits right of it.</p>
+  </div>
+  <figure><img src="../screenshots/10_phase_meter_type2_quantize_value.png" data-crop="280,335,480,398" data-scale="2"><figcaption>The info bar with QUANTIZE BEAT VALUE 1/2.</figcaption></figure>
+</div>
+<div class="facts">
+  <p><span class="lbl">Stored</span>In the player. Also in MY SETTINGS (SAVE / LOAD) and sent by UTILITY &gt; DUPLICATION.</p>
+  <p><span class="lbl">Notes</span>Only acts while QUANTIZE is on and the track has a beat grid.</p>
+  <p><span class="lbl">Stock</span>Always 1 beat; the info bar shows plain "QUANTIZE".</p>
+</div>
+
+<h2 id="instd">Instant doubles (hold SYNC)</h2>
+<p>The XDJ-1000MK2's <span class="key">SYNC - INST.D.</span> button: load the master's track on this player, at the
+master's position, with one hold.</p>
+<ol class="steps">
+  <li>Link the players. Make another player the tempo <span class="key">MASTER</span> and play a rekordbox track on it.</li>
+  <li>On this player, hold <span class="key">SYNC</span> (SYNC - INST.D.) for 1 second.</li>
+  <li>The master's track loads over LINK and starts at the master's position, in time.</li>
+</ol>
+<ul>
+  <li>Works with SYNC on or off, and also while the master is looping.</li>
+  <li>With SYNC off, SYNC stays unlit: the copy follows the master in the background until it is locked to the master's
+    beat, then plays on by itself.</li>
+  <li>A short tap toggles SYNC as before (switching on happens when you let go, as on the XDJ-1000MK2).</li>
+  <li>Loading the master's track by hand over LINK also starts it at the master's position, as on the XDJ-1000MK2.</li>
+</ul>
+<div class="facts">
+  <p><span class="lbl">Notes</span>Not possible when this player is the master, when there is no master, or when the
+  master's track is not a rekordbox track. In PC control mode the button shows plain SYNC.</p>
+  <p><span class="lbl">Stock</span>Holding SYNC only worked with SYNC already on.</p>
+</div>
+
+<h2 id="brake">VINYL BRAKE LENGTH</h2>
+<p>Sets how long the stop takes when you pause with <span class="key">VINYL BRAKE</span> on, from a short 0.5x to a
+long 50x of the stock length.</p>
+<ol class="steps">
+  <li>Hold <span class="key">MENU</span> &gt; <span class="key">VINYL BRAKE LENGTH</span> (the top row of UTILITY).</li>
+  <li>Choose 0.5x, 1x (stock, default), 2x, 4x, 8x, 15x, 25x or 50x.</li>
+  <li>Turn on <span class="key">VINYL BRAKE</span> (the button at the bottom left of the screen) and press <span class="key">PLAY/PAUSE</span> to stop.</li>
+</ol>
+<div class="facts">
+  <p><span class="lbl">Examples</span>1x is about 0.09 s (stock), 0.5x about 0.045 s, 15x about 1.35 s.</p>
+  <p><span class="lbl">Stored</span>In the player. Not on the stick or in MY SETTINGS.</p>
+  <p><span class="lbl">Notes</span>Only the stop changes; the vinyl start is unchanged.</p>
+</div>
+
+<h2 id="needle">Needle countdown</h2>
+<div class="cols">
+  <div>
+    <p>The XDJ-1000MK2's needle countdown: mark a point on the overview and count down the bars to it.</p>
+    <ol class="steps">
+      <li>Set <span class="key">NEEDLE LOCK</span> to LOCK (UTILITY) and play a track.</li>
+      <li>Touch the overview waveform where you want the countdown to end. The point snaps to the nearest bar and shows
+        as a green line. Slide your finger to move it; green ticks every 16 bars help while your finger is down.</li>
+      <li>The second <b>Bars</b> counter of the beat countdown counts bars.beats down to the point, in green; in red in the
+        last 16 beats. More than 400 beats away it shows "- . -".</li>
+    </ol>
+  </div>
+  <figure><img src="../screenshots/19_needle_countdown.png" data-crop="95,105,640,470"><figcaption>A countdown point on the overview (green line); the green "09.1 Bars" counts down to it.</figcaption></figure>
+</div>
+<div class="facts">
+  <p><span class="lbl">Notes</span>Needs a beat grid. The countdown ends when the playhead passes the point, when a track
+  loads or when a needle search starts. It keeps running while paused. Works on the main and PERFORM screens.</p>
+  <p><span class="lbl">Stock</span>Under NEEDLE LOCK a touch on the overview only showed a "NEEDLE LOCK" message.</p>
+</div>
+
+<!-- ===================================================================== 3 SCREEN -->
+<h1 id="screen">Screen &amp; waveforms</h1>
+
+<h2 id="wfcolor">Waveform color: MONO, RGB or 3BAND</h2>
+<p>Three color modes for the detail waveform, the PERFORM waveform and the overview:</p>
+<div class="trio">
+  <figure><img src="../screenshots/06_waveform_mono_blue_mk2.png" data-crop="95,166,640,470"><figcaption><b>MONO</b>: the XDJ-1000MK2's blue look. The color can be changed (MONO WAVEFORM COLOR).</figcaption></figure>
+  <figure><img src="../screenshots/07_waveform_rgb.png" data-crop="95,166,640,470"><figcaption><b>RGB</b>: the rekordbox RGB waveforms, as on the XDJ-1000MK2.</figcaption></figure>
+  <figure><img src="../screenshots/08_waveform_3band.png" data-crop="95,166,640,470"><figcaption><b>3BAND</b>: low / mid / high bands as on the CDJ-3000, also on the overview.</figcaption></figure>
+</div>
+<div class="cols">
+  <div>
+    <h3>Choose the waveform color</h3>
+    <ol class="steps">
+      <li>Insert your USB stick and tap <span class="key">BROWSE</span>.</li>
+      <li>Tap <span class="key">MENU</span>. The MY SETTINGS list opens.</li>
+      <li>Turn the rotary selector to <span class="key">[WAVEFORM COLOR]</span> and push it. The current choice is ticked.</li>
+      <li>Choose <b>MONO</b>, <b>RGB</b> or <b>3BAND</b>. The player confirms that the setting is saved to the USB stick.</li>
+      <li>Close the menu. The waveforms change.</li>
+    </ol>
+    <p>Quicker: hold the rekordbox button to open the SHORTCUT screen and tap <b>MONO</b>, <b>RGB</b> or <b>3BAND</b>.</p>
+  </div>
+  <figure><img src="../screenshots/23_my_settings_waveform_color.png"><figcaption>MY SETTINGS &gt; WAVEFORM COLOR.</figcaption></figure>
+</div>
+<div class="facts">
+  <p><span class="lbl">Stored</span>On the USB stick (PIONEER/DEVSETTING.DAT), the same place where rekordbox, the
+  XDJ-1000MK2 and the CDJ-3000 keep "waveform color", so a rekordbox export sets it too. The player starts in MONO at
+  every power on, then the mounted stick decides. Without a stick a choice lasts until power off. Not part of MY
+  SETTINGS SAVE / LOAD.</p>
+  <p><span class="lbl">Missing data</span>The colors come from the track's rekordbox analysis. When data is missing, each
+  view falls back on its own: 3BAND to RGB to MONO. 3-band data comes with a recent rekordbox export. RGB or 3BAND tracks
+  without color data are drawn in the MONO color.</p>
+  <p><span class="lbl">Other players</span>MONO is stored as BLUE, the name rekordbox and other players use, so they simply draw their own blue.</p>
+  <p><span class="lbl">Stock</span>Blue waveforms only, no color menu.</p>
+</div>
+
+<h2 id="monocolor">MONO WAVEFORM COLOR</h2>
+<div class="cols">
+  <div>
+    <p>Changes the color of the MONO look while keeping its gradients and shades: detail, PERFORM and overview waveforms.</p>
+    <ol class="steps">
+      <li>Hold <span class="key">MENU</span>, select <span class="key">MONO WAVEFORM COLOR</span> and push.</li>
+      <li>Turn to <b>PINK</b>, <b>RED</b>, <b>ORANGE</b>, <b>YELLOW</b>, <b>GREEN</b>, <b>AQUA</b>, <b>BLUE (DEFAULT)</b>,
+        <b>PURPLE</b> or <b>USB BACKGROUND</b>, push, then tap <span class="key">MENU</span> to close.</li>
+    </ol>
+    <p><b>USB BACKGROUND</b> follows the BACKGROUND COLOR of the USB stick the loaded track comes from (the rekordbox
+    per-stick color, also used for the title bar). A stick whose background color is blue or not set gives BLUE (DEFAULT).</p>
+  </div>
+  <figure><img src="../screenshots/34_mono_waveform_yellow.png"><figcaption>MONO WAVEFORM COLOR set to YELLOW: the MONO detail and overview waveforms in yellow.</figcaption></figure>
+</div>
+<div class="facts">
+  <p><span class="lbl">Stored</span>In the player. Not on the stick, not in MY SETTINGS, not sent by DUPLICATION.</p>
+  <p><span class="lbl">Notes</span>Only changes the MONO look (and RGB / 3BAND tracks that fall back to it). Hot cue
+  colors, loop colors, RGB and 3BAND stay as they are. On tracks without an RGB overview in their analysis a few fixed
+  light-blue pixels can remain.</p>
+</div>
+
+<h2 id="playhead">PLAYHEAD POSITION: LEFT or CENTER</h2>
+<div class="cols">
+  <div>
+    <p>Moves the white playhead line of the detail waveform to the left, so you see more of what is coming, as the
+    CDJ-3000's WAVEFORM CURRENT POSITION. <b>CENTER</b> is the stock look. Works on the main screen and the PERFORM
+    waveform; beat ticks, loops and cue markers move with it.</p>
+    <ol class="steps">
+      <li>Tap <span class="key">BROWSE</span>, then <span class="key">MENU</span>.</li>
+      <li>Select <span class="key">[PLAYHEAD POSITION]</span> and choose <b>LEFT</b> or <b>CENTER</b>.</li>
+    </ol>
+    <p>Quicker: on the SHORTCUT screen tap <b>CENTER</b> or <b>LEFT</b> under PLAYHEAD.</p>
+  </div>
+  <figure><img src="../screenshots/09_playhead_left.png"><figcaption>PLAYHEAD POSITION LEFT.</figcaption></figure>
+</div>
+<div class="facts">
+  <p><span class="lbl">Stored</span>On the USB stick (DEVSETTING.DAT), where rekordbox and the CDJ-3000 keep it. The
+  player starts in CENTER at every power on, then the mounted stick decides. Without a stick a choice lasts until power
+  off. Not part of MY SETTINGS SAVE / LOAD. No confirmation message is shown.</p>
+  <p><span class="lbl">Stock</span>Always CENTER.</p>
+</div>
+
+<h2 id="phasemeter">PHASE METER TYPE 2</h2>
+<div class="cols">
+  <div>
+    <p><b>TYPE 2</b> is the phase meter of the CDJ-2000NXS2 / XDJ-1000MK2: an orange line for the master and a blue line
+    for this deck. Beats are ticks (red = first beat of a bar). The master's ticks hang down, yours point up: when the beats
+    are in phase, they meet. A white marker shows the centre. <b>TYPE 1</b> is the stock meter.</p>
+    <ol class="steps">
+      <li>Tap <span class="key">BROWSE</span>, then <span class="key">MENU</span>.</li>
+      <li>Select <span class="key">[PHASE METER TYPE]</span> and choose <b>TYPE 1</b> or <b>TYPE 2</b>.</li>
+    </ol>
+    <p>Quicker: tap TYPE 1 or TYPE 2 under PHASE METER on the SHORTCUT screen.</p>
+  </div>
+  <figure><img src="../screenshots/10_phase_meter_type2_quantize_value.png" data-crop="95,105,640,170" data-scale="2"><figcaption>PHASE METER TYPE 2 between the 1BEAT arrows. The master row (top) follows the
+  tempo master on LINK, here PLAYER 2.</figcaption></figure>
+</div>
+<div class="facts">
+  <p><span class="lbl">Stored</span>In the player (default TYPE 1). MY SETTINGS SAVE writes it to the stick; MY SETTINGS
+  LOAD and rekordbox's MY SETTINGS over LINK apply it.</p>
+  <p><span class="lbl">Notes</span>The master row follows the master's actual tempo and an edited beat grid. Without a
+  tempo master only the lines and the centre marker show (as on the XDJ-1000MK2); no master ticks while this deck is the
+  master itself. UTILITY &gt; DUPLICATION does not send it (as on the XDJ-1000MK2), but a value received from another
+  player is applied.</p>
+</div>
+
+<h2 id="mysettings">MY SETTINGS: the new items</h2>
+<div class="cols">
+  <div>
+    <p>BROWSE &gt; MENU &gt; MY SETTINGS has three new items under BACKGROUND COLOR. Each opens a short list with the current
+    choice ticked.</p>
+    <table class="small">
+      <thead><tr><th>Item</th><th>Choices</th><th>Stored</th></tr></thead>
+      <tbody>
+      <tr><td>[WAVEFORM COLOR]</td><td>MONO / RGB / 3BAND</td><td>USB stick, at once</td></tr>
+      <tr><td>[PLAYHEAD POSITION]</td><td>LEFT / CENTER</td><td>USB stick, at once</td></tr>
+      <tr><td>[PHASE METER TYPE]</td><td>TYPE 1 / TYPE 2</td><td>Player; with SAVE also on the stick</td></tr>
+      </tbody>
+    </table>
+    <ol class="steps">
+      <li>Tap <span class="key">BROWSE</span>, then <span class="key">MENU</span>.</li>
+      <li>Turn the rotary selector to the item and push it.</li>
+      <li>Turn to the choice and push. <span class="key">BACK</span> closes the list.</li>
+    </ol>
+    <p class="small">As on stock, MY SETTINGS LOAD is greyed out while a track is loaded.</p>
+  </div>
+  <figure><img src="../screenshots/22_my_settings_menu.png"><figcaption>MY SETTINGS with the three new items.</figcaption></figure>
+</div>
+
+<h2 id="markers">Hot cue markers and the overview</h2>
+<div class="cols">
+  <div>
+    <p>Hot cues are drawn as the XDJ-1000MK2's <b>letter boxes</b> (the cue's color with the letter A-H): above and
+    below the detail waveform, above the PERFORM waveform and above and below the overview. Memory cues and the cue
+    point use the XDJ-1000MK2's markers too.</p>
+    <ul>
+      <li>On the overview, the <b>upper row</b> shows the hot cues stored with the track, the <b>lower row</b> (and the
+        lower box on the detail waveform) the hot cues loaded on the pads.</li>
+      <li>The box shows the color stored in rekordbox (green or orange without one), whatever HOT CUE COLOR says.</li>
+      <li>The overview follows WAVEFORM COLOR: two-tone MONO, RGB or 3-band.</li>
+    </ul>
+  </div>
+  <figure><img src="../screenshots/05_main_hotcue_marker_detail.png"><figcaption>Paused just after hot cue F: the F box above and below the detail waveform; A-H on the overview.</figcaption></figure>
+</div>
+
+<h2 id="widewf">Wider detail waveform and PERFORM waveform</h2>
+<ul>
+  <li>The detail waveform on the main screen is wider (534 instead of 500 pixels) and reaches out to the 1BEAT arrows.
+    The zoom is unchanged, so you see a little more of the track. In 1.0.2 it is drawn with much less processor load.</li>
+  <li>The PERFORM waveform is drawn exactly like the upper half of the main detail waveform, at the same width, in your
+    waveform color, with your playhead position and the hot cue letter boxes above it.</li>
+</ul>
+
+<h2 id="look">Other visual changes</h2>
+<div class="pair">
+  <figure><img src="../screenshots/03_browse_track_list_mk2_font.png"><figcaption>Browse list in the XDJ-1000MK2 font with its brackets.</figcaption></figure>
+  <figure><img src="../screenshots/02_white_rekordbox_logo.png"><figcaption>The white rekordbox logo when no track is loaded.</figcaption></figure>
+</div>
+<table class="small look">
+  <thead><tr><th>Change</th><th>What you see</th></tr></thead>
+  <tbody>
+  <tr><td>XDJ-1000MK2 font</td><td>All system text (browse lists, UTILITY, pop-ups, track info, title bar) uses the
+    XDJ-1000MK2's smooth font, with its brackets for browse labels (&#12304;ARTIST&#12305;). Covers English, the other
+    European languages and Russian. Japanese, Chinese and Korean keep the player's own fonts. Text that is part of a
+    button picture is unchanged.</td></tr>
+  <tr><td>Taller title bars</td><td>The title bar, the list header and the right-hand panel header are 30 pixels high, as
+    on the XDJ-1000MK2. An opened playlist folder shows the open-folder icon in its header.</td></tr>
+  <tr><td>Source buttons</td><td>The rekordbox / LINK / USB buttons are a little taller and line up with the title bar.
+    The rekordbox button reads "rekordbox - SHORTCUT".</td></tr>
+  <tr><td>30 fps screen</td><td>The screen is redrawn 30 times per second instead of 20, for smoother waveforms and meters.</td></tr>
+  <tr><td>White rekordbox logo</td><td>The rekordbox logo is white, as on the CDJ-3000, on the start-up screen and when no track is loaded.</td></tr>
+  <tr><td>UTILITY rows</td><td>The UTILITY list alternates two greys and uses the XDJ-1000MK2's cells for the selected row.</td></tr>
+  <tr><td>Version</td><td>The start-up screen and UTILITY &gt; VERSION No. show "Ver 2.0 EVO". To other players and
+    rekordbox the player still reports 1.15 (see Installation).</td></tr>
+  </tbody>
+</table>
+
+<!-- ===================================================================== 4 BROWSE -->
+<h1 id="browse">Browse &amp; files</h1>
+
+<h2 id="shortcut">The SHORTCUT screen</h2>
+<p>The XDJ-1000MK2's SHORTCUT screen: quick settings, settings of the current USB stick and jumps into browsing, on one
+screen. The info bar stays visible below it.</p>
+<figure class="full"><img src="../screenshots/11_shortcut_screen.png" data-crop="0,0,800,304"><figcaption>The SHORTCUT screen.
+Left: quick settings. Middle: the media panel. Right: browse jumps.</figcaption></figure>
+
+<h3>Open and close it</h3>
+<ol class="steps">
+  <li>Hold the <span class="key">rekordbox - SHORTCUT</span> button (top of the left column) for about half a second.
+    This works from any screen.</li>
+  <li>Tap what you need. Changes apply at once.</li>
+  <li>Press <span class="key">BACK</span> to return to the screen you came from, or tap any other screen button
+    (BROWSE, TAG LIST, INFO, MENU, PERFORM, ...).</li>
+</ol>
+<p class="small">A short press of the rekordbox button still selects the rekordbox source, but now when you let go.
+A long press only opens SHORTCUT; the source does not change.</p>
+
+<h3>Quick settings (left column)</h3>
+<table class="small">
+  <thead><tr><th>Row</th><th>Choices</th><th>Same setting as</th></tr></thead>
+  <tbody>
+  <tr><td>PHASE METER</td><td>TYPE 1 / TYPE 2</td><td>MY SETTINGS &gt; PHASE METER TYPE</td></tr>
+  <tr><td>HOT CUE AUTO LOAD</td><td>ON / SETTINGS (rekordbox SETTING) / OFF</td><td>UTILITY &gt; HOT CUE AUTO LOAD</td></tr>
+  <tr><td>QUANTIZE BEAT VALUE</td><td>1/8, 1/4, 1/2, 1</td><td>UTILITY &gt; QUANTIZE BEAT VALUE</td></tr>
+  </tbody>
+</table>
+
+<h3>Media panel (middle column)</h3>
+<p>The top line shows the player number with <b>USB</b> and the stick's name, or <b>Not Loaded.</b></p>
+<ul>
+  <li><b>MY SETTINGS LOAD / SAVE</b>: the same as in the MENU list, with the same messages.</li>
+  <li><b>PLAYHEAD</b>: CENTER | LEFT (where the CDJ-3000 keeps its WAVEFORM CURRENT POSITION).</li>
+  <li><b>WAVEFORM COLOR</b>: MONO | RGB | 3BAND. MONO is drawn in your MONO WAVEFORM COLOR.</li>
+</ul>
+<p>Which stick the panel uses depends on where you opened SHORTCUT, as on the XDJ-1000MK2: from the playback screen,
+PERFORM or INFO it is the stick of the track loaded on this deck; from BROWSE, TAG LIST, UTILITY or TRACK FILTER it is the
+stick you are browsing. This can be another player's stick over LINK.</p>
+<div class="facts">
+  <p><span class="lbl">Greyed tiles</span>Tiles that cannot be used are grey and do nothing, by the XDJ-1000MK2 / CDJ-3000
+  rules: every media tile when there is no stick ("Not Loaded."); LOAD when the stick has no MY SETTINGS or a track is playing;
+  SAVE without a stick; PLAYHEAD and WAVEFORM COLOR for media that is not a rekordbox stick. The quick settings never grey out.</p>
+</div>
+
+<h3>Browse jumps (right column)</h3>
+<table class="small">
+  <thead><tr><th>Button</th><th>Opens</th></tr></thead>
+  <tbody>
+  <tr><td class="key">TRACK</td><td>The [TRACK] list (every track).</td></tr>
+  <tr><td class="key">PLAYLIST</td><td>The playlist tree.</td></tr>
+  <tr><td class="key">SEARCH</td><td>The search screen (the same as holding BROWSE).</td></tr>
+  <tr><td class="key">MATCHING</td><td>The [MATCHING] player list (see MATCHING).</td></tr>
+  </tbody>
+</table>
+<p class="small">A button is grey when the stick does not offer that category (for example PLAYLIST on a stick without
+playlists). Without a stick a tap does nothing.</p>
+
+<h2 id="filter">TRACK FILTER</h2>
+<p>The XDJ-1000MK2's TRACK FILTER: show only the tracks that match a BPM range, key, rating, color or My Tags. A new
+<span class="key">FILTER - EDIT</span> key sits in the top bar after MENU.</p>
+<div class="cols">
+  <div>
+    <h3>Filter a track list</h3>
+    <ol class="steps">
+      <li>Open a track list in BROWSE: [TRACK], a playlist, an album's, key's or BPM's tracks, HISTORY, or a list from search.</li>
+      <li>Tap <span class="key">FILTER</span>. The list is filtered at once. The FILTER key lights green, and the list header
+        shows a funnel and the number of matching tracks, for example <b>[ 2]</b> (<b>[&gt;999]</b> from 1000 tracks).</li>
+      <li>Tap <span class="key">FILTER</span> again to switch the filter off.</li>
+    </ol>
+  </div>
+  <figure><img src="../screenshots/26_track_filter_on.png"><figcaption>Filter on: FILTER lit green, funnel and track count in the header.</figcaption></figure>
+</div>
+<ul>
+  <li>The filter stays on while you load a track, go to the playback screen, TAG LIST, or LINK and back.</li>
+  <li>It ends when you leave the list: BACK, a search, the source's own button, or a jump from track INFO.</li>
+  <li>The TRACK number shows the track's place in the whole list, as on the XDJ-1000MK2.</li>
+  <li>FILTER does nothing in the root menu, artist or album lists, playlist folders, search results, FOLDER or MATCHING.</li>
+</ul>
+
+<h3>Set the filter: BPM KEY page</h3>
+<figure class="mid"><img src="../screenshots/27_track_filter_bpm_key.png" data-crop="0,0,800,304"><figcaption>Hold FILTER: the TRACK FILTER screen, BPM KEY page.</figcaption></figure>
+<ol class="steps">
+  <li>Hold <span class="key">FILTER</span>. The TRACK FILTER screen opens, with the live track count in the header.</li>
+  <li>Tap <span class="key">BPM KEY</span> on the left if it is not shown.</li>
+  <li>Tick the conditions you want: <b>BPM</b>, <b>KEY</b>, <b>RATING</b>, <b>COLOR</b>. Ticked conditions are combined.</li>
+  <li><b>BPM:</b> tap the BPM value or the % value to open a keypad. BPM accepts 40-500, the range 0-6 %. While the keypad
+    is open you can also turn the rotary selector to change the value. CLOSE drops a number that was not taken.</li>
+  <li><b>KEY:</b> tap the key to open a strip of 24 keys; MINOR / MAJOR flips the page. The filter takes the key and its related keys (RELATED KEY).</li>
+  <li><b>RATING:</b> tap or slide along the stars (left of the first star = no stars).</li>
+  <li><b>COLOR:</b> tap colors on or off (several at once).</li>
+  <li>Press <span class="key">BACK</span> to return to where you were.</li>
+</ol>
+<ul>
+  <li><b>MASTER PLAYER</b> (lit orange when on): BPM and KEY follow the master deck (its BPM including pitch, as a whole
+    BPM, and its track's key). The values are picked up when you switch it on, when the screen opens and when the filter
+    is switched on.</li>
+  <li><b>-RESET</b> (hold): switches every condition off and resets the values to 130 BPM &plusmn;6 %, key C, no stars,
+    no color.</li>
+</ul>
+
+<h3>Set the filter: MY TAG page</h3>
+<div class="pair">
+  <figure><img src="../screenshots/28_track_filter_my_tag.png" data-crop="0,0,800,304"><figcaption>MY TAG page: the stick's My Tag columns; "Deep House" on.</figcaption></figure>
+  <figure><img src="../screenshots/29_track_filter_info_view.png" data-crop="0,0,800,304"><figcaption>The (i) view: all tags, the active one in white.</figcaption></figure>
+</div>
+<ol class="steps">
+  <li>On the TRACK FILTER screen tap <span class="key">MY TAG</span>.</li>
+  <li>Tap a column tab to open it. Tap the open column's tab again to tick or untick it; only ticked columns count.</li>
+  <li>Tap tags on or off. Turn the rotary selector to scroll when a column has more than 6 tags.</li>
+  <li>Tap <span class="key">AND</span> or <span class="key">OR</span> (CRITERIA) to set how the column's tags combine.</li>
+  <li>Tap <span class="key">(i)</span> for an overview of all tags; tap it again to go back.</li>
+</ol>
+<div class="facts">
+  <p><span class="lbl">Stored</span>The filter conditions are kept per USB stick, by the player that serves the stick, as on
+  the XDJ-1000MK2. Not part of MY SETTINGS. The next FILTER tap filters the same way again.</p>
+  <p><span class="lbl">Notes</span>One filter at a time: filtering another source's list switches the first one off. Keys
+  show in classic names only. Media that cannot be filtered: the key stays dark and nothing changes. After a stick is
+  re-inserted the key may still show the filter as on until the next tap or BACK.</p>
+  <p><span class="lbl">Stock</span>No FILTER key and no track filter.</p>
+</div>
+
+<h2 id="matching">MATCHING</h2>
+<div class="cols">
+  <div>
+    <p>The XDJ-1000MK2's <b>[MATCHING]</b> browse category: the tracks you matched by hand in rekordbox to the track that
+    is loaded on any player.</p>
+    <ol class="steps">
+      <li>In the browse root, select <b>[MATCHING]</b> (after [SEARCH]), or tap MATCHING on the SHORTCUT screen.</li>
+      <li>Open it: you get <b>PLAYER n</b> for every player on the link, this one included. The preview shows the tracks
+        matched to that player's loaded track.</li>
+      <li>Open a PLAYER n: the list title shows that player's track, the rows are the matched tracks.</li>
+      <li>Load a track as usual.</li>
+    </ol>
+  </div>
+  <figure><img src="../screenshots/30_matching_browse_category.png"><figcaption>[MATCHING] in the browse root.</figcaption></figure>
+</div>
+<div class="facts">
+  <p><span class="lbl">Notes</span>You need tracks matched and exported with rekordbox. A player's track only counts when it
+  comes from the media you are browsing. A player with no matches shows an empty preview, as on the XDJ-1000MK2. Works for
+  linked players and their sticks too.</p>
+  <p><span class="lbl">Stock</span>No [MATCHING] category.</p>
+</div>
+
+<h2 id="flac">FLAC playback</h2>
+<p>FLAC files play like any other file: load them from the rekordbox lists or FOLDER. Every deck function works: hot cues,
+loops, beat jump, REV and so on.</p>
+<table class="small">
+  <thead><tr><th>Format</th><th>On this firmware</th></tr></thead>
+  <tbody>
+  <tr><td>FLAC</td><td>Plays: 16 or 24 bit, 44.1 or 48 kHz, mono or stereo. 24-bit files play as 16 bit (with dither).</td></tr>
+  <tr><td>FLAC, other</td><td>Not played (error, as for any unplayable file): other sample rates (for example 96 kHz), more than 2 channels, other bit depths.</td></tr>
+  <tr><td>WAV / AIFF 24 bit</td><td>Play as 16 bit (with dither).</td></tr>
+  <tr><td>ALAC</td><td>Not supported: loading an ALAC file shows error E-8305.</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li>The player's main processor decodes FLAC. While a FLAC file plays, the screen can run slightly less smoothly; the
+    audio has priority and is not affected.</li>
+  <li>A FLAC in FOLDER without rekordbox analysis is read once in full when it loads, to draw its overview.</li>
+  <li>Hot cue carry-over does not work with FLAC tracks.</li>
+  <li>When the next track in the list is an ALAC file (PLAY MODE CONTINUE), play simply stops at the end of the current track.</li>
+  <li>Another player that loads a FLAC from this player's stick plays it only if that player supports FLAC itself
+    (a stock XDJ-700 does not).</li>
+</ul>
+
+<!-- ===================================================================== 5 LINK -->
+<h1 id="link">PRO DJ LINK</h1>
+<p class="lead">The player stays fully compatible over PRO DJ LINK. Other players see an XDJ-700 with firmware 1.15, and
+it serves its own USB stick to them as a stock XDJ-700 does. The extras below also work when the other players are stock.</p>
+
+<h2 id="link-cues">Hot cues A-H on LINK tracks</h2>
+<p>A track loaded over LINK shows all its hot cues A-H with their rekordbox colors, on the pads, the overview and the
+detail waveform, the same as a track from your own stick. Just load it with the <span class="key">LINK</span> button as usual.</p>
+<p class="small">The stock XDJ-700 shows only A-C, without colors, for LINK tracks.</p>
+
+<h2 id="link-wf">Waveform color and playhead of LINK tracks</h2>
+<ul>
+  <li>A LINK track is drawn with the WAVEFORM COLOR (MONO / RGB / 3BAND) and PLAYHEAD POSITION of the stick it comes
+    from, as on the XDJ-1000MK2 and the CDJ-3000. The color data is fetched from the source player.</li>
+  <li>If the source switches its color while the track plays, the change shows on this deck too.</li>
+  <li>A source that cannot send 3-band data shows RGB instead of 3BAND.</li>
+</ul>
+<h3>Change another player's stick</h3>
+<ol class="steps">
+  <li>Tap <span class="key">LINK</span> and browse the other player's USB stick.</li>
+  <li>Tap <span class="key">MENU</span> &gt; [WAVEFORM COLOR] or [PLAYHEAD POSITION] and choose. Or open SHORTCUT while
+    browsing that stick, or with a track from it loaded.</li>
+  <li>The setting is written to that stick, as on the XDJ-1000MK2.</li>
+</ol>
+<p class="small">If that player cannot take the change right now, it is skipped without a message. PHASE METER TYPE is
+always this player's own.</p>
+
+<h2 id="link-mixed">Playing with other players</h2>
+<table class="small">
+  <thead><tr><th>Other player</th><th>What to expect</th></tr></thead>
+  <tbody>
+  <tr><td>Stock XDJ-700</td><td>Full LINK. Its tracks show here with hot cues A-H, colors and its stick's waveform color /
+    playhead. It ignores the extra DUPLICATION settings and cannot play FLAC files.</td></tr>
+  <tr><td>XDJ-1000MK2, CDJ-2000NXS2</td><td>The same, and they apply the extra DUPLICATION settings.</td></tr>
+  <tr><td>XDJ-1000 (first model)</td><td>Its tracks show in MONO with the playhead in the CENTER.</td></tr>
+  <tr><td>CDJ-3000</td><td>Its waveform color / playhead are used when it sends them; otherwise MONO / CENTER.</td></tr>
+  <tr><td>rekordbox (LINK export)</td><td>Works as a source as usual; its tracks can be filtered like any track list.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="dup">UTILITY &gt; DUPLICATION</h2>
+<p>Besides the stock settings, DUPLICATION also sends <b>QUANTIZE BEAT VALUE</b>, <b>HOT CUE AUTO LOAD</b> and
+<b>HOT CUE COLOR</b>. An XDJ-1000MK2, CDJ-2000NXS2 or another 2.0 EVO player applies them; a stock XDJ-700 ignores them.
+PHASE METER TYPE is not sent (as on the XDJ-1000MK2), but a value received from another player is applied.</p>
+
+<!-- ===================================================================== 6 SETTINGS -->
+<h1 id="settings">Settings overview</h1>
+<p>Every new setting at a glance. <b>Player</b> = kept in the player after power off. <b>MY SETTINGS</b> = also saved
+to the stick by MY SETTINGS SAVE and applied by LOAD. <b>Stick</b> = stored on the USB stick at once (DEVSETTING.DAT),
+like rekordbox does. <b>DUPLICATION</b> = also sent to linked players by UTILITY &gt; DUPLICATION.</p>
+<table class="settings">
+  <colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup>
+  <thead><tr><th>Setting</th><th>Where</th><th>Choices</th><th>Default</th><th>Stored</th></tr></thead>
+  <tbody>
+  <tr><td>VINYL BRAKE LENGTH</td><td>UTILITY (top row)</td><td>0.5x, 1x, 2x, 4x, 8x, 15x, 25x, 50x</td><td>1x (stock)</td><td>Player</td></tr>
+  <tr><td>QUANTIZE BEAT VALUE</td><td>UTILITY; SHORTCUT</td><td>1/8, 1/4, 1/2, 1 Beat</td><td>1 Beat</td><td>Player, MY SETTINGS, DUPLICATION</td></tr>
+  <tr><td>GATE CUE</td><td>UTILITY; GATE button (PERFORM)</td><td>OFF / ON</td><td>OFF</td><td>Player</td></tr>
+  <tr><td>MONO WAVEFORM COLOR</td><td>UTILITY</td><td>PINK, RED, ORANGE, YELLOW, GREEN, AQUA, BLUE (DEFAULT), PURPLE, USB BACKGROUND</td><td>BLUE (DEFAULT)</td><td>Player</td></tr>
+  <tr><td>HOT CUE AUTO LOAD</td><td>UTILITY; SHORTCUT</td><td>OFF / rekordbox SETTING / ON</td><td>rekordbox SETTING</td><td>Player, MY SETTINGS, DUPLICATION</td></tr>
+  <tr><td>HOT CUE COLOR</td><td>UTILITY</td><td>OFF / ON</td><td>OFF</td><td>Player, MY SETTINGS, DUPLICATION</td></tr>
+  <tr><td>WAVEFORM COLOR</td><td>MY SETTINGS; SHORTCUT</td><td>MONO / RGB / 3BAND</td><td>MONO at power on; the stick decides</td><td>Stick</td></tr>
+  <tr><td>PLAYHEAD POSITION</td><td>MY SETTINGS; SHORTCUT</td><td>LEFT / CENTER</td><td>CENTER at power on; the stick decides</td><td>Stick</td></tr>
+  <tr><td>PHASE METER TYPE</td><td>MY SETTINGS; SHORTCUT</td><td>TYPE 1 / TYPE 2</td><td>TYPE 1</td><td>Player, MY SETTINGS</td></tr>
+  <tr><td>BPM two decimals</td><td>Tap the BPM box</td><td>OFF / ON</td><td>OFF</td><td>Player</td></tr>
+  <tr><td>BEAT JUMP page</td><td>[1 | 2] button (PERFORM)</td><td>1 (1, 2, 4) / 2 (8, 16, 32)</td><td>1</td><td>Player</td></tr>
+  <tr><td>KEY SHIFT</td><td>PERFORM &gt; KEY SHIFT</td><td>-12 ... +12 semitones</td><td>0</td><td>Not stored (resets at each load)</td></tr>
+  <tr><td>TRACK FILTER</td><td>Hold FILTER</td><td>BPM &plusmn;%, KEY, RATING, COLOR, MY TAG</td><td>130 BPM &plusmn;6 %, key C, nothing ticked</td><td>Per stick, by the player serving it</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li>MY SETTINGS SAVE / LOAD does not include WAVEFORM COLOR and PLAYHEAD POSITION, the same as on the XDJ-1000MK2.</li>
+  <li>While you browse another player's stick, WAVEFORM COLOR and PLAYHEAD POSITION read and write that stick.</li>
+  <li>The stock MY SETTINGS (LOAD, SAVE, BACKGROUND COLOR) and all stock UTILITY rows work as before.</li>
+</ul>
+
+<!-- ===================================================================== 7 LIMITS -->
+<h1 id="limits">Known limits</h1>
+<h3>Hot cues and performance</h3>
+<ul>
+  <li>Hot cues, BEAT JUMP pads, GATE CUE and KEY SHIFT are on the PERFORM screen only.</li>
+  <li>DELETE mode does not end by itself; tap DELETE - CALL to leave it.</li>
+  <li>A hot loop recorded on the player never gets a color (orange), as on the XDJ-1000MK2.</li>
+  <li>Hot cue carry-over does not work with FLAC tracks. Removing the stick or losing a LINK player does not grey out
+    carried pads as on the XDJ-1000MK2.</li>
+  <li>GATE CUE works only while the deck is paused.</li>
+  <li>No 64-beat jump. Beat jump pads and 1BEAT arrows are dimmed until enough audio is buffered.</li>
+  <li>KEY SHIFT resets on every load and when MASTER TEMPO is switched; it is not sent over LINK.</li>
+  <li>The key in the title bar follows the pitch fader, not a jog bend or the synced tempo.</li>
+  <li>BPM with two decimals: switching it while playing nudges the tempo slightly; the phase meter keeps one decimal.</li>
+  <li>Needle countdown: the XDJ-1000MK2's NEEDLE COUNTDOWN text strip and its waveform preview while touching are not included.</li>
+</ul>
+<h3>Screen and waveforms</h3>
+<ul>
+  <li>RGB and 3BAND need the track's rekordbox analysis data; otherwise the view falls back (3BAND to RGB to MONO).</li>
+  <li>WAVEFORM COLOR and PLAYHEAD POSITION chosen without a stick last only until power off.</li>
+  <li>The XDJ-1000MK2 font covers Latin and Cyrillic text; Japanese, Chinese and Korean keep the player's own fonts.</li>
+  <li>Only two phase meter types in this release.</li>
+</ul>
+<h3>Browse, files and LINK</h3>
+<ul>
+  <li>FLAC: 16/24 bit, 44.1/48 kHz, mono/stereo only; played as 16 bit. ALAC is refused (E-8305). The screen may run
+    slightly less smoothly while a FLAC plays.</li>
+  <li>TRACK FILTER: one filter at a time; keys in classic names only; no "TRACK FILTER is unavailable." message.</li>
+  <li>SHORTCUT: if TRACK is the very first browse action after start-up, the list opens in the stock two-column layout.
+    An unreachable LINK player makes the browse buttons wait a while, as on the XDJ-1000MK2.</li>
+  <li>LINK: 3BAND needs a source that sends 3-band data (else RGB). When the source player does not run 2.0 EVO, a
+    second color switch during the same track can leave this deck on RGB or MONO for that track; reload the track to
+    get the new colors.</li>
+</ul>
+
+<!-- ===================================================================== 8 WHAT'S NEW -->
+<h1 id="new">What's new in 1.0.2</h1>
+<p>Release date: {{DATE}}</p>
+<h3>Bug fixes</h3>
+<ul class="changes">
+  <li>Playback engine: the player would freeze when loading a track with an Active Loop.</li>
+  <li>Beat grid editing: the new grid no longer snaps back when you stop turning, and edits are saved correctly.</li>
+  <li>CDJ mode pause: no more high-pitched tone while paused with MASTER TEMPO turned on.</li>
+  <li>Minor PHASE METER TYPE 2 and BPM display fixes.</li>
+</ul>
+<h3>Features &amp; improvements</h3>
+<ul class="changes">
+  <li>BEAT JUMP: the pads and the 1BEAT arrows are dimmed while that jump is not possible yet, for example while
+    buffering or when the jump is out of range.</li>
+  <li>Small visual fix: the rekordbox / LINK / USB buttons now line up with the title bar.</li>
+  <li>BPM with two decimals: tap the BPM box to switch it on or off. One-decimal mode works exactly as stock, with the
+    original 0.02 %, 0.05 % and 0.5 % steps, depending on the pitch range. In two-decimal mode, the full resolution of the
+    pitch fader is used.</li>
+  <li>Roughly 70 % more efficient detail waveform rendering.</li>
+</ul>
+<h3>Earlier versions</h3>
+<ul class="changes">
+  <li><b>1.0.1</b>: PHASE METER TYPE 2: the master row's bar spacing now follows the master's tempo (its BPM
+    x pitch, as on the XDJ-1000MK2). Before, a pitched master's red bar ticks ran apart from your own towards the edges of the meter.</li>
+  <li><b>1.0.0</b>: first release.</li>
+</ul>
+
+<!-- ===================================================================== 9 CREDITS -->
+<h1 id="credits">Credits &amp; licence</h1>
+<ul>
+  <li><b>Licence:</b> the firmware's own code is free software under the GNU General Public License v3 (or later).
+    Third-party parts keep their own licences.</li>
+  <li><b>libFLAC</b> (Xiph.Org Foundation, BSD-3-Clause) decodes the FLAC files.</li>
+  <li><b>Ruby</b>: the 3BAND button art and band scale of Ruby's XDJ-1000MK2 mod are used with approval.</li>
+  <li>The behaviour of many features follows the Pioneer DJ XDJ-1000MK2, CDJ-2000NXS2 and CDJ-3000, as noted in
+    this manual.</li>
+  <li><b>No Pioneer DJ firmware is distributed.</b> You build the firmware file yourself from your own copies of the
+    official updates.</li>
+  <li>XDJ-700 2.0 EVO is an independent project, not affiliated with Pioneer DJ / AlphaTheta. Pioneer DJ, rekordbox and
+    the player names belong to their owners.</li>
+</ul>
+<h3>Links</h3>
+<ul>
+  <li>Firmware builder: https://700evo.github.io/XDJ-700-EVO/</li>
+  <li>Source and releases: https://github.com/700EVO/XDJ-700-EVO</li>
+  <li>Support the project: https://ko-fi.com/700evo</li>
+</ul>
+
+</body>
+</html>

@@ -1,18 +1,18 @@
 # Hot cue mods - XDJ-700 v1.15
 
 Scope:
-1. Hot cue colours from rekordbox (PCP2) on pads / overview / detail waveform (stage 1, `docs/hotcue_color_FINDINGS.md`).
-2. The MK2 behaviour "newly created hot cues get a colour when HOT CUE COLOR is ON".
+1. Hot cue colors from rekordbox (PCP2) on pads / overview / detail waveform (stage 1, `docs/hotcue_color_FINDINGS.md`).
+2. The MK2 behaviour "newly created hot cues get a color when HOT CUE COLOR is ON".
 3. The HOT CUE COLOR on/off option is saved, on the 700 the same way as on the MK2.
-4. Everything is implemented on the MK2's 8 hot cue model (A..H, 8-colour palette) although the stock 700 GUI has only A, B, C.
+4. Everything is implemented on the MK2's 8 hot cue model (A..H, 8-color palette) although the stock 700 GUI has only A, B, C.
 5. The PERFORM hot cue row is rebuilt as 4 pads + BANK + DELETE-CALL (stage 2, the rest of this file).
 
 ## MK2 facts
-* New hot cue colours: when a hot cue is created on the player, FUN_09485260(pad n) runs (caller FUN_0949233e / FUN_094923da / FUN_094925ec).
-  It calls the option getter FUN_0943e716; ON -> colour = FUN_0953d582(n) (palette entry n = 1..8), OFF -> default green FUN_0953d686.
-  The RGB is sent to the cue (and the panel). The pad colour on screen is the cue's stored colour. Seen in the emulator with the option switched on via the
+* New hot cue colors: when a hot cue is created on the player, FUN_09485260(pad n) runs (caller FUN_0949233e / FUN_094923da / FUN_094925ec).
+  It calls the option getter FUN_0943e716; ON -> color = FUN_0953d582(n) (palette entry n = 1..8), OFF -> default green FUN_0953d686.
+  The RGB is sent to the cue (and the panel). The pad color on screen is the cue's stored color. Seen in the emulator with the option switched on via the
   Utility menu BEFORE creating the cues: A red, B cyan, C lime, D violet (OFF: all green).
-* Palette = table of 12-byte entries {0, rekordbox colour index, 0x00BBGGRR}, ROM 0x080f9ae4 + 12*(n-1):
+* Palette = table of 12-byte entries {0, rekordbox color index, 0x00BBGGRR}, ROM 0x080f9ae4 + 12*(n-1):
   | n | idx  | RGB          |
   |---|------|--------------|
   | 1 | 0x2b | 255,0,23     |
@@ -23,7 +23,7 @@ Scope:
   | 6 | 0x26 | 255,94,0     |
   | 7 | 0x01 | 0,0,255      |
   | 8 | 0x20 | 255,232,0    |
-  default (OFF / no colour) idx 0x15, 0,255,0 (green).
+  default (OFF / no color) idx 0x15, 0,255,0 (green).
 * Persistence: the MK2 DOES save the option. Both firmwares keep their Utility settings as an 8-byte record (4 halfwords) appended to a
   NOR flash settings sector (MK2 sector 0xf20000 in the emulator flash image, 700 0x7f0000). Toggling HOT CUE COLOR ON changes
   halfword 3 from 0x0022 to 0x00a2, i.e. bit 7 (0x80) of the 4th halfword = HOT CUE COLOR. Not written to the USB stick.
@@ -34,7 +34,7 @@ Scope:
 
 ## Results
 * 700 cue list: a hot cue created on the player appears in the track's cue list (ctx+0x1368 block) with tail size 0 / pointer 0; a rekordbox cue
-  has the PCP2 colour block. A hot cue present only in the DAT (PCP2 tag unknown/renamed) has no list entry at all. All three mean "no stored colour".
+  has the PCP2 color block. A hot cue present only in the DAT (PCP2 tag unknown/renamed) has no list entry at all. All three mean "no stored color".
 * Packer FUN_08d69b92: builds the 8-byte settings record in RAM (REC_BUF 0x0b707dd0 + idx*40, idx = word 0x0e7341ec, double buffered), keeps byte 6 bit 7,
   compares with the previous buffer and sends the record to the settings task (message type 2), which calls FUN_08c5bff4 (flash append). Stock Utility
   commit calls it when the row's commit function returns 1 (0x08dd2974). Unpack at boot: 0x08d6a230 (called from 0x08d69b0e).
@@ -49,7 +49,7 @@ Scope:
 **Answer (static evidence): the 700 deck cue model is small/fixed, NOT 8.** Two candidate arrays exist (see below);
 either way it would have to be grown to 8 for the MK2 design.
 All 8 rekordbox cues live only in the per-track cue list (`ctx+0x1368`, array `+0x138c`), which
-the colour stage already reads. "Call" copies track-list cues -> the small pad array.
+the color stage already reads. "Call" copies track-list cues -> the small pad array.
 
 Evidence (raw SH-4 disassembly, which cuts through the decompiler's FPSCR fdiv artifact noise that makes the
 decompiled control flow unreadable):
@@ -172,7 +172,7 @@ copies our cues into the deck list -> the display uses them naturally (no per-fr
 - NSKIP=0 (cues 1/2/3) = clean, full display.
 - NSKIP>=~3 (all-deep cues, e.g. 4/5/6) breaks the LOAD (REMAIN/BPM/pads blank, no crash) as long as the injected cues keep their real hot numbers (cause below).
 - sh4asm lacks dmulu.l/mulu.w; half-frames via mul.l magic (ms*3*1638)>>15 (shld), ~±1-6 hf.
-- Source buffer +0x30/+0x34 are colour-idx / a colour-RGB ptr (NOT comment) -- writing the wrong
+- Source buffer +0x30/+0x34 are color-idx / a color-RGB ptr (NOT comment) -- writing the wrong
   ptr there blanks the display; left stock.
 A track always LOADS at bank 0 (cue 1 at start -> normal load). The 8-cue benefit is BANK SWITCHING, which must be
 **POST-LOAD** (re-populate pads from PCO2[bank*4..] + redraw, no re-load).
@@ -251,7 +251,7 @@ waveform). GUI infra from the beat-jump mod: GetNode 0x08db57b4, SetGroupIndex 0
 SetImage 0x08db580a, perform refresh FUN_08dc217e, descriptor 0x08e3b4dc, "never add nodes - retarget".
 
 ## MK2 bank + widget-refresh investigation
-MK2: pressing BANK (left, ~50,180) cleanly switches the 4 pads A/B/C/D -> E/F/G/H (coloured), display
+MK2: pressing BANK (left, ~50,180) cleanly switches the 4 pads A/B/C/D -> E/F/G/H (colored), display
 intact, all 8 A-H markers stay on the overview. So the MK2 markers show all 8 always; only the PADS
 bank. The MK2's refresh function is in the SHARED widget framework but at MK2 addresses (its globals
 aren't where the 700's are) -> transplanting needs a full MK2 map (expensive).
@@ -414,7 +414,7 @@ draws the boxes. See README, 'image lookup'.)
 - Ours: strip the hot-cue flag bits (mask 0xf81f) from the table before the stock body runs, run the stock body, then draw all
   present letters (VAR_MASK/MSTAB) with the same rule (verify_ov.py checks 300 random cue sets against a Python reference) and
   redo the final cue-point pass on top. Images: per letter 8x9 letter (A-C copied from 469/477/479, D-H hand drawn), copies of
-  482/466; recoloured in place (COLTAB = cue colour when HOT CUE COLOR is ON, else stock green 0x0700) through the P2 mirror +
+  482/466; recolored in place (COLTAB = cue color when HOT CUE COLOR is ON, else stock green 0x0700) through the P2 mirror +
   ocbi/synco (the 2DG engine reads RAM). Pixel-exact vs stock for A/B/C.
 - Pitfalls: `mov.w` sign-extends the 0xf81f key (use extu.w); MKTAB entry is 20 bytes; a PC-relative `mov.w` in a jsr delay slot
   fetches the neighbouring pool word (never put PC-relative loads in delay slots); 32-bit `ms*4914` overflows past 874 s (use
@@ -616,16 +616,16 @@ normal and show their pressed state while held; nothing else happens (no disable
 Reference: the stock MK2 emulator (hot-loop and all-loops sticks) and the MK2 code / images (node dump, state table, disassembly).
 * **How the MK2 draws a pad.** Each pad is a 26-kid group on the PERFORM panel (root record [3], groups 231/260/289/318);
   its refresh FUN_0953139c picks one of 9 images per letter (plain / loop / blue outline, each dark / light / faded). None
-  of them has a coloured bar: a separate fill node (204/233/262/291), 112x6 at pad cols 3..114, rows 3..8, in front of
-  the image and always shown, covers the art's bevelled slot; every refresh writes its colour (3 bytes per pad).
-* **Colours.** Empty pad: navy (17,30,48) = 0x10e6 (ROM colour table 0x080f9a9c entry [2]). A hot cue / hot loop: its
-  stored colour; none stored: cue green (0,255,0) = 0x07e0, loop orange (255,140,0) = 0xfc60 (entries [3] / [4]).
+  of them has a colored bar: a separate fill node (204/233/262/291), 112x6 at pad cols 3..114, rows 3..8, in front of
+  the image and always shown, covers the art's bevelled slot; every refresh writes its color (3 bytes per pad).
+* **Colors.** Empty pad: navy (17,30,48) = 0x10e6 (ROM color table 0x080f9a9c entry [2]). A hot cue / hot loop: its
+  stored color; none stored: cue green (0,255,0) = 0x07e0, loop orange (255,140,0) = 0xfc60 (entries [3] / [4]).
   HOT CUE COLOR on / off and DELETE mode change nothing on the pads. A hot loop RECORDED while a loop plays shows orange
-  under both HOT CUE COLOR settings (MK2 REC FUN_09485260 stores no palette colour for a loop); a recorded plain cue
-  green (OFF) or its palette colour (ON).
+  under both HOT CUE COLOR settings (MK2 REC FUN_09485260 stores no palette color for a loop); a recorded plain cue
+  green (OFF) or its palette color (ON).
 * **Loop pad.** The MK2's loop art (letter + white loop arrow, centred together) with the bar, pixel-identical idle,
   looping, after RELOOP/EXIT and paused in the loop. Held: the loop-light art (A 629 .. D 698, E 709 .. H 736), the same
-  bar colour, the arrow kept. A held plain cue: the light art, the same bar.
+  bar color, the arrow kept. A held plain cue: the light art, the same bar.
 * **Implementation (build_hc4.py / hc4.s).** No new images, nodes or tables; every image id stays (later stages unchanged):
   * `PAD_BASE` = (dark, light, loop dark, loop light); the faded art (state 5, never shown) is dropped.
   * `fill_bar` paints the MK2 fill into every pad image: rows 3..8 (`FILL_ROWS`), crop cols 3..74 (`FILL_COLS` = the MK2
@@ -639,11 +639,11 @@ Reference: the stock MK2 emulator (hot-loop and all-loops sticks) and the MK2 co
     and the stock 700's pad groups have 18 kids (164 <- 146..163, 184 <- 166..183, 204 <- 186..203), of which hc4
     re-targets 0..5; kids 6..17 still hold the stock 104-px A/B/C art at the stock x.
 * **Not seen on screen:** the MK2's faded (4/8/12/16) and blue-outline (10..13) states. (Tweaks stage 1
-  `rc_hook` stores no colour for a recorded hot loop, whatever HOT CUE COLOR says: orange, the MK2's.)
+  `rc_hook` stores no color for a recorded hot loop, whatever HOT CUE COLOR says: orange, the MK2's.)
 * **CALL mode blink = the MK2's.** The MK2 blinks a stored, not yet called pad between
-  its colour and black (0,0,0), keeping its art and a hot loop's arrow. `ui_wrapper` keeps such a pad lit (3 / 1, held 4 / 5)
+  its color and black (0,0,0), keeping its art and a hot loop's arrow. `ui_wrapper` keeps such a pad lit (3 / 1, held 4 / 5)
   in CALL mode and sets `VAR_BLKMASK` (DELBUF + 0xb4) = stored & not loaded in the off phase, else 0. The phase is the MK2's
-  exactly: its CALL blink FUN_0947e15c shows the colour while the 1 ms counter 0x0d1fa7a4 (0..600, TMU1 interrupt ->
+  exactly: its CALL blink FUN_0947e15c shows the color while the 1 ms counter 0x0d1fa7a4 (0..600, TMU1 interrupt ->
   FUN_09498610) is below 300, black from 300 (300 / 301 ms); the 700 has the same timer, handler and counter at 0x0b31048c
   (FUN_08d4ca34, gate byte 0x0b6c41d9 open from boot), which its own pad blinks FUN_08d32762 test the same way - ui_wrapper
   reads it. A change sets LAST = -1. The MK2's bank button does not blink in CALL mode on screen. The
@@ -668,9 +668,9 @@ Reference: the stock MK2 emulator (hot-loop and all-loops sticks) and the MK2 co
   from FUN_09484062, not traced to the end), ui_wrapper ends CALL mode when no stored cue is off its pad. Tests:
   verify_padstate (button image per mode / pressed, CALL auto-exit, 9 press / hold / release sequences incl. the
   counter wrap, a touch that left a mode followed by a new tap). Not ported: the plain-DELETE PC-control state.
-* **A REC over a stored pad not called yet.** Only del_cue cleared a letter's remembered colour
-  (COLCACHE); rc_hook's pending colour (COLPEND) is 0 for a hot loop or with HOT CUE COLOR OFF, and get_colours would then fall
-  back to the overwritten cue's COLCACHE colour until the list came back. `rec_send` clears the letter's COLCACHE slot
+* **A REC over a stored pad not called yet.** Only del_cue cleared a letter's remembered color
+  (COLCACHE); rc_hook's pending color (COLPEND) is 0 for a hot loop or with HOT CUE COLOR OFF, and get_colours would then fall
+  back to the overwritten cue's COLCACHE color until the list came back. `rec_send` clears the letter's COLCACHE slot
   for every hot cue record it books (before rc_hook sets COLPEND): orange / green as on the MK2. verify_delete checks it for
   P8 and stock-DSP records (COLPEND, key and the other slots kept).
 

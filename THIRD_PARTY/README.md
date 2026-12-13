@@ -1,6 +1,6 @@
 # Third-party material
 
-Third-party material in XDJ-700 2.0 EVO Firmware 1.0.1. The author's own code in this repository is licensed
+Third-party material in XDJ-700 2.0 EVO Firmware 1.0.2. The author's own code in this repository is licensed
 GPL-3.0-or-later (`../LICENSE`). The parts below keep their own licences.
 
 ## libFLAC 1.4.3 (Xiph.Org Foundation) - BSD-3-Clause
@@ -29,6 +29,17 @@ tables, GPL-3.0-or-later; symcat-lite.h + README from the emulator project), unm
 `cdj-nxs2-LICENSE.GPL-2.0` (the emulator project's LICENSE) and `binutils-COPYING3.GPL-3.0`. `lib/bin/build.sh` compiles
 them with `lib/bin/c6xdis_raw.c` into the build-time C6x disassembler `c6xdis_raw` (a checker; nothing of it goes into
 the firmware).
+
+## GNU cross toolchains: GCC + binutils (GPL-3.0-or-later; libgcc with the GCC Runtime Library Exception)
+`tools/toolchain/sh-elf/` (GNU binutils 2.43 + GCC 14.2.0) and `tools/toolchain/tic6x-elf/` (GNU binutils 2.42 + GCC
+13.3.0): the cross compilers the build runs, macOS Apple silicon binaries built from the unmodified GNU release sources
+by `tools/toolchain/build_toolchain.sh` (source URLs, SHA-256 and configure options: `tools/toolchain/SOURCES.txt`). GMP,
+MPFR, MPC (LGPL-3.0-or-later), isl (MIT) and GCC's libbacktrace (BSD-3-Clause) are linked into the compiler. Licence
+texts in `tools/toolchain/licences/`: `COPYING3` (GPL-3.0), `COPYING.RUNTIME` (GCC Runtime Library Exception 3.1: libgcc,
+crt files, GCC's headers), `COPYING3.LIB` (LGPL-3.0), `COPYING.LIB` (LGPL-2.1, libiberty), `binutils-COPYING.LIB`
+(LGPL-2.0), `isl-LICENSE` (MIT), `libbacktrace-LICENSE` (BSD-3-Clause).
+They are build tools: the DSP code links tic6x-elf's libgcc, and whatever it takes from it is covered by the Runtime
+Library Exception; nothing else of them goes into the firmware.
 
 ## Pioneer DJ firmware
 No Pioneer DJ firmware, code, pixels or data is included in this repository. The build reads the user's own copies of

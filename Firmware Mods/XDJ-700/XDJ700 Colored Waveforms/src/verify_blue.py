@@ -22,6 +22,20 @@ pack(0, k, 2k)) instead of a packer call per row.  The proof that this renders b
             the rows above the bar = g14[k >> 2], the bar rows = pal[shade], the flag rows unchanged;
   [mono]    with --mono <s15h syms> (Combined): each of the MONO stage's colour sets poked in, the same.
 
+blue_fast (build_rgb.py, the far page): both screens' configs point their +20 (the blue column) at it, so the stock
+loops above are the reference only.  The proof that it renders byte-identically to them:
+  [fast]    blue_fast entered with the column contract (r2 = &palette[shade], r9 = column * 2 + work base, r10 = h,
+            r8 = flags index * 8, r11 = config) against the same column through the screen's stock finish (d_finish /
+            p_finish -> the stock loop), in the same image, for both configs, every h 1..rows x shade 0..7 x flags
+            0 / 8 / 16 / 24 / 0xffe7 / 0x0400: all memory written (the column and nothing else), pc at the config's EXIT,
+            r8 / r15 the same; FPSCR left as it came for all four entry values (= the stock loop's for PR / SZ clear,
+            the rasterizer's own state); a config with 50 rows (PERFORM_ROWS=50) against the row model;
+  [static]  both configs' +20 = blue_fast; its code holds no FPU / FPSCR / FPUL instruction; its two row blocks are the
+            exact unrolled {mov.w r2 / r0,@r12 ; add r5,r12} runs (one GRAD14 load per 4 gradient rows); it reads the
+            flags pointer and GRAD14 through the detail lookup's literal; the stock height clips (h = 1..rows at the hook)
+            and the stock code behind both EXITs (straight to a tst that rewrites T: T, r0 r1 r2 r5 r9..r13 dead there);
+  [table] / [mono] as above, on blue_fast.
+
 usage: verify_blue.py <patched app> <stock 700 app> [--mono <s15h_mono.bin.syms.json>]
 """
 import sys, os, struct, json, random
@@ -235,5 +249,169 @@ for loop in LOOPS:
                 ok &= got == want
             check(ok, f"{name} [mono] set {k} {nm}: rows above the bar = its g14[k >> 2], bar rows = its pal, flag rows stock")
     print(f"  {name}: {rows}-row blue loop, MK2 gradient in the patched app (GRAD14 lookup = the packer path), black in the stock app")
+
+# ---------------------------------------------------------------- blue_fast (both configs' +20)
+def entry_cfg(e):
+    """the config the screen's entry loads into r11 (mov.l @(disp,pc),r11) and its stock finish (behind jmp @r0 ; nop)"""
+    ld = next((pc for pc in range(e, e + 0x20, 2) if u16(app, pc) >> 8 == 0xdb), None)
+    j = next((pc for pc in range(e, e + 0x20, 2) if u16(app, pc) == 0x402b and u16(app, pc + 2) == 0x0009), None)
+    cfg = u32(app, (ld & ~3) + 4 + 4 * (u16(app, ld) & 0xff)) if ld else None
+    return cfg, (j + 4 if j else None)
+
+
+D_CFG, D_FIN = entry_cfg(0x080fc020)
+P_CFG, P_FIN = entry_cfg(0x080fe020)
+BF = u32(app, D_CFG + 20) if D_CFG else None
+FARP = u32(app, D_CFG + 16) - 0x1804 if D_CFG else None      # config +16 = rgb_b3fb = the far page + 0x1804
+check(BF is not None and P_CFG is not None and u32(app, P_CFG + 20) == BF and u32(app, P_CFG + 16) == FARP + 0x1804 and
+      FARP < BF < FARP + 0x1800 and u16(app, BF) == 0x6cb2,
+      f"[static] both configs' +20 = blue_fast in the far page before the RGB body ({BF or 0:#x}: mov.l @r11,r12; "
+      f"page {FARP or 0:#x}, detail {D_CFG or 0:#x}, PERFORM {P_CFG or 0:#x})")
+VIEWS_BF = (('detail', D_CFG, D_FIN, LOOPS[0][4]), ('PERFORM', P_CFG, P_FIN, LOOPS[1][4]))
+# the code: header up to K8 (0xb300) / K16 (0x3186), two literals, then the blocks
+k8 = next((a for a in range(BF, BF + 0x100, 2) if u16(app, a) == 0xb300 and u16(app, a + 2) == 0x3186), None)
+FPU = lambda w: w >> 12 == 0xf or (w & 0xf0ff) in (0x406a, 0x4066, 0x4062, 0x405a, 0x4056, 0x4052, 0x006a, 0x005a)
+check(k8 is not None and not any(FPU(u16(app, a)) for a in range(BF, k8, 2)),
+      f"[static] blue_fast's code ({BF:#x}..{k8 or 0:#x}) holds no FPU / FPSCR / FPUL instruction: FPSCR left as it came")
+lits = (k8 + 4 + 3) & ~3 if k8 else None
+check(lits is not None and u32(app, lits) == FLAGS_PTR and u32(app, lits + 4) == 0x08dc3bec,
+      f"[static] blue_fast reads the flags pointer {FLAGS_PTR:#x} and GRAD14 through the detail lookup's literal 0x08dc3bec")
+BROWS = 55
+bar = lits + 8 if lits else 0
+okb = bar and all(u16(app, bar + 4 * r) == 0x2c21 and u16(app, bar + 4 * r + 2) == 0x3c5c for r in range(BROWS)) and \
+    u16(app, bar + 4 * BROWS) == 0x000b and u16(app, bar + 4 * BROWS + 2) == 0x0009
+gw = []
+for k in range(BROWS - 1, 0, -1):
+    if k % 4 == 3:
+        gw.append(0x8510 | (k >> 2))
+    gw += [0x2c01, 0x3c5c]
+gw += [0x000b, 0x0009]
+gr = bar + 4 * BROWS + 4
+okg = bar and [u16(app, gr + 2 * i) for i in range(len(gw))] == gw
+check(okb and okg, f"[static] blue_fast's blocks: {BROWS} x (mov.w r2,@r12 ; add r5,r12) ; rts ; nop, then the gradient "
+                   f"block (k {BROWS - 1}..1, GRAD14[k >> 2] loaded where k enters a group) ; rts ; nop")
+check([u16(app, 0x08dc3b16 + 2 * i) for i in range(9)] == [0xed01, 0x34d2, 0x8b27, 0xed37, 0x34d6, 0x8f25, 0x6a43, 0xa023,
+                                                          0xea37] and u16(app, 0x08dc3b6c) == 0xea01 and
+      [u16(app, a) for a in (0x08dc28fa, 0x08dc28fc, 0x08dc28fe, 0x08dc2910, 0x08dc2904)] == [0xec01, 0x32c2, 0x8b07, 0xea01,
+                                                                                             0x32c6] and
+      u16(app, 0x08dc2902) == u16(app, 0x08dc290e) - 0xea00 + 0xec00 == 0xec00 | LOOPS[1][3],
+      f"[static] the stock height clips: h = 1..55 (detail), 1..{LOOPS[1][3]} (PERFORM) at the hook")
+for nm, ex, words in (('detail', 0x08dc3bfe, [0xd16b, 0xed00, 0xd567, 0x5bf2, 0x5af7, 0x5cf9, 0x6212, 0x8552, 0x2228]),
+                      ('PERFORM', 0x08dc29a6, [0xd120, 0xec00, 0xd518, 0x5df2, 0x5af7, 0x5bf9, 0x6212, 0x8552, 0x2228])):
+    check([u16(app, ex + 2 * i) for i in range(9)] == words,
+          f"[static] {nm}: the stock code at EXIT {ex:#x} rewrites r1 r2 r5 r10..r13 / r0 and then T (tst r2,r2) before any "
+          f"branch or read: T and those registers are dead at EXIT")
+STACK = 0x0d500000
+COL_BASE = WORK + 0x1000
+
+
+def run_col(img, entry, cfg, height, shade, flag, pal, fpscr=0x00040001, poke=None, idx=5):
+    c = cpu(img)
+    if poke:
+        poke(c)
+    c.poke32(FLAGS_PTR, FLAGBUF)
+    c.write(FLAGBUF + 8 * idx, 2, flag)
+    c.r[2] = pal + 2 * shade
+    c.r[9] = COL_BASE
+    c.r[10] = height
+    c.r[8] = 8 * idx
+    c.r[11] = cfg
+    c.r[15] = STACK
+    c.fpscr = fpscr
+    c.pc, c.pr = entry, RET_SENTINEL
+    ex = c.peek32(cfg + 12)
+    n = 0
+    while c.pc != ex:
+        c.step(); n += 1
+        assert n < 200000, f"{entry:#x}: runaway"
+    base, rows, step = c.peek32(cfg), c.peek32(cfg + 4), c.peek32(cfg + 8)
+    got = [c.read((COL_BASE + base + r * step) & 0xffffffff, 2) for r in range(rows)]
+    mem = {a: v for a, v in c.ram.items() if not STACK - 0x1000 <= a < STACK}      # (the packer's frame on flag rows)
+    # a snapshot: cpu() hands the same interpreter to the next run of this image
+    snap = Snap(r=list(c.r), fpscr=c.fpscr, palc=[c.read(pal + 2 * j, 2) for j in range(8)],
+                g14=[c.read(GRAD14 + 2 * j, 2) for j in range(14)], ram=dict(c.ram))
+    return snap, got, mem, n
+
+
+class Snap:
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
+
+
+def model(c, rows, height, shade, flag, pal, g14=None, palv=None):
+    palc = palv[shade] if palv else c.palc[shade]
+    gt = g14 or c.g14
+    return [palc if r < height else 0xb300 if flag & 8 else 0x3186 if flag & 16 else gt[(rows - r) >> 2] for r in range(rows)]
+
+
+FLAGS_BF = (0, 8, 16, 24, 0xffe7, 0x0400)
+for nm, cfg, fin, pal in VIEWS_BF:
+    rows = u32(app, cfg + 4)
+    check(rows <= BROWS and rows == (55 if nm == 'detail' else LOOPS[1][3]),
+          f"{nm} [fast]: config rows {rows} = the screen's height clip, <= blue_fast's {BROWS}-row block")
+    bad, nrun, st_s, st_f = [], 0, 0, 0
+    for height in range(1, rows + 1):
+        for shade in range(8):
+            for flag in FLAGS_BF:
+                c1, g1, m1, n1 = run_col(app, BF, cfg, height, shade, flag, pal)
+                c2, g2, m2, n2 = run_col(app, fin, cfg, height, shade, flag, pal)
+                nrun += 1; st_f += n1; st_s += n2
+                if g1 != g2 or m1 != m2 or g1 != model(c1, rows, height, shade, flag, pal) or \
+                        (c1.r[8], c1.r[15], c1.fpscr) != (c2.r[8], c2.r[15], c2.fpscr):
+                    bad.append((height, shade, hex(flag), sum(a != b for a, b in zip(g1, g2)), m1 == m2,
+                                hex(c1.r[8]), hex(c2.r[8]), hex(c1.fpscr), hex(c2.fpscr)))
+    check(not bad, f"{nm} [fast]: blue_fast = the stock finish + loop for {nrun} columns (h 1..{rows} x shade 0..7 x flags "
+                   f"{[hex(f) for f in FLAGS_BF]}): all memory written, EXIT, r8 / r15, FPSCR {bad[:2]}")
+    badf = []
+    for fp in FPSCRS:
+        for height, shade, flag in ((1, 0, 0), (rows // 2, 3, 0), (rows, 7, 0), (9, 5, 8), (30, 2, 16)):
+            c1, g1, m1, _ = run_col(app, BF, cfg, height, shade, flag, pal, fp)
+            c2, g2, m2, _ = run_col(app, fin, cfg, height, shade, flag, pal, fp)
+            if c1.fpscr != fp or g1 != g2 or m1 != m2:
+                badf.append((hex(fp), height, flag, hex(c1.fpscr)))
+    check(not badf, f"{nm} [fast]: FPSCR at EXIT = the entry value for {[hex(f) for f in FPSCRS]}, rows = the stock path's {badf[:2]}")
+    print(f"  {nm}: blue_fast = the stock blue path, {nrun} columns; mean steps per column {st_s / nrun:.0f} -> {st_f / nrun:.0f}")
+    # [table] / [mono] on blue_fast: GRAD14 and the palette read at run time
+    rng = random.Random(0xbf0 + rows)
+    sets = []
+    for t in range(6):
+        sets.append((f"random set {t}", [rng.randrange(1, 0x10000) for _ in range(14)], [rng.randrange(1, 0x10000) for _ in range(8)]))
+    if mono:
+        off = {f: o for f, o, n in mono['LAYOUT']}
+        for k, sn in enumerate(mono['SET_NAMES']):
+            base = mono['SETS'] + k * mono['SETLEN']
+            sets.append((f"[mono] set {k} {sn}", [u16(app, base + off['g14'] + 2 * j) for j in range(14)],
+                         [u16(app, base + off['pal'] + 2 * j) for j in range(8)]))
+    for what, tg, tp in sets:
+        def poke(c, tg=tg, tp=tp, pal=pal):
+            for j, v in enumerate(tg):
+                c.write(GRAD14 + 2 * j, 2, v)
+            for j, v in enumerate(tp):
+                c.write(pal + 2 * j, 2, v)
+        ok = True
+        for height, shade, flag in ((1, 0, 0), (7, 3, 0), (rows // 2, 7, 8), (3, 5, 16), (rows, 1, 0), (2, 6, 0)):
+            c, got, _, _ = run_col(app, BF, cfg, height, shade, flag, pal, poke=poke)
+            ok &= got == model(c, rows, height, shade, flag, pal, tg, tp)
+        check(ok, f"{nm} [table] blue_fast, {what}: rows above the bar = g14[k >> 2], bar rows = pal[shade], flag rows stock")
+# a 50-row config (PERFORM_ROWS=50: bottom row 5 rows higher), in RAM: blue_fast against the row model
+CFG50 = 0x0d4e0000
+base0 = dict(cpu(app).ram)
+step = u32(app, P_CFG + 8)
+c50 = [(u32(app, P_CFG) + 5 * step) & 0xffffffff, 50, step, u32(app, P_CFG + 12)]
+bad = []
+for height in range(1, 51):
+    for shade in (0, 4, 7):
+        for flag in FLAGS_BF:
+            def poke(c):
+                for i, v in enumerate(c50):
+                    c.poke32(CFG50 + 4 * i, v)
+            c, got, mem, _ = run_col(app, BF, CFG50, height, shade, flag, LOOPS[1][4], poke=poke)
+            col = {(COL_BASE + c50[0] + r * step + i) & 0xffffffff for r in range(50) for i in (0, 1)}
+            extra = [a for a in mem if base0.get(a) != mem[a] and a not in col and not CFG50 <= a < CFG50 + 16 and
+                     not FLAGBUF <= a < FLAGBUF + 0x100 and a != FLAGS_PTR and not FLAGS_PTR < a < FLAGS_PTR + 4]
+            if got != model(c, 50, height, shade, flag, LOOPS[1][4]) or extra:
+                bad.append((height, shade, hex(flag), extra[:2]))
+check(not bad, f"PERFORM [fast] a 50-row config: blue_fast draws the 50-row column (bar, flag rows, GRAD14[k >> 2]) and "
+               f"writes nothing else {bad[:2]}")
 print(f"{total - fails}/{total} checks passed" + ("" if not fails else f", {fails} FAILED"))
 sys.exit(1 if fails else 0)

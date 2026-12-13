@@ -304,6 +304,19 @@ for (lo, hi), nlo in spans.items():
         if u32(out, a) in (C(0x0931a840), C(0x0931a8a4), 0x0931a840, 0x0931a8a4):
             left += 1
 check('no copied pool word points at the word read / write any more', left == 0, str(left))
+
+# ---------------------------------------------------------------- the active memory loop request
+# the servicer's loop block: the entry reads past the 700's 0x38-byte entry (or of MK2-only words) load 0, and the
+# request pair literal is the 700 twin's (0x08bec0a4), not the state word's (0x08bec098)
+u16o = lambda a: struct.unpack_from('<H', out, a - B)[0]
+zero_ok = all(fm.u16(a) & 0xf000 in (0x0000, 0x5000, 0x6000) and u16o(C(a)) & 0xf0ff == 0xe000 and
+              (u16o(C(a)) >> 8) & 0xf == (fm.u16(a) >> 8) & 0xf for a in RB.REQ_ZERO)
+check('active loop entry: %d MK2-only reads load 0 into the same register' % len(RB.REQ_ZERO), zero_ok,
+      str([(hex(a), '%04x' % u16o(C(a))) for a in RB.REQ_ZERO]))
+pair = [u32(out, C(p)) for p in (0x0931343c, 0x09313444, 0x0931344c)]
+twin = [f7.u32(a) for a in (0x08bec098, 0x08bec0a0, 0x08bec0a4)]
+check('active loop request literals = the 700 twin\'s (state, entry, pair)', pair == twin and len(set(pair)) == 3,
+      str([hex(x) for x in pair + twin]))
 diff_out = [i for i in range(min(len(fin), len(out))) if fin[i] != out[i] and not (db - B <= i)]
 print('  info: %d bytes differ from the transplant output below the DSP program' % len(diff_out))
 print('RESULT: %d/%d' % (sum(res), len(res)))

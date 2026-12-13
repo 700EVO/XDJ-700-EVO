@@ -27,12 +27,12 @@ after any stage. Reverse-engineering facts, addresses and the MK2 behaviour it c
 2. **Hold FILTER**: the TRACK FILTER screen, as the MK2's.
    * **BPM KEY page:** tick BPM / KEY / RATING / COLOR and tap a value. BPM or ±% opens the numeric keypad (BPM 40..500,
      taken as typed, the 4th digit replaces the last, backspace; ±% 0..6; CLOSE). KEY opens the key strip (24 keys,
-     MINOR / MAJOR, CLOSE). Tap or drag along the stars (left of the first star: none). Tap colours: each is on or
+     MINOR / MAJOR, CLOSE). Tap or drag along the stars (left of the first star: none). Tap colors: each is on or
      off, several at once. While a BPM or ±% keypad is open the rotary also turns that value; this is an addition, the
      stock NXS2 and MK2 do not do it. Otherwise the rotary and its push do nothing here.
    * **MASTER PLAYER** (tap: on / off, lit orange): BPM and KEY take the master deck's BPM (with its pitch, as a whole
      BPM) and its track's key when it is turned on, when the screen opens and when the filter is turned on.
-   * **-RESET** (held): every condition off, the values back to 130 ±6 %, key C, no stars, no colour.
+   * **-RESET** (held): every condition off, the values back to 130 ±6 %, key C, no stars, no color.
    * **MY TAG page:** the stick's My Tag columns as tabs (the open column's tab toggles its tick, another tab opens that
      column; its tags count only when ticked) and the open column's tags (tap: on / off; the rotary scrolls past 6).
      **CRITERIA AND / OR** sets how the open column's tags combine. **(i)** lists every column's tags in grey and the

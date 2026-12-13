@@ -44,7 +44,7 @@ Handler (BLUE and RGB are twins, only the value differs): not-busy check -> `cur
 "save on exit") -> clears the touch-feedback slots. `FUN_094454f8` writes byte 10 of the live per-player block, sets the device flag,
 posts event 0x1000 to the settings task, which applies the value and **writes DEVSETTING.DAT to the stick** (`FUN_0956f782`).
 Each tap calls the setter and then the writer within the same second; the stick gets a new DEVSETTING.DAT every time
-(BLUE -> data byte 10 = 01, CRC 0xd016; RGB -> 03, CRC 0x0ba6); the overview changes colour immediately. The UI passes the real player
+(BLUE -> data byte 10 = 01, CRC 0xd016; RGB -> 03, CRC 0x0ba6); the overview changes color immediately. The UI passes the real player
 number (r4 = 1); the 700 routine maps "own player" to 0 internally, so passing 0 is equivalent.
 The MK2's writer produces the same file layout as the 700's (0x8c bytes; header strings "PIONEER DJ / XDJ-1000MK2 / 1.45", space padded).
 
@@ -69,5 +69,5 @@ The MK2's writer produces the same file layout as the 700's (0x8c bytes; header 
 2. What the PHASE METER / HOT CUE AUTO LOAD / QUANTIZE handlers store (they are not DEVSETTING byte 10; MYSETTING.DAT / player state).
 3. The 700 twins of `FUN_094f9e3a` / `FUN_094f9eae` (MY SETTINGS LOAD/SAVE posters): none found in the 700 image; the 700 settings
    task does have LINK-request paths (events 0x100/0x4/0x200/0x40, `FUN_08cf8924` etc.).
-4. The 700 side already has: `FUN_08cfac26` (waveform-colour setter, verified end to end), `FUN_08cfaa94` (validity), the settings task and the
+4. The 700 side already has: `FUN_08cfac26` (waveform-color setter, verified end to end), `FUN_08cfaa94` (validity), the settings task and the
    unmodified DEVSETTING reader/writer (`FUN_08de585e` / `FUN_08de5a4e`).

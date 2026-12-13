@@ -1,4 +1,4 @@
-# XDJ-700 colour waveforms: reverse-engineering reference
+# XDJ-700 color waveforms: reverse-engineering reference
 
 This file collects the facts about the stock XDJ-700 v1.15 firmware, the XDJ-1000MK2 1.45 and the CDJ-3000 that the code
 in `src/` relies on. The code and its comments hold the per-stage details. This file holds the background: what the
@@ -13,7 +13,7 @@ Conventions:
 
 ## 1. What the mod does
 
-The 700 shows blue waveforms. The mod adds the MK2's colour waveforms and the CDJ-3000's 3-band waveform.
+The 700 shows blue waveforms. The mod adds the MK2's color waveforms and the CDJ-3000's 3-band waveform.
 
 | WAVEFORM COLOR | Byte 10 of the settings block | Detail / PERFORM data | Overview data |
 |---|---|---|---|
@@ -31,7 +31,7 @@ The mod is built from the stock app in seven stages (`make.sh`):
 3. `build_overview.py`: overview (RGB, BLUE, 3Band).
 4. `build_perform.py`: PERFORM waveform entry, config and finish.
 5. `build_2ex.py`: dead page reservation (section 6.8).
-6. `build_link.py`: colour over LINK, LINK track settings, ANLZ tag cache fix.
+6. `build_link.py`: color over LINK, LINK track settings, ANLZ tag cache fix.
 7. `build_mysettings.py`: BROWSE > MENU > MY SETTINGS > [WAVEFORM COLOR].
 
 ## 2. Analysis tags
@@ -69,7 +69,7 @@ Real data (3027 analysis sets, a test stick and a 3000-track rekordbox export):
 
 ## 3. The stock firmware: what already exists
 
-### 3.1 The 700 already holds the colour tags
+### 3.1 The 700 already holds the color tags
 
 * The 700 has no code that names `PWV5`, `PWV4`, `PWV6` or `PWV7`, and no MK2-style `dbcl_GetSpecifiedAtomInfo`
   (MK2 `FUN_0929626c`).
@@ -83,7 +83,7 @@ Real data (3027 analysis sets, a test stick and a 3000-track rekordbox export):
   waveform request is still the current one, rebuilds it, clears it again and copies it back with `FUN_08d04928`
   (count 4, 0, 4). Only then is the new request installed. A renderer that reads the list on every frame sees an empty
   list in these windows. This is why the renderers cache the data per request (section 5.1).
-* The stock 700 never asks a LINK source for colour data (section 6.1).
+* The stock 700 never asks a LINK source for color data (section 6.1).
 
 ### 3.2 The waveform request
 
@@ -132,7 +132,7 @@ them by structure, not by address.
 
 1. Pick the entry with the largest PWV5 height `h5` (the first one wins).
 2. `height = max(1, h5 * 3 >> 1)`, so 0 to 46 rows of 55.
-3. The colour is the RGB565 value from section 2.
+3. The color is the RGB565 value from section 2.
 4. Rows above the bar get the grey ramp `rgb(k, k, k)` with `k = 55 - row`. Rows flagged 8 and 16 keep the stock orange
    `0xb300` and grey `0x3186`.
 
@@ -140,8 +140,9 @@ The mirror copy, beat grid, needle and cue markers are drawn afterwards by share
 
 **Detail hook (stage 1).** The literal `0x08dc3d94` (detail palette pointer `0x0e736150`, loaded only at `0x08dc3b7e`)
 points at the cave. `0x08dc3b80` becomes `jmp @r4` with the displaced `shll r8` in the delay slot. The stock 55-row loop
-head is `0x08dc3b9a`; its exit is `0x08dc3bfe`. Fallbacks re-execute the displaced instructions and jump back to the
-loop head.
+head is `0x08dc3b9a`; its exit is `0x08dc3bfe`. Fallbacks go to the config's blue column `blue_fast` (far page), which
+draws the stock loop's rows and leaves to the exit. The finish that re-executes the displaced instructions and jumps back
+to the loop head stays in the cave as the reference route (`verify_blue.py`).
 
 **PERFORM (stage 4).** The stock bitmap is 504 x 72 at (116, 64), 50 rows, bottom aligned, no mirroring. The hook is the
 literal `0x08dc2a18` (palette `0x0e735fa8`, loaded at `0x08dc2922`) plus `0x08dc2924` (`shll r7` becomes `jmp @r6`). The
@@ -157,14 +158,14 @@ grid-mode beat lines 71 rows at `0x08dc2b0c` / `0x08dc2b36`, playhead rows 0 to 
   The hook points that literal at `ov_wrap`. `ov_wrap` repaints the bitmap (base and width come from the caller's frame,
   because the stock code holds the bitmap locked) and tail-calls the real flush.
 * The MK2 pipeline: raw PWV4 (1200 x 6 bytes) to `FUN_094ec12c` (9-byte normalised entries), then `FUN_094ebc4a`
-  (decimate 1200 to 600 by picking the larger height, pack `[u16 outer colour][u16 inner colour][u16 heights]`, normalise
+  (decimate 1200 to 600 by picking the larger height, pack `[u16 outer color][u16 inner color][u16 heights]`, normalise
   quiet tracks), then `FUN_095290f2` (500 columns, column `c` uses entry `floor(6c / 5)`, bottom aligned; rows below the
-  inner height get the inner colour, rows below the outer height the outer colour).
+  inner height get the inner color, rows below the outer height the outer color).
 * The conversion block `0x094ebc4a..0x094ec3f0` (`0x7a6` bytes) only calls compiler-runtime helpers that are
   byte-identical in the 700 (memset `0x08e1d954`, memcpy `0x08e1d2e0`, divide `0x08e1c094`) plus malloc / free. It is
   transplanted unchanged to `0x080fd002`. malloc and free are bump-allocator shims over the unused RAM at `0x09400000`.
-  This gives MK2-identical colours.
-* The stock 700 overview colours are the table at `0x08e62684` (`42d3 42d3 42d3 42d3`, then `6d1e 6d1e`: body and peak).
+  This gives MK2-identical colors.
+* The stock 700 overview colors are the table at `0x08e62684` (`42d3 42d3 42d3 42d3`, then `6d1e 6d1e`: body and peak).
   It is a data-ROM copy referenced by RAM address.
 
 ### 3.4 3-band (CDJ-3000 scheme, Ruby MK2)
@@ -183,14 +184,15 @@ The 3-band look comes from the CDJ-3000 and the Ruby-modified XDJ-1000MK2 firmwa
 
 The stock 700 draws the area above the bar black. The MK2 draws a blue gradient. The stage 1, 3 and 4 patches copy it.
 
-* Detail: the palettes are equal (`0x0e736150` is the MK2's `0x13bcad7c`). Rows above the bar get the colour of the RGB
+* Detail: the palettes are equal (`0x0e736150` is the MK2's `0x13bcad7c`). Rows above the bar get the color of the RGB
   packer `FUN_08db6cd4` called with `(0, 55 - row, 110 - 2 * row)`. The 700 calls it with `(0, 0, 0)`. The patch site is
   `0x08dc3bde`.
 * PERFORM: `(0, 50 - row, 100 - 2 * row)`, MK2 `FUN_095320d4` at `0x0953270c`. The patch site is `0x08dc2986`.
-* The packer is integer-only and depends on `k >> 2` only. So both screens look the colour up in the 14-entry table
-  `GRAD14` (`GRAD14[k >> 2] = pack(0, k, 2k)`) instead of calling it. The Tweaks stage MONO rewrites that table (and
-  `BLUE1`, `BLUE2`, three palettes) at run time for another base colour.
-* Overview: the MK2 draws BLUE from the same converted PWV4 table as RGB. It takes the colours from two 8-entry blue
+* The packer is integer-only and depends on `k >> 2` only. So both screens look the color up in the 14-entry table
+  `GRAD14` (`GRAD14[k >> 2] = pack(0, k, 2k)`) instead of calling it. `blue_fast` (both screens' blue column) reads the
+  same table through the detail site's literal. The Tweaks stage MONO rewrites that table (and
+  `BLUE1`, `BLUE2`, three palettes) at run time for another base color.
+* Overview: the MK2 draws BLUE from the same converted PWV4 table as RGB. It takes the colors from two 8-entry blue
   ramps (MK2 literals `0x09529404` outer, `0x09529408` inner), indexed by `(entry byte 4 >> 1) & 7`. `ov_wrap` paints
   those ramps, read from the MK2 app.
 
@@ -205,7 +207,7 @@ The value is byte 10 of the 32-byte settings block in `PIONEER/DEVSETTING.DAT`:
                             [8][9][10][11]
 ```
 
-* `[9]` is the overview type. `[10]` is the colour: 1 BLUE, 3 RGB, 4 3Band. `[13]` is the CDJ-3000's WAVEFORM CURRENT
+* `[9]` is the overview type. `[10]` is the color: 1 BLUE, 3 RGB, 4 3Band. `[13]` is the CDJ-3000's WAVEFORM CURRENT
   POSITION (1 CENTER, 2 LEFT).
 * File layout: `0x8c` bytes, a `0x60` header with three 32-byte strings, a length word, the 32 data bytes, then a
   CRC-16/XMODEM over the data. Byte 10 is at file offset `0x72`. The readers check only the length fields and the CRC.
@@ -216,7 +218,7 @@ The value is byte 10 of the 32-byte settings block in `PIONEER/DEVSETTING.DAT`:
 MK2 chain: the USB mount message `0xb` runs `FUN_094d1e28`, which stores the block per device with `FUN_094fa206(0, 3, buf)`
 (`0x0c7b6f04 + idx * 0x124 + 0xd0`) and copies bytes 8 to 11 into the table at `0x0c7a49d4 + idx * 0x414 + 0x29c`.
 `FUN_09445274(player, slot)` returns that table byte. `FUN_09543a1a` stores `(byte == 3)` in `0x0da64354`, the gate that
-makes the detail loader take the colour data. The overview gets it through `FUN_0954756a` (flags at `0x0e341450`).
+makes the detail loader take the color data. The overview gets it through `FUN_0954756a` (flags at `0x0e341450`).
 
 MK2 setter `FUN_094454f8(player, slot, value)`:
 
@@ -250,18 +252,18 @@ The stock 700 has the identical routines, but nothing calls them:
   `+0x98 == 1` or `+0 == 0` gives `+0x9c`, else `+0`), then `FUN_08cfaa94(player, 3) == 1`, then
   `FUN_08cfac26(player, 3, 1|3|4)`. With a stick it writes nothing itself. The stock task writes the file.
 * Without a stick (the ready check fails) the value goes straight into `DEVSET_COLOR`. It lives in RAM until a stick is
-  mounted and its `DEVSETTING.DAT` is imported over it. This lets the colour be chosen for LINK tracks.
+  mounted and its `DEVSETTING.DAT` is imported over it. This lets the color be chosen for LINK tracks.
 * After the stock call the setter sleeps (`dly_tsk` at `0x08e0335c`, 2 ticks, at most 25 times) until the table byte
-  equals the value. The screen redraws only once after the commit, so the waveforms show the new colour when the menu
+  equals the value. The screen redraws only once after the commit, so the waveforms show the new color when the menu
   closes. It gives up silently. It returns 1 when the stock routine took the value, 0 otherwise.
 * The import (`FUN_08d7aca4` to `FUN_08de585e`) writes the stick's `DEVSETTING` into the live block (`0x0a8d0220+`) and
   the per-device table (`0x0a8be938+`) within the same second. The menu and the renderers follow every import without
   extra code.
 * Only the USB slot (3) is saved. A player with no stick reads BLUE (table byte 0).
-* No player copy: the player keeps no colour of its own. Every boot starts BLUE and the stick decides at mount, as on the
+* No player copy: the player keeps no color of its own. Every boot starts BLUE and the stick decides at mount, as on the
   MK2. The flash settings record is hooked (`wc_pack`, `wc_unpack`) only to keep byte 5 whole (bit 6 is PHASE METER
   STACKED, bit 7 is GATE CUE). The stock packer rewrites byte 6 bits 1 to 3 with the player number, and the stock
-  settings task repacks the record every 313 loop passes and at LINK join and leave. A colour copy would therefore
+  settings task repacks the record every 313 loop passes and at LINK join and leave. A color copy would therefore
   follow the stick with a lag instead of the last pick.
 
 ### 4.4 MY SETTINGS (stage 7)
@@ -272,7 +274,7 @@ The stock popup (BROWSE > MENU > MY SETTINGS):
   `0x63` is an action, `0x463` greyed, `1` a sub-list, `100` an option, `0x5e` the current option.
 * Sub-list state: `ctx + 0x69fc`, `ctx + 0x6a04`, `ctx + 0x6a00`.
 * BACKGROUND COLOR flow: push on its row sets `0x69fc = 1` and re-renders (`FUN_08b93862` runs the builder
-  synchronously: title plus the colour names, current one ticked), then `0x6a04 = 2` and `0x6a00 = row`. The rotary only
+  synchronously: title plus the color names, current one ticked), then `0x6a04 = 2` and `0x6a00 = row`. The rotary only
   moves the widget. Pushing an option applies it, shows message `0x7b` ("Your settings have been saved to USB/SD",
   `FUN_08cfc2a2(0x7b, 5000)`), sets the state to 0 and re-renders, which closes the popup. BACK closes it too.
 * There are three hook points. Each is the only load site of its pool word: `0x08b8afe8` (main list shown), `0x08b91828`
@@ -293,12 +295,12 @@ The rows follow the browsed device: browsing a LINK player's stick reads and wri
 `MYSETTING.DAT` and `DEVSETTING.DAT` use CRC-16/XMODEM over magic to end minus 2. The engine's behaviour in full is in the
 docstring of `ms_engine.py` and in `XDJ700 Tweaks/docs/MYSETTINGS_ENGINE.md`.
 
-### 4.5 The colour of the track on the deck
+### 4.5 The color of the track on the deck
 
 The renderers do not read `DEVSET_COLOR` directly. They read through the pointer `TRKCOLP` (`0x080fc008`):
 
 * For own media `TRKCOLP` points at `DEVSET_COLOR`. A MY SETTINGS pick applies live.
-* For a track loaded over LINK it points at `TRKCOL` (`0x080fc00c`), the colour the source's media sends (section 6.7).
+* For a track loaded over LINK it points at `TRKCOL` (`0x080fc00c`), the color the source's media sends (section 6.7).
 
 The TRK block sits in the detail cave header, so it starts initialised: `TRKCOLP` `+8` (u32), `TRKCOL` `+0xc`, `TRKPHO`
 `+0xd` (0 = own media, 1 CENTER, 2 LEFT), `TRKP` `+0xe` (source player), `TRKS` `+0xf` (source slot: 2 SD, 3 USB, 4
@@ -306,9 +308,9 @@ rekordbox), `LCHG` `+0x10`. The Tweaks PLAYHEAD POSITION code reads `TRKPHO` whi
 
 ## 5. How a renderer decides what to draw
 
-### 5.1 Request-owned colour data
+### 5.1 Request-owned color data
 
-The MK2 builds each waveform request with a private copy of the colour data and a colour flag. The renderers only read
+The MK2 builds each waveform request with a private copy of the color data and a color flag. The renderers only read
 the flag. There is no timer.
 
 The mod does the same:
@@ -318,14 +320,14 @@ The mod does the same:
   for PWV5, `BUF7` for PWV7, `OTAB` / `BTAB6` for the converted overviews). Later calls with the same request draw from
   the copy and never look at the list again. This survives the stock clear-and-rebuild of the list.
 * A new request without usable data is blue at once and stays so for that request. The only exception is a LINK
-  decision taken without colour data: it remembers `MYGEN` and is taken again when `MYGEN` moves (section 6.4).
+  decision taken without color data: it remembers `MYGEN` and is taken again when `MYGEN` moves (section 6.4).
 * One refresh body serves PWV5 and PWV7. It takes a descriptor `{state block, tag, buffer, room}` (`cc_refresh` and
   `band7_refresh` are its two entries). The copy is clamped to the room, and the cached size is what was copied. The draws
   stop there and the stock blue follows.
 * The mode byte is read on every call, so a toggle applies at once and the cache stays valid across toggles.
 * The state blocks are `CC` (`0x080fff00`, PWV5), `CC7` (`0x080fff60`, PWV7), `OVC` (`0x080fff40`, RGB overview) and
   `OVC6` (`0x080fff20`, 3-band overview). Each holds the key, a state (1 = cached) and the cached tag size.
-* The overview additionally keeps a tri-state per request: 0 pending (black), 1 colour (repaint from the table), 2 blue
+* The overview additionally keeps a tri-state per request: 0 pending (black), 1 color (repaint from the table), 2 blue
   (no usable PWV4, settled).
 
 ### 5.2 `findtag`: which tags belong to the request
@@ -341,7 +343,7 @@ in two places:
   A, B, A would otherwise show B's data for A's request.
 
 A LINK track's tags come from MYLIST alone. The stock list still holds the last USB track's tags while a LINK track is
-on the deck. Taking them left the overview black for good, or drew the previous track's colours and cached them.
+on the deck. Taking them left the overview black for good, or drew the previous track's colors and cached them.
 
 ### 5.3 Tag checks (`tagok`)
 
@@ -374,25 +376,25 @@ runs.
 
 `MYGEN` is read before the lookup, so a publish between the lookup and the settle retakes the decision.
 
-## 6. Colour over LINK (stage 6)
+## 6. Color over LINK (stage 6)
 
 ### 6.1 Why LINK is blue, and how the MK2 asks
 
 For a LINK track the stock 700 asks the source's dbserver only for mono data (preview `0x2004`, detail `0x2904`). The MK2
-asks for colour with one request per analysis tag: `0x2c04 (tag, ext)`, answered with `0x4f02` = the tag itself (MK2
+asks for color with one request per analysis tag: `0x2c04 (tag, ext)`, answered with `0x4f02` = the tag itself (MK2
 `FUN_0929626c`; Ruby's firmware calls the same routine with PWV7 / 2EX). The 700 has the serializer and decoder for
 `0x2c04` but no caller. The request does not depend on the player's identity, so a source answers the 700 as soon as it
 asks. For an own-USB track the 700 asks its own dbserver the same way, so one fetch serves LINK and USB.
 
-The MK2's per-load message flow (modelled in `link_flow_model.py`), for a source media set to colour `c`:
+The MK2's per-load message flow (modelled in `link_flow_model.py`), for a source media set to color `c`:
 
-* flag 1, message `0x4b3` (the deck's blue preview with its colour flag): `2004` blue preview, then PWV4
+* flag 1, message `0x4b3` (the deck's blue preview with its color flag): `2004` blue preview, then PWV4
   (`FUN_092cb89e`).
 * flag `0x10`, message `0x3ff` (cues): `2b04`.
-* flag `0x1000` (detail): length unknown means later; 60 minutes or more means no detail; already cached in this colour
+* flag `0x1000` (detail): length unknown means later; 60 minutes or more means no detail; already cached in this color
   means nothing; RGB asks `0x433` for PWV5 (`FUN_092cc320`), and a null answer means "try blue", `0x432`, `2904`.
-* A colour change of the loaded track: the MK2 sets flag 2 plus `0x1000` for the deck key. The detail is asked again when
-  its cache lacks that colour.
+* A color change of the loaded track: the MK2 sets flag 2 plus `0x1000` for the deck key. The detail is asked again when
+  its cache lacks that color.
 * The MK2 waveform task is `FUN_094e8874`, its DB task `FUN_0929c0f8`.
 
 ### 6.2 Request mechanics
@@ -419,10 +421,10 @@ RGB and 3Band.
 
 ### 6.3 Where the hooks sit
 
-**LINK_SEPMSG=1 (default).** The colour comes in separate waveform-task messages, as on the MK2. The detail colour (PWV5,
-or PWV7 for a 3Band source) arrives in its own `0x433` message before the stock blue detail. The overview colour (PWV4,
+**LINK_SEPMSG=1 (default).** The color comes in separate waveform-task messages, as on the MK2. The detail color (PWV5,
+or PWV7 for a 3Band source) arrives in its own `0x433` message before the stock blue detail. The overview color (PWV4,
 plus PWV6 for a 3Band source) arrives inside the deck's `0x4b3` blue-preview request. The deck call passes `0x0ba29f40`
-and the browse preview passes `0x0ba348ec`; the stock `0x4b3` handler never reads the colour flag at `+0x2c`. The MK2
+and the browse preview passes `0x0ba348ec`; the stock `0x4b3` handler never reads the color flag at `+0x2c`. The MK2
 sets it with `mov #1,r6` at the deck call `0x094e89b4`. The cue request `0x3ff` stays stock.
 
 **LINK_SEPMSG=0 (one-list layout).** The entry of the `0x2b04` request wrapper (`FUN_08b75a30`; `r4 = ctx`, `r5` = rekordbox
@@ -442,22 +444,22 @@ short:
   rekordbox id plus key word 0) and a mode.
 * Entries are `{fileoff 0, tag, size, pointer}`, 16 bytes each. Tag slots are fixed, so no tag moves when another is
   missing.
-* `MYGEN` is bumped at every claim and every publish. A renderer that settled on a fallback without colour data
+* `MYGEN` is bumped at every claim and every publish. A renderer that settled on a fallback without color data
   remembers the `MYGEN` it decided under and decides again when it moves.
 * The key is the whole `{id, word 0}`, not the id alone. Ids are per-database numbers. Own USB #7 followed by a LINK #7
-  whose fetch was skipped must not show the USB track's colours.
+  whose fetch was skipped must not show the USB track's colors.
 * Every bail of the stock wrapper (no context, `ctx+8`, id 0, no output pointer, no connection, link not ready)
   publishes an all-zero list, so a LINK overview never stays black until the next load.
 * Each tag is fetched on its own. A failed PWV5 does not skip PWV4, PWV7 or PWV6. Only a failed alloc or send (the link,
   not the tag) ends the fetch.
 * `MYGEN` is also bumped at the fetch start, so a cached LINK reload C, P, C shows black (the MK2's pending blank) and
-  then colour.
+  then color.
 
-### 6.5 A colour change on the loaded track
+### 6.5 A color change on the loaded track
 
 The watcher (`wf_body`, called from `wf_retrig`) fires a new request when WAVEFORM COLOR changes. The rules:
 
-* **F1.** The detail is done only while the D group is claimed for (key, colour) or, published, holds PWV5 or PWV7. A
+* **F1.** The detail is done only while the D group is claimed for (key, color) or, published, holds PWV5 or PWV7. A
   published group with empty entries counts as not done.
 * **F2.** A `0x433` reply with its bits at `+0x2c` equal to 0 (nothing fetched) is settled, so `findtag` answers absent,
   not pending.
@@ -490,7 +492,7 @@ CDJ-3000 do.
 
 **Where the values come from.** Every player sends its media's `DEVSETTING` block in its CDJ status packet (port 50002,
 type `0x0a`): 32 bytes at `0xd0` (USB) and `0xf0` (SD) when the subtype byte at `0x20` is at least 4. The block holds the
-magic `12 34 56 78` at `+0`, the colour at `+10` and the playhead position at `+13`. rekordbox sends it in its `0x47`
+magic `12 34 56 78` at `+0`, the color at `+10` and the playhead position at `+13`. rekordbox sends it in its `0x47`
 reply.
 
 * The XDJ-1000MK2 sends `0x124`-byte packets, subtype 5, with both blocks.
@@ -505,13 +507,13 @@ function: the join right after the MK2-twin 5-word clear at `0x08da1cd2`, before
 
 * It visits players 1 to 4 except this one that are present (device record `+0`), have slot state 2 (`+8`) and no pending
   write (`+0xa0` bit 3), slots 3 then 2, plus the rekordbox players `0x11..0x12` and `0x29..0x2c` slot 4.
-* It copies block bytes 8 to 11 into the device entry `+0xa4..+0xa7` (`0x0a8be6a8 + p * 0x3fc + s * 0xa4`; colour at
+* It copies block bytes 8 to 11 into the device entry `+0xa4..+0xa7` (`0x0a8be6a8 + p * 0x3fc + s * 0xa4`; color at
   `+0xa6`). The MK2's copy is unconditional. Here it needs the block magic: a CDJ-3000's second block or a zeroed region
   leaves the device entry alone.
 * Device entry `+0xa4` (block byte 8) is the media's key notation (stock getter `FUN_08cfa8f0`; 2 selects the other
   key-name table). Copying it is the MK2's behaviour and is kept.
 * For the loaded LINK track's source it sets `TRKCOL` and `TRKPHO` on every pass. `LCHG` counts the MK2's "byte 9 / 10
-  changed" events. The MK2 posts redraw messages there. Here every renderer reads the colour per frame, and the fetch
+  changed" events. The MK2 posts redraw messages there. Here every renderer reads the color per frame, and the fetch
   brings all four tags on every load, so a source that switches RGB to 3Band mid-track shows 3Band at once.
 * It then does the displaced dispatch: target into PR, `r0`, `T` and `r1..r15` as the stock dispatch leaves them.
 
@@ -522,11 +524,11 @@ function: the join right after the MK2-twin 5-word clear at `0x08da1cd2`, before
   sits earlier, at `0x08d8ed4a`, right after `FUN_08cfb526` accepted the descriptor `sp+0 = {player, slot, type, 0}` (copied
   from `0x0ba2bc64` at `0x08d8ed18`). The trampoline is 10 bytes, because `0x08d8ed4a` is 2 mod 4.
 * Own media (player 0 or this player's number by `FUN_08cfa7d8`'s rule): `TRKCOLP = DEVSET_COLOR`, `TRKPHO = 0`.
-* A LINK track: `TRKCOL` is the device entry's colour and `TRKPHO` the block's byte 13, each only with the block magic and
-  a valid value (colour 1, 3 or 4; position 1 or 2). Otherwise BLUE and CENTER (the CDJ-3000's defaults; 3Band is kept
+* A LINK track: `TRKCOL` is the device entry's color and `TRKPHO` the block's byte 13, each only with the block magic and
+  a valid value (color 1, 3 or 4; position 1 or 2). Otherwise BLUE and CENTER (the CDJ-3000's defaults; 3Band is kept
   although the MK2's getter clamps it to BLUE). Then `TRKCOLP = TRKCOL`.
 * The latch is idempotent, so a delayed request latches again. A source player that leaves clears nothing: the loaded
-  track keeps its colour and playhead.
+  track keeps its color and playhead.
 
 **Race.** The sync (task `Tot_SentinelTASK`) and the latch (`Tot_CueWaveGetTASK`) run at the same priority 6 and can
 interleave. The source check and the `TRKPHO` store must not be separated. So:
@@ -572,7 +574,7 @@ Flash caves (padding in the stock image; the Combined build moves some of them t
 
 | Range | Content |
 |---|---|
-| `RGB_BAND3` (stock `0x080f8000`, 8 KB) | `band3` 3-band cave at `+0`; the shared RGB body at `+0x1800` (`rgb_b3fb` at `+4`); the helper block with `tagok` at `+0x1c00`; the `findtag` stub at `+0x1f00` (marker `0xe2ff`); `reqstale` at `+0x1f80` |
+| `RGB_BAND3` (stock `0x080f8000`, 8 KB) | `band3` 3-band cave at `+0` (its 64-entry ramp table, shared with the RGB body), `blue_fast` right behind it; the shared RGB body at `+0x1800` (`rgb_b3fb` at `+4`); the helper block with `tagok` at `+0x1c00`; the `findtag` stub at `+0x1f00` (marker `0xe2ff`); `reqstale` at `+0x1f80` |
 | `RGB_FCAVE` (stock `0x080fa000`, 4 KB) | the dead `.2EX` page (stage 5) |
 | `RGB_MSCAVE` (stock `0x080fb000`, 4 KB) | the MY SETTINGS engine |
 | `0x080fc000..0x080fc300` | detail cave: header (TRK block, `REFRESH_PTR` at `+0x1c`), entry, finish, config, refresh routines, `GRAD14` |
@@ -624,4 +626,4 @@ Free RAM (between the stock image end `0x091bd788` and BSS `0x09600000`; other m
 * `F_WAIT` has no request timeout (stock-class behaviour). A source that answers EXT but stays silent on 2EX can stall the
   fetch.
 * The fetch caps (section 6.2) turn 3Band into RGB, and RGB into blue, past the capped length in a build without LINK_C2.
-* The own colour needs a mounted USB stick to be saved. Without one the pick lives in RAM only.
+* The own color needs a mounted USB stick to be saved. Without one the pick lives in RAM only.

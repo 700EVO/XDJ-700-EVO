@@ -6,7 +6,7 @@ Reverse-engineering notes behind the stage.
 
 * rekordcrate (module `setting`): `WaveformCurrentPosition` is a field of **DevSetting**,
   the 32-byte payload of `PIONEER/DEVSETTING.DAT` (rekordbox preferences, "General" page): payload byte 13, `0x01` CENTER
-  (default), `0x02` LEFT. Payload layout: bytes 0..8 `78 56 34 12 01 00 00 00 01`, 9 overview waveform type, 10 waveform colour,
+  (default), `0x02` LEFT. Payload layout: bytes 0..8 `78 56 34 12 01 00 00 00 01`, 9 overview waveform type, 10 waveform color,
   11 `0x01`, 12 key display format, 13 waveform current position, 14..31 zero. File: 0x68 bytes of header (length 0x60,
   brand / software / version strings of 0x20), length 0x20, the payload at file 0x68 (byte 13 = file **0x75**), CRC16-XMODEM over
   the payload at 0x88, two zero bytes.
@@ -17,14 +17,14 @@ Reverse-engineering notes behind the stage.
 * Mount (message 0xb, `FUN_08d7aca4`) -> reader `FUN_08de585e` -> the whole payload into the live device block `0x0a8d0220`
   (USB slot 3/4, player index 0; byte 13 = `0x0a8d022d`; written at mount by `0x08d9cd5c`), bytes 8..11 also into the
   per-device table `0x0a8be938`. The stock 700 uses only byte 10 (the RGB project) and never looks at byte 13.
-* Save: the waveform-colour setter `FUN_08cfac26` (an MK2 twin nothing calls in stock) = ready check `FUN_08cfaa94(index, slot)`,
+* Save: the waveform-color setter `FUN_08cfac26` (an MK2 twin nothing calls in stock) = ready check `FUN_08cfaa94(index, slot)`,
   value -> live block byte 10 and table flag `|= 8` at `0x0a8be6a8 + slot * 0xa4 + 0xa0` under the lock `FUN_08cfc160` /
   `FUN_08cfc186`, then if the request `0x0ba34c7c` is idle (`+0x3c == 0xff`, `+0 == 0`): `+0x3c` = index, `+0x40` = slot and
   `FUN_08e009ac(*0x0a8bcde8, 0x1000)` wakes the settings task, which runs the apply `FUN_08d9a74c` (compares all 32 bytes with
   its stored copy; any difference = changed) and the writer `FUN_08de5a4e` (whole payload, the stock header strings
   "PIONEER DJ / XDJ-700 / 1.15").
 * So byte 13 needs no new file code: `wp_set` replays that sequence with byte 13 instead of byte 10 (the stock setter itself
-  is not used: it clamps byte 10 to 1..3, which would turn a rekordbox 3Band colour (4) into BLUE). The stock MY SETTINGS SAVE
+  is not used: it clamps byte 10 to 1..3, which would turn a rekordbox 3Band color (4) into BLUE). The stock MY SETTINGS SAVE
   does not write DEVSETTING.DAT.
 
 ## The detail waveform
@@ -43,6 +43,9 @@ Reverse-engineering notes behind the stage.
   (offset `2 * (L - 1)`); everything the stock blocks leave behind (other registers, frame +12, FPSCR) is reproduced. CENTER is
   byte-for-byte the stock result (interpreter, side by side with the stock app); LEFT puts the line at x 240..242 on both
   screens (stock 365..367).
+* Stage 6's cue walk (MK2 markers) puts its `mk_qwd` / `mk_qwp` in the two window blocks' literals: they call `qw_win` with
+  the same registers and stack and keep its first / end column per screen; the stock per-column cue routines are then no
+  longer called (see `markers_FINDINGS.md`, "The cue walk").
 * Other 250 / 500 patterns in the app are unrelated: `FUN_08c29afe` (memory allocator) and `FUN_08d550d8` (LED blink timer).
 
 ## The option

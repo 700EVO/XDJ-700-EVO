@@ -14,9 +14,9 @@ CC = 'cc'                                       # the host C compiler (no env kn
 
 HOST_FW = {'OWN_NUM': 0x0, 'STATUS': 0x100, 'PRESENT': 0x1000, 'PMS': 0x3000, 'BIB': 0x3100, 'DETAIL': 0x3200,
            'WS': 0x3300, 'REGION_VAR': 0x3304, 'MODE_VAR': 0x3308, 'MAIN_SCREEN_VAR': 0x330c, 'LAST_A': 0x3310,
-           'DBCTX': 0x3314, 'MBX': 0x3318, 'SLOT_A': 0x3400, 'CDST': 0x3500, 'IMGDIR': 0x10000}
+           'DBCTX': 0x3314, 'MBX': 0x3318, 'SEL_A': 0x331c, 'SLOT_A': 0x3400, 'CDST': 0x3500, 'IMGDIR': 0x10000}
 HOST_NUM = {'STATUS_SZ': 0x11c, 'PRESENT_SZ': 0x3fc, 'PMS_VALID': 0xa5, 'MAGIC': 0x444b5453, 'NODE': 56, 'REG_ST': 0x2a,
-            'REG_L': 0x27, 'REG_R': 0x28, 'FIRST_A': 0x47f, 'TX0': 168, 'TX1': 564, 'TY0': 111, 'TY1': 164,
+            'REG_L': 0x27, 'REG_R': 0x28, 'FIRST_A': 0x47f, 'N_A': 8, 'TX0': 168, 'TX1': 564, 'TY0': 111, 'TY1': 164,
             'PH_CENTER': 268, 'PH_LEFT': 134, 'CD_OFF': 0xa4}
 FUNCS = ['GETTIM', 'F_FREE', 'KPACK', 'KID', 'CSTATE', 'SLOTMAP', 'CONN28', 'CONNGET', 'CREL', 'POST', 'SETIMAGE',
          'GETNODE', 'WGRID', 'WWAVE', 'PM_SET']
@@ -53,9 +53,11 @@ MUTANTS = [
     ('#define FADE_N  36', '#define FADE_N  12', 'fade length'),
     ('return i >= FADE_N ? 256 : udiv(i * 256, FADE_N);', 'return 256;', 'no fade'),
     ('return i >= FADE_N ? 256 : udiv(i * 256, FADE_N);', 'return i >= FADE_N ? 256 : udiv((i + 1) * 256, FADE_N + 1);', 'fade: outermost column not black'),
-    ('            px[y * SLOT_W + lx0 + x] = shade(px[y * SLOT_W + lx0 + x], f);\n', '', 'no fade at the lanes\' left end'),
-    ('            px[y * SLOT_W + lx1 - 1 - x] = shade(px[y * SLOT_W + lx1 - 1 - x], f);\n', '', 'no fade at the lanes\' right end'),
-    ('if (v != KEY)', 'if (1)', 'blit: the transparent colour drawn'),
+    ('int e = x - lx0 < lx1 - 1 - x ? x - lx0 : lx1 - 1 - x;', 'int e = x - lx0;', 'no fade at the lanes\' right end'),
+    ('int e = x - lx0 < lx1 - 1 - x ? x - lx0 : lx1 - 1 - x;', 'int e = lx1 - 1 - x;', 'no fade at the lanes\' left end'),
+    ('            if (fc[x] < 256)\n                c = shade(c, fc[x]);\n', '', 'draw_lane: the waveform not faded'),
+    ('            q[x] = 0;', '            q[x] = 0x00010001;', 'draw_band: the clear not black'),
+    ('            if (s[c] != KEY)', '            if (1)', 'blit: the transparent colour drawn'),
     ('    d[3] = v <= 16;', '    d[3] = v < 16;', 'cd_digits: red from 16 beats'),
     ('    if (v && !(v & 3)) {', '    if (0) {', 'cd_digits: a whole bar as .0'),
     ('blit(px, x + 27, y, IDOT[set], 0, 0, 0, 0);', 'blit(px, x + 26, y, IDOT[set], 0, 0, 0, 0);', 'readout: the dot column'),
@@ -70,7 +72,7 @@ MUTANTS = [
     ('u32 mspc = (u32)(((u64)mspc_n * ratio[list[i]]) >> 16);', 'u32 mspc = mspc_n;', 'draw_band: pitch ratio ignored'),
     ('u16 c = grid_bib(L, i) == 1 ? RED : TICK;', 'u16 c = TICK;', 'draw_lane: bar starts'),
     ('px[y1 * SLOT_W + col] = c;', 'px[(y1 + 1) * SLOT_W + col] = c;', 'draw_lane: bottom tick row'),
-    ('for (x = x0; x < x1; x++)\n        px[y * SLOT_W + x] = c;', 'for (x = 0; x < SLOT_W; x++)\n        px[y * SLOT_W + x] = c;',
+    ('for (x = x0; x < x1; x++)\n        px[y * SLOT_W + x] = fc[x]', 'for (x = 0; x < SLOT_W; x++)\n        px[y * SLOT_W + x] = fc[x]',
      'hline over the arrows'),
     ('int want = p != own && present(p) && (key0 & 0xff0000) == 0x010000 && id != 0;',
      'int want = p != own && present(p) && id != 0;', 'fetch_step: non-rekordbox deck fetched'),
@@ -82,8 +84,8 @@ MUTANTS = [
     ('(L->state != L_FAIL || (s32)(ST.frames - L->retry) < 0 || L->tries >= RETRIES))', '(1))', 'fetch_step: a failed fetch asked again at once'),
     ('L->tries = L->state == L_FAIL && L->key0 == key0 && L->id == id ? L->tries + 1 : 0;', 'L->tries = 0;', 'fetch_step: retries unbounded'),
     ('if (c != RED && bars)', 'if (0)', 'draw_lane: beat ticks at every zoom'),
-    ('mspc_n >= BARS_ONLY);', 'mspc_n >= 6000);', 'draw_band: bars-only threshold at zoom 2'),
-    ('mspc_n >= BARS_ONLY);', 'mspc >= BARS_ONLY);', 'draw_band: bars-only by the lane\'s scale'),
+    ('mspc_n >= BARS_ONLY, fc);', 'mspc_n >= 6000, fc);', 'draw_band: bars-only threshold at zoom 2'),
+    ('mspc_n >= BARS_ONLY, fc);', 'mspc >= BARS_ONLY, fc);', 'draw_band: bars-only by the lane\'s scale'),
     ('return R8(FW_PMS) <= 2 ? R8(FW_PMS) : 0;', 'return R8(FW_PMS) <= 3 ? R8(FW_PMS) : 0;', 'pm_type range'),
 ]
 

@@ -448,7 +448,7 @@ _f = ks_art.MK2Font(mk2)
 
 def title_ink_x1(s):
     """the last inked column of s drawn from KEY_PEN_X: the MK2 font's own glyphs (ASCII '-' its hyphen, not the row's
-    '+' bar), the pen advancing by each glyph's width (the T5-11 capture: "Dbm" inked 689..731 from pen 688)"""
+    '+' bar), the pen advancing by each glyph's width (a capture: "Dbm" inked 689..731 from pen 688)"""
     x = KEY_PEN_X
     for k_, ch in enumerate(s):
         w_, off_ = struct.unpack_from('<II', _f.tab, 8 * ord(ch))

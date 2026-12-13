@@ -55,9 +55,10 @@ written by nobody, so they keep the buffer's old content.
 | 5 | 0 | stock | `SET+0x78` | v & 1 | 0 |
 | 5 | 1 | stock | `SET+0x7c` | v & 1 | 0 |
 | 5 | 2 | stock | `SET+0x18` == 8 | 1 if v == 8 | 1 |
-| 5 | **3..5** | **s11 Tweaks QUANTIZE BEAT VALUE** (`build_qbv.py` qb_pack / qb_unpack) | word `QV` 0x091e4000 (0..3) | v & 7; the reader turns 4..7 into 0 (1 Beat) | 0 |
+| 5 | **3..4** | **s11 Tweaks QUANTIZE BEAT VALUE** (`build_qbv.py` qb_pack / qb_unpack; clear mask 0xe7) | word `QV` 0x091e4000 (0..3) | v & 3 | 0 |
+| 5 | **5** | **bp19 Tweaks BPM WITH TWO DECIMALS** (`build_bpm2.py` bp_pack / bp_unpack, the head of the record chain; set by a tap on the info bar's BPM box) | word `VAR_BP` (bp19's syms `bp.VAR_BP`, 0 OFF / 1 ON; also read by s15j FINE TEMPO: ON = the fine tempo steps, OFF = the stock steps) | v << 5 (the packer takes bit 0); old flash and the ROM default (byte 5 = 0x04) read 0 = OFF (the stock bottom half) | 0 |
 | 5 | **6** | **s10 Tweaks PHASE METER TYPE: STACKED** (`build_phasemeter.py` pm_pack / pm_unpack, see byte 7 bit 2); wc_pack leaves the bit alone | `PMS` +0 = 2 | 1 = STACKED (only when +1 is valid; pm_pack clears it otherwise). Read only with byte 7 bit 2 = 0 (TYPE 2 wins) | 0 |
-| 5 | **7** | **s15i Tweaks GATE CUE** (`build_gate.py` gt_pack / gt_unpack, the head of the record chain; the UTILITY row GATE CUE = the PERFORM GATE button of Beat Jump s03b). WAVEFORM COLOR owns no record bit (section 8: no player copy; s05 `build_toggle.py` wc_pack's keep mask is 0xff, and PLAYER_COPY = True is refused by build_toggle.py) | word `VAR_GATE` (s03b's, 0 OFF / 1 ON) | v << 7; old flash and the ROM default (byte 5 = 0x04) read 0 = OFF | 0 |
+| 5 | **7** | **s15i Tweaks GATE CUE** (`build_gate.py` gt_pack / gt_unpack, behind bp19's bp_pack / bp_unpack; the UTILITY row GATE CUE = the PERFORM GATE button of Beat Jump s03b). WAVEFORM COLOR owns no record bit (section 8: no player copy; s05 `build_toggle.py` wc_pack's keep mask is 0xff, and PLAYER_COPY = True is refused by build_toggle.py) | word `VAR_GATE` (s03b's, 0 OFF / 1 ON) | v << 7; old flash and the ROM default (byte 5 = 0x04) read 0 = OFF | 0 |
 | 6 | **0** | **stock boot loader's erase flag** (`FUN_08c5be40`: 1 = erase the sector + the ROM default record, section 1); written **0** by s15h's mn_pack (MONO owns it, always 0) | - | **always 0** | 0 |
 | 6 | 1..3 | stock | `SET+0xa0` = the player number in use (getter `FUN_08cf9548`, setter `FUN_08cf953c`; the LINK-up code `0x08d7bc40` sets it, and `FUN_08cfaa94` / `FUN_08cfac26` / wc_set read it as the player number when `SET+0x9c` == 1 or `SET+0x04` == 0) | v & 7 | 1 |
 | 6 | **4..6** | **s15h Tweaks MONO WAVEFORM COLOR** (`build_mono.py` mn_pack / mn_unpack), together with byte 7 bit 3. **Also the stock boot loader's format version v**: 0 / 1 = migrate (bytes 4..5 rewritten), >= 2 = kept (section 1) | byte `MC` (code K: 1 PINK, 2 RED, 3 ORANGE, 4 YELLOW, 5 GREEN, 6 AQUA, 7 BLUE (DEFAULT), 8 PURPLE, 9 USB BACKGROUND; the UTILITY row index + 1) | v = bits 4..6, e = byte 7 bit 3: BLUE (DEFAULT) 2 / 0, PINK 4 / 0, USB BACKGROUND 5 / 0, ORANGE 6 / 0, RED 7 / 0, YELLOW 2 / 1, GREEN 3 / 1, AQUA 4 / 1, PURPLE 5 / 1. **v is always 2..7.** Every other (v, e) reads BLUE (DEFAULT): the ROM default 0x22, a reset (r5 = 0), a stale bit 4 left by earlier builds (0x32, e = 0), v 0..1 (never reach the hook: the loader migrates them to 2). The packer takes K & 15 (an invalid K packs as BLUE (DEFAULT) = v 2, e 0). Section 9 | v 2 (0x20 of 0x22): BLUE (DEFAULT) |
@@ -72,7 +73,8 @@ written by nobody, so they keep the buffer's old content.
 **Free bits: none.** Byte 6 bit 0 and bits 4..6 are not free: the settings task's **boot loader** `FUN_08c5be40`
 (section 1) tests them before any unpacker runs - bit 0 = 1 erases the sector and loads the ROM default record, bits 4..6
 < 2 migrate the record (section 9). MONO WAVEFORM COLOR therefore keeps bit 0 = 0 and bits 4..6 = 2..7 and takes byte 7
-bit 3 as its 4th bit. A new player-flash field has no bit left (byte 5 bits 6 and 7 are PHASE METER STACKED and GATE CUE),
+bit 3 as its 4th bit. A new player-flash field has no bit left (byte 5 bit 5 is BPM WITH TWO DECIMALS, bits 6 and 7 are
+PHASE METER STACKED and GATE CUE),
 and **any field must keep the loader's rule** (`check_settings.py` [8] runs the real loader on every packed record).
 
 ## 3. The hook chains (full build)
@@ -81,12 +83,14 @@ Each mod stage put its hook in front of the previous head by rewriting the liter
 `REC_UNPACK + 8`. The first stage (stage 1) patched the entry itself and replays the displaced stock prologue.
 
 ```
-(s15h's mn_pack / mn_unpack sit in front of bk_pack / bk_unpack; their addresses are in
- build/stages/s15h_mono.bin.syms.json labels. mn_pack writes byte 6 bits 0 / 4..6 and byte 7 bit 3; wp_pack writes nothing)
-pack   REC_PACK 0x08d69b92 -> [mn_pack (s15h)] -> bk_pack 0x091e6100 (s13) -> wp_pack 0x091e50e4 (s12) -> qb_pack 0x091e42ec (s11)
+(bp19's bp_pack / bp_unpack sit in front of s15i's gt_pack / gt_unpack, which sit in front of s15h's mn_pack / mn_unpack;
+ their addresses are in build/stages/bp19_bpm2.bin.syms.json (bp.labels), s15i_gate.bin.syms.json and
+ s15h_mono.bin.syms.json labels. bp_pack writes byte 5 bit 5, gt_pack byte 5 bit 7, mn_pack byte 6 bits 0 / 4..6 and
+ byte 7 bit 3; wp_pack writes nothing)
+pack   REC_PACK 0x08d69b92 -> [bp_pack (bp19)] -> [gt_pack (s15i)] -> [mn_pack (s15h)] -> bk_pack 0x091e6100 (s13) -> wp_pack 0x091e50e4 (s12) -> qb_pack 0x091e42ec (s11)
        -> pm_pack 0x080f9a00 (s10) -> wc_pack 0x080fc3bc (s05) -> rg_pack 0x091da004 (s03b) -> w_pack 0x080f8fe0 (s01:
        pushes r10..r14 = the displaced prologue) -> stock body 0x08d69b9c
-unpack REC_UNPACK 0x08d6a230 -> [mn_unpack (s15h)] -> bk_unpack 0x091e613c -> wp_unpack 0x091e5122 -> qb_unpack 0x091e4328 -> pm_unpack 0x080f9a44
+unpack REC_UNPACK 0x08d6a230 -> [bp_unpack] -> [gt_unpack] -> [mn_unpack (s15h)] -> bk_unpack 0x091e613c -> wp_unpack 0x091e5122 -> qb_unpack 0x091e4328 -> pm_unpack 0x080f9a44
        -> wc_unpack 0x080fc404 -> rg_unpack 0x091da04a -> w_unpack 0x080f9034 (pushes r13, r14, pr; tst r5; mov r4,r13)
        -> stock body 0x08d6a23c (r5 != 0) / 0x08d6a24a (r5 == 0)
 ```
@@ -104,24 +108,24 @@ Rules every hook follows today, and a new one must follow too (`check_settings.p
 * a new hook is written into the stage symbols (`labels.<x>_pack`, `chain.pack` = the head it continues at), and an
   `Owner` is added to `check_settings.py`.
 
-## 4. Byte 6 bits 1..3 are the stock player number: the waveform colour is not stored there
+## 4. Byte 6 bits 1..3 are the stock player number: the waveform color is not stored there
 
 The stock packer body writes byte 6 bits 1..3 at `0x08d69ee6..0x08d69efc`:
 `and #241` / `or (FUN_08cf9548() & 7) << 1`, with the store in the delay slot of the memset jsr. The reader takes the
 same bits at `0x08d6a33e` and passes them to `FUN_08cf953c`. A mod field in those bits has two owners, and because the
-stock body runs after every hook the player number wins. A waveform colour code in bits 3..4 lost bit 3 that way:
+stock body runs after every hook the player number wins. A waveform color code in bits 3..4 lost bit 3 that way:
 
-| colour set | player 1..3 (`SET+0xa0` bit 2 = 0) | player 4 |
+| color set | player 1..3 (`SET+0xa0` bit 2 = 0) | player 4 |
 |---|---|---|
 | BLUE | BLUE | **RGB** |
 | RGB | **BLUE** | RGB |
 | 3Band | 3Band | **code 3, read back as BLUE** |
 
 The stock side is never harmed: its bits are written last, and the reader gives the stock field back exactly. The
-damage would be limited to the player's own flash copy of the colour, which is only used at power-up **without** a stick (a
+damage would be limited to the player's own flash copy of the color, which is only used at power-up **without** a stick (a
 mounted stick imports DEVSETTING.DAT byte 10 over it).
 
-If a build keeps a player copy of the colour (`PLAYER_COPY = True` in `build_toggle.py`, research only; Combined refuses
+If a build keeps a player copy of the color (`PLAYER_COPY = True` in `build_toggle.py`, research only; Combined refuses
 it, section 8), the code lives in **byte 5 bits 6..7**: `wc_pack` does `mov.b @(5,r2),r0` / `and #0x3f` / code << 6 /
 `mov.b r0,@(5,r2)`, `wc_unpack` does `mov.b @(5,r4),r0` and `>> 6`, then `& 3`. These bits are 0 in the ROM default
 record (= BLUE), no stock code reads or writes them, and on the MK2 they hold AUTO LOAD, which does not matter because
@@ -143,7 +147,7 @@ The MK2 keeps PHASE METER out of the record, in the settings task's flag word (`
 0x0c36af84).
 
 The 700 build differs on purpose: AUTO LOAD sits in byte 7 bits 0..1, with 0 = rekordbox so that a stock record reads the
-MK2 default, and PHASE METER in byte 7 bit 2. Neither matters, because the record never leaves the player. The colour's
+MK2 default, and PHASE METER in byte 7 bit 2. Neither matters, because the record never leaves the player. The color's
 place when a player copy is kept, byte 5 bits 6..7 (section 4), is the MK2's AUTO LOAD place, which is equally harmless.
 
 ## 6. Smaller notes
@@ -151,7 +155,10 @@ place when a player copy is kept, byte 5 bits 6..7 (section 4), is the MK2's AUT
 * `w_pack` ORs `AUTOLD` into byte 7 without masking. Every writer must keep it at 0..2 (the UTILITY row, the Shortcut
   tile, w_unpack and the MY SETTINGS LOAD / DUPLICATION receive apply, stage 11 mf_get, which takes only the codes
   0x80..0x82 do), or the extra bits land on PHASE METER / MONO.
-* `qb_pack` stores `QV & 7`, but only 0..3 are valid. The reader maps 4..7 to 0.
+* `qb_pack` stores `QV & 3` in bits 3..4 (clear mask 0xe7); bit 5 is bp19's.
+* Going back to an app without bp19 (BPM WITH TWO DECIMALS): its QUANTIZE BEAT VALUE reader takes bits 3..5, so a
+  record stored with BPM WITH TWO DECIMALS ON reads 4..7, which that reader maps to 1 Beat; its packer then clears
+  bit 5. Both settings are lost once (QUANTIZE BEAT VALUE back to 1 Beat, the BPM bit gone), nothing else.
 * An invalid `PMS` (+1 != 0xa5) packs as TYPE 1.
 * `pm_frombody` / `qb_frombody` do not run the packer: their stock callers (0x08d98006 / 0x08d98434 / 0x08d9e2b6) pack
   right after, so only the caller packs, once per LOAD / receive (verify_dup runs the three callers).
@@ -168,8 +175,8 @@ section 8 fails, without it section 8 passes.
 
 Who packs the record:
 * every setting's pick (UTILITY, MY SETTINGS, the Shortcut tiles; the Shortcut Screen's WAVEFORM COLOR tiles go through
-  wc_set, so every colour pick packs the record);
-* after a stick mounts, a stock pack stores the stick's imported colour (caller not traced), so a flash copy would follow
+  wc_set, so every color pick packs the record);
+* after a stick mounts, a stock pack stores the stick's imported color (caller not traced), so a flash copy would follow
   the last mounted stick;
 * the settings flash task every 313 passes of its loop (0x08c5f0bc, counter 0x0a4fd29c): every 5.0 s in the emulator
   (pr 0x08c5f0da), no flash write while the record is unchanged - so a stale flash copy is repaired within seconds.
@@ -177,7 +184,7 @@ Who packs the record:
 ## 8. No player copy of WAVEFORM COLOR / PLAYHEAD POSITION
 
 The player keeps neither value of its own. Every boot starts **BLUE + CENTER**; a mounted stick's DEVSETTING.DAT (byte 10
-colour, byte 13 playhead) still sets both at mount, and a pick still writes them to the stick - the MK2's behaviour (it
+color, byte 13 playhead) still sets both at mount, and a pick still writes them to the stick - the MK2's behaviour (it
 has no player copy; the stock MK2 decides blue / RGB). Reason: a player copy is repacked by the stock settings task every
 313 loop passes (5 s in the emulator, section 7) and at LINK join / leave, so it would follow the last mounted stick with
 a lag instead of the last pick on the player.
@@ -202,7 +209,7 @@ is lost on a wipe. What a field must know:
 
 * MONO WAVEFORM COLOR stores its code with v = bits 4..6 always 2..7, bit 0 always 0, and byte 7 bit 3 as the 4th bit
   (table in section 2). BLUE (DEFAULT), PINK, ORANGE and USB BACKGROUND keep the plain byte 6 values (e = 0).
-* Pitfall: an encoding that sets bit 0 or leaves v < 2 for some colour wipes (RED, YELLOW, AQUA, PURPLE with the
+* Pitfall: an encoding that sets bit 0 or leaves v < 2 for some color wipes (RED, YELLOW, AQUA, PURPLE with the
   encoding x = K XOR 7 in bits 0 / 4 / 5 / 6) or migrates (GREEN) the record at the next boot - the player then loses MONO,
   brake length, HOT CUE COLOR, AUTO LOAD, PHASE METER, QUANTIZE BEAT VALUE, the BEAT JUMP page and the stock fields of
   bytes 0..5. The emulator hides it (it re-formats the sector at every boot), and a pack -> unpack test never runs the

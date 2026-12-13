@@ -6,6 +6,10 @@ The page looks like a deck: a player screen with a moving 3-band waveform (drawn
 audio, no external files), file slots with status LEDs, a Build and a Download button. Only the glue at the end of the
 page talks to WB.build; the core and the payload are unchanged by the look."""
 import base64, os, sys
+# the PDF user manual: GitHub redirects /releases/latest/download/<name> to that asset of the newest release, so every
+# release must carry the manual under exactly this file name (the link needs internet; the page itself stays offline)
+MANUAL_URL = 'https://github.com/700EVO/XDJ-700-EVO/releases/latest/download/XDJ-700_2.0_EVO_Firmware_User_Manual.pdf'
+VERSION = '1.0.2'   # the release this page builds: title bar 'Ver ...', the manual button and the footer
 HERE = os.path.dirname(os.path.abspath(__file__))
 core = open(os.path.join(HERE, 'wb_core.js')).read()
 unzip = open(os.path.join(HERE, 'unzip.js')).read()   # takes the .UPD out of the official .zip
@@ -14,14 +18,14 @@ assert '</script' not in core
 # the feature showcase at the top: a list of the features (the summary) + one panel per feature with a cutout of the
 # release screenshots (web/feat/*.webp from make_feat.py, inlined as data: URLs - the page stays one offline file) and details
 FEATURES = [
-    ('hotcues', '8 instant hot cues', 'A&ndash;H on 2 banks, preloaded on the DSP, colours, gated cues', [
-        'Hot cues A&ndash;H on 2 banks of 4 pads, with the XDJ-1000MK2 workflow: one DELETE/CALL button (long press to delete)',
+    ('hotcues', '8 instant hot cues', 'A&ndash;H on 2 banks, preloaded on the DSP, colors, gated cues', [
+        'Hot cues A&ndash;H on 2 banks of 4 pads, with the XDJ-1000MK2 workflow: one DELETE/CALL button (tap for DELETE, hold for CALL)',
         'All 8 hot cues preloaded on the DSP, for instant jumps',
-        'rekordbox hot cue colours on the pads and waveforms, MK2-style hot cue flags on the overview waveform',
+        'rekordbox hot cue colors on the pads and waveforms, MK2-style hot cue flags on the overview waveform',
         'GATE CUE: a gated hot cue plays only while you hold its pad']),
-    ('waveforms', 'Waveform colours', 'MONO, RGB and 3Band, playhead LEFT or CENTER', [
-        'The three waveform colour modes of the XDJ-1000MK2 and the CDJ-3000',
-        'MONO in a colour of your choice, or the background colour of the USB stick',
+    ('waveforms', 'Waveform colors', 'MONO, RGB and 3Band, playhead LEFT or CENTER', [
+        'The three waveform color modes of the XDJ-1000MK2 and the CDJ-3000',
+        'MONO in a color of your choice, or the background color of the USB stick',
         'Playhead position LEFT or CENTER',
         'Loaded from the rekordbox USB stick (DEVSETTING.DAT) and over PRO DJ LINK']),
     ('beatjump', 'Beat Jump', '1-beat arrows, 1&ndash;32 beat pads in PERFORM', [
@@ -32,23 +36,24 @@ FEATURES = [
         'Works independently of MASTER TEMPO; hold MASTER TEMPO to open Key Shift directly',
         'The title bar of the main playback screen shows the current key, including the shift']),
     ('filter', 'TRACK FILTER', 'filter edit and MY TAG screens, FILTER button', [
-        'The TRACK FILTER edit screen: BPM, KEY, rating and colour',
+        'The TRACK FILTER edit screen: BPM, KEY, rating and color',
         'The MY TAG screen: filter on your rekordbox My Tags',
         'A FILTER button in the top menu bar: short press to switch the filter on or off, long press to edit it']),
     ('shortcut', 'SHORTCUT screen', 'quick settings on a long press of the rekordbox button', [
         'Long press the rekordbox source button to open it',
         'PHASE METER type, HOT CUE AUTO LOAD and the QUANTIZE beat value',
-        'MY SETTINGS load / save, waveform colour and playhead position',
+        'MY SETTINGS load / save, waveform color and playhead position',
         'TRACK, PLAYLIST, SEARCH and MATCHING one tap away']),
     ('flac', 'FLAC playback', 'decoded by the main CPU, played as 16&#8209;bit audio', [
         'FLAC files are decoded by the main CPU and fed to the DSP as a regular 16-bit stream (24-bit files are dithered to 16 bit)',
         'Audio has the highest priority; the extra load can make the screen&rsquo;s frame rate dip a little',
         'ALAC is not supported']),
-    ('tweaks', 'Tweaks', 'MATCHING, instant doubles, MK2 font, 30 fps and more', [
+    ('tweaks', 'Tweaks', 'Two-decimal BPM, MATCHING, MK2 font and more', [
+        'BPM with two decimals (tap the BPM box), with finer tempo fader steps while it is on',
         'PHASE METER TYPE 2 and the QUANTIZE beat value (1/8, 1/4, 1/2 or 1 beat)',
         'Needle countdown on the overview waveform, adjustable vinyl brake length',
         'Instant doubles (long press SYNC) and a MATCHING browse category',
-        'The XDJ-1000MK2&rsquo;s anti-aliased font throughout and a 30 fps screen']),
+        'The XDJ-1000MK2&rsquo;s anti-aliased font throughout and screen refresh rate raised to 30 fps']),
 ]
 
 
@@ -149,8 +154,29 @@ footer{margin-top:2.5em;color:#5d6470;font-size:.85em}
 .card{display:block;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:14px 16px;color:var(--txt);text-decoration:none}
 .card:hover{border-color:#4a505b;background:#1c1f25}.card b{font-size:1.05em}.card .u{display:block;color:#7fb2ff;font:13px ui-monospace,Menlo,monospace;margin:.15em 0 .5em}
 .card ul{margin:0;padding-left:1.1em;color:#b9bec7;font-size:.93em}.card li{margin:.15em 0}.card p{margin:0;color:#b9bec7;font-size:.93em}
-.log{margin:0}.log dt{font-weight:600;margin-top:.7em}.log dt:first-child{margin-top:0}.log dt span{color:var(--dim);font-weight:400;font-size:.9em;margin-left:.6em}
+/* changelog: one expandable section (closed by default); inside, a fixed-height box with its own scrollbar */
+.clog{margin:2em 0 0}
+.clog>summary{display:flex;align-items:center;gap:.55em;width:fit-content;list-style:none;cursor:pointer;padding:.15em .4em .15em .2em;border-radius:6px}
+.clog>summary::-webkit-details-marker{display:none}
+.clog>summary::before{content:'';flex:none;width:0;height:0;border-left:.42em solid var(--cue);border-top:.3em solid transparent;
+ border-bottom:.3em solid transparent;transition:transform .15s}
+.clog[open]>summary::before{transform:rotate(90deg)}
+.clog>summary h2{margin:0}.clog>summary:hover h2{color:var(--txt)}
+.clog>summary:focus-visible{outline:2px solid #7fb2ff;outline-offset:2px}
+.log{height:25em;overflow-y:auto;overscroll-behavior:contain;margin-top:.6em;background:var(--panel);border:1px solid var(--edge);
+ border-radius:10px;padding:.7em 1em;scrollbar-width:thin;scrollbar-color:#3d424c transparent}
+.log:focus-visible{outline:2px solid #7fb2ff;outline-offset:2px}
+.log::-webkit-scrollbar{width:10px}.log::-webkit-scrollbar-track{background:transparent}
+.log::-webkit-scrollbar-thumb{background:#3d424c;border-radius:5px;border:2px solid var(--panel)}
+.log dl{margin:0}.log dt{font-weight:600;margin-top:.9em;padding-top:.6em;border-top:1px solid var(--edge)}
+.log dt:first-child{margin-top:0;padding-top:0;border-top:0}
+.log dt span{color:var(--dim);font-weight:400;font-size:.9em;margin-left:.6em}
 .log dd{margin:.2em 0 0;color:#b9bec7;font-size:.93em}
+.log ul{margin:.15em 0 0;padding-left:1.25em}.log li{margin:.12em 0}.log li::marker{color:var(--dim)}
+.log .grp{margin:.45em 0 0;color:var(--txt);font-weight:600}.log .grp:first-child{margin-top:.2em}
+/* the manual: a plain link in the deck's button row, always enabled, set apart from the Build -> Download pair */
+.btn.man{margin-left:auto}.man .pdf{margin-right:.6em;padding:.3em .4em;border-radius:4px;background:var(--cue);color:#111;font:800 11px/1 -apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.06em}
+.pill:focus-visible,.card:focus-visible{outline:2px solid #7fb2ff;outline-offset:2px}
 .card.sup{border-color:#5a2a35}.card.sup:hover{border-color:#ff5a7a}.card.sup b::before{content:'\2665  ';color:#ff5a7a}
 @media (max-width:640px){.slots,.cards{grid-template-columns:1fr}.btn{flex:1}}
 </style></head><body>
@@ -167,7 +193,7 @@ and the <a href="https://support.alphatheta.com/en-US/articles/4404821857945?pro
 
 <div class="deck">
  <div class="screen" aria-hidden="true">
-  <div class="tbar"><span class="pn">1</span><span class="tt">XDJ-700 2.0 EVO Firmware<small>Ver 1.0.1</small></span>
+  <div class="tbar"><span class="pn">1</span><span class="tt">XDJ-700 2.0 EVO Firmware<small>Ver @@VERSION@@</small></span>
    <span class="key">8A</span><span class="bpm" id="bpm">128.00<small>BPM</small></span></div>
   <canvas id="wave"></canvas>
   <canvas id="ovw"></canvas>
@@ -182,6 +208,7 @@ and the <a href="https://support.alphatheta.com/en-US/articles/4404821857945?pro
    <div class="tp">
     <button id="go" class="btn build" type="button">Build</button>
     <a id="save" class="btn save off" role="button" aria-disabled="true">Download XDJ700M.UPD</a>
+    <a id="manual" class="btn man" href="@@MANUAL@@" target="_blank" rel="noopener"><span class="pdf">PDF</span>v@@VERSION@@ User Manual (PDF)</a>
    </div>
    <div id="log"></div>
    <p id="dl"></p>
@@ -205,7 +232,7 @@ only when the result has the expected checksum (sha256 <code>@@UPDSHORT@@&hellip
  <a class="card" href="https://github.com/700EVO/XDJ-700-EVO" target="_blank" rel="noopener"><b>Source code on GitHub</b>
   <span class="u">github.com/700EVO/XDJ-700-EVO</span>
   <ul>
-   <li>The full feature list, with 32 screenshots</li>
+   <li>The full feature list, with 35 screenshots</li>
    <li>The complete source of every mod (GPL-3.0)</li>
    <li>The build scripts: build the very same <code>XDJ700M.UPD</code> yourself from the 2 official updates</li>
    <li>The code of this builder page</li>
@@ -216,15 +243,40 @@ only when the result has the expected checksum (sha256 <code>@@UPDSHORT@@&hellip
   <p>If you like what you see and want to support further development of this firmware, consider buying me a coffee
   (or some tokens).</p></a>
 </div>
-<h2>Changelog</h2>
-<dl class="log">
+<details class="clog"><summary><h2>Changelog</h2></summary>
+<div class="log" role="region" aria-label="Changelog entries" tabindex="0">
+<dl>
+ <dt>1.0.2<span>2026-12-13</span></dt>
+ <dd><p class="grp">Bugfixes</p>
+ <ul>
+  <li>Playback engine: the player would freeze when loading a track with an Active Loop.</li>
+  <li>Beat grid editing: the new grid no longer snaps back when you stop turning, and edits are saved correctly.</li>
+  <li>CDJ mode pause: no more high-pitched tone while paused with MASTER TEMPO turned on.</li>
+  <li>Minor PHASE METER TYPE 2 and BPM display fixes.</li>
+ </ul>
+ <p class="grp">Features &amp; improvements</p>
+ <ul>
+  <li>BEAT JUMP: the pads and the 1-beat arrows are dimmed while that jump is not possible yet, for example while
+  buffering or when the jump is out of range.</li>
+  <li>Small visual fix: the rekordbox / LINK / USB buttons now line up with the title bar.</li>
+  <li>BPM with two decimals: tap the BPM box to switch it on or off. One-decimal mode works exactly as stock, with the
+  original 0.02 %, 0.05 % and 0.5 % steps, depending on the pitch range. In two-decimal mode, the full resolution
+  of the pitch fader is used.</li>
+  <li>Roughly 70 % more efficient detail waveform rendering.</li>
+ </ul></dd>
  <dt>1.0.1<span>2026-12-07</span></dt>
- <dd>PHASE METER TYPE 2: the master row's bar spacing now follows the master's tempo (its BPM &times; pitch, as on the
- XDJ-1000MK2). Before, a pitched master's red bar ticks ran apart from your own towards the edges of the meter.</dd>
+ <dd><ul>
+  <li>PHASE METER TYPE 2: the master row's bar spacing now follows the master's tempo (its BPM &times; pitch, as on the
+  XDJ-1000MK2). Before, a pitched master's red bar ticks ran apart from your own towards the edges of the meter.</li>
+ </ul></dd>
  <dt>1.0.0<span>2026-12-07</span></dt>
- <dd>First release.</dd>
+ <dd><ul>
+  <li>First release.</li>
+ </ul></dd>
 </dl>
-<footer>XDJ-700 2.0 EVO Firmware 1.0.1 &middot; not affiliated with Pioneer DJ / AlphaTheta.</footer>
+</div>
+</details>
+<footer>XDJ-700 2.0 EVO Firmware @@VERSION@@ &middot; not affiliated with Pioneer DJ / AlphaTheta.</footer>
 <script id="payload" type="application/octet-stream">@@PAYLOAD@@</script>
 <script>
 @@CORE@@
@@ -371,5 +423,5 @@ only when the result has the expected checksum (sha256 <code>@@UPDSHORT@@&hellip
 import re
 upd = re.search(r"upd: '([0-9a-f]{64})'", core).group(1)
 assert PAGE.count('</script') == 5          # + the feature showcase script
-open(sys.argv[2], 'w').write(PAGE.replace('@@FEAT@@', feat_html()).replace('@@UPDSHORT@@', upd[:8]).replace('@@CORE@@', core).replace('@@UNZIP@@', unzip).replace('@@PAYLOAD@@', pay))
+open(sys.argv[2], 'w').write(PAGE.replace('@@FEAT@@', feat_html()).replace('@@UPDSHORT@@', upd[:8]).replace('@@MANUAL@@', MANUAL_URL).replace('@@VERSION@@', VERSION).replace('@@CORE@@', core).replace('@@UNZIP@@', unzip).replace('@@PAYLOAD@@', pay))
 print(sys.argv[2], os.path.getsize(sys.argv[2]), 'bytes')

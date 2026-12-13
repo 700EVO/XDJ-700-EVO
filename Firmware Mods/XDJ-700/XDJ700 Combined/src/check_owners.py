@@ -293,6 +293,32 @@ def run(ctx, sites=None, snapshot=None, quiet_ok=False, chain=None, cross=None):
         check(not bad, f"{st}: the {len(ents)} runtime-rewritten / checked words keep their build-time (C1) values in every "
               f"later stage ({len(names) - 1 - k0} stages), the table {B + tlo:#x}..{B + thi:#x} and the hook words "
               f"{', '.join(hn)} unchanged to {names[-1]} (else c2_init falls back to C1 on the player) {bad[:4]}")
+    # run-time switched words (owners.RUNTIME_WORDS): the pinned count, every word's build-time value from the stage's
+    # own image to the last, its hook words unchanged to the last image
+    for st, fn in owners.RUNTIME_WORDS.items():
+        if not ctx.has(st):
+            continue
+        try:
+            ents = fn(ctx)
+            keep = owners.RUNTIME_WORDS_KEEP[st](ctx)
+        except (KeyError, AssertionError, struct.error) as e:
+            check(False, f"{st}: run-time switched words: its syms unreadable ({e!r})")
+            continue
+        k0 = idx[st]
+        n_ = owners.RUNTIME_WORDS_COUNT[st]
+        check(len(ents) == n_ and all(e[1] in (2, 4) and e[3] in ('image', 'ram', 'read') for e in ents),
+              f"{st}: run-time switched words: {len(ents)} (pinned {n_})")
+        bad = []
+        for k in range(k0, len(names)):
+            D = datas[k]
+            for a, sz, v, kind, nm in ents:
+                if int.from_bytes(D[a - B:a - B + sz], 'little') != v:
+                    bad.append(f"{names[k]} changed {nm} {a:#x}")
+        for a, lab in keep:
+            if struct.unpack_from('<I', datas[-1], a - B)[0] != struct.unpack_from('<I', datas[k0], a - B)[0]:
+                bad.append(f"hook word {lab} {a:#x} changed after {st}")
+        check(not bad, f"{st}: the {len(ents)} run-time switched words keep their build-time values from {st} to "
+              f"{names[-1]} ({len(names) - k0} images), its {len(keep)} hook words unchanged to {names[-1]} {bad[:4]}")
     # CHAIN writer order
     for w, ws in sorted(actual.items()):
         dec = cw[w][1]

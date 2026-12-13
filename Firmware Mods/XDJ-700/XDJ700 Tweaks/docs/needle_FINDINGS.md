@@ -82,7 +82,7 @@ Measured on a stock MK2, track "Live From Da Underground", 124.9 BPM.
 
   Mode 5 would also give NEEDLE SEARCH. Image 938 is an empty strip that the main screen does not use.
 * **The GUI library** is byte-identical between the two apps: 700 address = MK2 address − 0x72d968 (create, attr,
-  colour, lock, unlock, fill, destroy, move).
+  color, lock, unlock, fill, destroy, move).
 
 ## The 700's twins used
 

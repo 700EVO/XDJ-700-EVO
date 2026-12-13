@@ -76,6 +76,14 @@ MANUAL_GLOB = {
     0x0c7a4934: (0x0a8be60c, 'list context key (= the 700 case 0x08c07902): one shift 0x1ee6328, as 0x0c7a4978 -> '
                              '0x0a8be650'),
     0x0c7a493c: (0x0a8be614, 'list context position (= the 700 case 0x08c078fe; deck FUN_08cf98f4 reads it at phase 10)'),
+    # The TxDsp servicer's active memory loop request: MK2 0x0da643a4 = an 8-byte pair the load handler writes next to
+    # the request (MK2 0x094d8884 after its 100-byte entry copy, the 700's 0x08d8dc90 at 0x08d8e368 after its 0x38-byte
+    # one; the same values on both for the same loop), then the state word 0x0da643ac, then the entry 0x0da643b0.  The
+    # servicer's pool has one more function word than the 700 twin's (0x09313448), so the position vote gives the state
+    # word's address; the twin's pool 0x08bec098.. reads bcbc, fn, bcc0, bcb4, fn.  With the state word the servicer
+    # sent the DSP a wrong pair and the active loop never engaged.
+    0x0da643a4: (0x0ba2bcb4, 'active loop request pair: the 700 servicer twin\'s pool word 0x08bec0a4 (one shift '
+                             '0x20386f0, as 0x0da643ac / 0x0da643b0 -> 0x0ba2bcbc / 0x0ba2bcc0)'),
 }
 
 # statics of the copied audio-library code, used by nothing else the 700 keeps: the copied code gets its own zeroed copy

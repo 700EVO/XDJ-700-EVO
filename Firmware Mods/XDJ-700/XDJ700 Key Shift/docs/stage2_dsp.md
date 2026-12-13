@@ -2,7 +2,7 @@
 
 Goal: with a shift of n semitones, the output keeps the deck's tempo and its pitch moves by r = 2^(n/12). The stock 700
 DSP (TI C674x) has no pitch control, so its program (in the app at 0x0800e770 = DSP DDR 0xc0000000, 0x5f4c0 bytes) gets
-a small patch: C code (GCC tic6x-elf, `-msdata=none`, no B14) in the program's 0xff gap and six changed instructions.
+a small patch: C code (GCC tic6x-elf, `-msdata=none`, no B14) in the program's 0xff gap and seven changed instructions.
 It is in every Combined build: full / no8hc (stage 19c) and the 8 Hot Cue Preload builds dsp / dspcpu (stage 24, last
 section). Main-only XDJ700M.UPD as always.
 
@@ -14,7 +14,11 @@ unchanged.
 ## How it works
 
 ### The master tempo path (stock 1.15)
-Per 16-frame output block the dispatcher (0xc0008a98) takes the MT path when MASTER TEMPO is on:
+Per 16-frame output block the dispatcher (0xc0008a98) takes the MT path when MASTER TEMPO is on. There are two master
+tempo routines, 0xc00088f4 and 0xc0008524 (both called from the same task function, 0xc0003418 / 0xc00040e0), each
+with the same puller call and dequeue: 0xc0008d64 / 0xc0008d74 in the first, 0xc0008728 / 0xc0008738 in the second.
+Which one runs is the stock's choice (in the emulator the second runs while playing with MASTER TEMPO on; on the player
+most likely in the CDJ-mode pause loop); both must be hooked. The first one's sites:
 * 0xc0008d64 `b 0xc001cbf4`: the block puller. Its block number BLOCKNO (b14+510 = 0x11806afe) runs 0..31; at block 0
   (a hop of 512 output frames) it turns SPEED (b14+316 = 0x11806a3c, 1.0 = 2^20, clamped by the stock to 5242..0x200000)
   into the hop's input frame count N = 512 x speed (b14+496, the fraction carried in b14+500 / +504; the float ratio
@@ -35,12 +39,16 @@ Per 16-frame output block the dispatcher (0xc0008a98) takes the MT path when MAS
   `callp ks_speed_thunk` (b6 = SPEED / r).
 * Its input is the source resampled by r: the puller's two staging addresses (0xc001cd40/98, 0xc001ce34/48:
   mvk/mvkh 0x1182ad70) point to RS (0x11804d80, 40 frames), which ks_pull fills before calling the puller (cubic,
-  Catmull-Rom). ks_pull replaces the puller call (0xc0008d64) and returns the number of SOURCE frames used
-  (floor(position + k x r) - 1: the frame before the next position stays in the FIFO as the interpolation's history),
-  which the stock dequeues.
+  Catmull-Rom). ks_pull replaces both puller calls (0xc0008d64 and 0xc0008728) and returns the number of SOURCE frames
+  used (floor(position + k x r) - 1: the frame before the next position stays in the FIFO as the interpolation's
+  history), which the stock dequeues. Since the staging addresses are moved for every caller, a puller call that does
+  not go through ks_pull reads RS unfilled: the same 16 stale frames every block, a 2.76 kHz tone (44100 / 16). The
+  build checks the whole DDR program: no direct call to the puller is left.
 * Source per block stays 16 x speed (the tempo), the stretcher's input and so its output are r times higher.
-* Shift 0: RS is a plain copy and the puller's own count is returned: the stock bit for bit. When a shift ends, the
-  one history frame is skipped once. r is latched per hop (block 0), and limited so SPEED / r stays within 2.0 (the
+* Shift 0: RS is a plain copy of the whole 32-frame staging buffer (filled or not: the stock puller reads it directly,
+  past the fill too when the FIFO runs short, e.g. in the pause loop) and the puller's own count is returned uncapped
+  (the stock dequeue 0xc00056d0 takes nothing when the count exceeds the fill): the stock bit for bit. When a shift ends,
+  the one history frame is skipped once. r is latched per hop (block 0), and limited so SPEED / r stays within 2.0 (the
   stretcher's ring holds 1024 frames per hop): at fast tempos very low shifts are limited, the tempo never.
 * The DSP stack has 1384 bytes of never-used fill below its deepest MT use (0x11804f00..0x11805468); ks_pull's frame is
   24 bytes. RS, KS_WORD and the state (0x11804ec8..0x11804ef8, with counters: calls, shifted blocks, holds, last k / m /
@@ -86,7 +94,7 @@ Per 16-frame output block the dispatcher (0xc0008a98) takes the MT path when MAS
   to 0x0800cc52): same code, its one call through the literal 0x080083c8, its own lock (0x0800bf7c, the twin of
   0x08bf2a48) and semaphore (0x08bf03f4), the same OS release 0x08e04aa0. build_keyshift_dsp.py reads all of this from
   the writer's code (the 700 writer's halfwords, pool loads / bsr masked) for both targets.
-* `build_keyshift_dsp.py <route B app> <out> <stage 1 syms> <route B syms>`. The DSP code, the six sites, the master
+* `build_keyshift_dsp.py <route B app> <out> <stage 1 syms> <route B syms>`. The DSP code, the seven sites, the master
   tempo path and the stretcher are byte-identical in full, dsp and dspcpu.
 * The pitch measures the same in the emulator as on full: +3.00 and +12.00 semitones; a -5 shift read -13 against the
   start segment (three near-equal spectrum peaks at -13 / -17 / -5, a louder section), but the -5 segment equals the
@@ -99,9 +107,10 @@ Per 16-frame output block the dispatcher (0xc0008a98) takes the MT path when MAS
 * ks_dsp.c, forced: r = 2^(n/12) x SPEED / 2^20 (SPEED at least the stock's 5242), inv = 1 / r: the stretcher runs at
   SPEED x inv = 2^(-n/12) (<= 2.0, no limit needed), the source per block stays 16 x speed (tempo = the fader), the
   pitch = speed x 2^(n/12). Not forced: as before. The state has `forced` (0x11804ef8; ST_END 0x11804efc), the magic
-  0x4b530003; holds are counted only for the frames the puller takes. DSP code 2280 B (the division).
-* ks_blk keeps word 0 (SPEED, the tempo setting) in VARS2 + 12 (stage 1's title no longer reads it, see findings
-  2026-11-09).
+  0x4b530003; holds are counted only for the frames the puller takes. DSP code 2248 B (0xc005a480..0xc005ad48; the
+  DSP mod's lossless hooks keep room for it up to 0xc005ad68).
+* ks_blk keeps word 0 (SPEED, the tempo setting) in VARS2 + 12 (stage 1's title does not read it, see findings,
+  "The title's key on PAUSE").
 * Host test: forced pitch = shift x speed exactly at 0.75 / 0.92 / 1.0 / 1.06 / 1.5 for -12..+12, tempo kept, no holds;
   the forced bit with shift 0 = the stock bit for bit. In the emulator, with MASTER TEMPO off and a shift the master
   tempo path runs (puller output with KS_WORD 0x4b5301xx); forced at 1.0 equals MASTER TEMPO on (0.0 semitones).

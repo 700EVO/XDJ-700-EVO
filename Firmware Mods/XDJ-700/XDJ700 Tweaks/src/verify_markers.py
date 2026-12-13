@@ -79,6 +79,14 @@ STRIP_T, STRIP_B, P_STRIP, P_CANVAS = 0x0c0ca2cc, 0x0c0cb67c, 0x0c0a5c0c, 0x0c09
 PITCH, INK, KEY, DEFCOL, BOT, DX = 0x3f0, SY['INK'], 0xf81f, SY['DEFCOL'], SY['BOT_ROW'], SY['BOX_DX']
 GLY = SY['GLYPHS']
 SEEN, ERASE = SY['COLS_SEEN'], SY['COLS_ERASE']
+# the cue walk (syms WALK: MARKERS_ZORDER and MARKERS_MK2CUES): the rasterizers' per-column calls skipped, mk_walk in the post-pass
+# collects the frame's letters / items once; no ERASE, no strip pixel; the post-passes resume after the strip overlays
+WALK = SY.get('WALK', False)
+DCALL, PCALL, DPOST_SKIP, PPOST_SKIP, GATE = 0x08dc3ee8, 0x08dc2cac, 0x08dc3f9e, 0x08dc2d0a, 0x0e734e00
+QW_LIT_D, QW_LIT_P = 0x08dc3a60, 0x08dc27e8
+if WALK:
+    assert ERASE is None and SY['COLS_SIZE'] == 20 and SY.get('ZMAP') is None
+    DPOST_RES, PPOST_RES = DPOST_SKIP, PPOST_SKIP
 # hot LOOPS: the MK2 draws a loop with the same box and letter; without a stored colour it is orange (0xfb80)
 # instead of green. Loop letters = hc4's VAR_LOOPMASK with the 8-cue table (HAVE != 0), else the stock flags' loop bits
 # (detail: byte +2 bit 1 = the cue list's, bit 3 = the deck slots', in COLS + COLS_LOOPS; overview: the list entry's +8 bit 0)
@@ -326,12 +334,31 @@ if GC_FROM_LIST:
 
 # ------------------------------------------------------------------------------------------------ hooks
 print("hooks")
-if SY['chain']['detail']:
+if WALK:
+    # the per-column call blocks: bra to their FPSCR mask + nop, the rest of each block stock; the routines' entries as this
+    # stage found them (main: stage 1's pre-hook with its continuation literal 0x08dc4140 when stage 1 is in front), never
+    # reached; stage 12's two window literals -> mk_qwd / mk_qwp, which call what they held (qw_win)
+    for at, nm in ((DCALL, 'main'), (PCALL, 'PERFORM')):
+        check(IMG[at - B:at - B + 4] == bytes.fromhex('06a00900') and IMG[at + 4 - B:at + 0x18 - B] == SIMG[at + 4 - B:at + 0x18 - B]
+              and u16(at + 16) == 0x026a, f"{nm} per-column call block: bra to its FPSCR mask / nop, the rest stock")
+    _dl = [a for a in range(0x080f6000, 0x080fa000, 4) if u32(a) == DETAIL_CONT]
+    check(IMG[PCOL - B:PCOL - B + 10] == SIMG[PCOL - B:PCOL - B + 10] and
+          (IMG[DETAIL - B:DETAIL - B + 10] == SIMG[DETAIL - B:DETAIL - B + 10] or
+           (IMG[DETAIL - B:DETAIL - B + 6] == bytes.fromhex('01d02b400900') and len(_dl) == 1)) and
+          'mk_dcol' not in L and 'mk_pcol' not in L and 'mk_erase' not in L and 'mk_clr' not in L,
+          "the per-column routines' entries: PERFORM stock, main stock or stage 1's (continuation 0x08dc4140); no capture hook")
+    check(u32(QW_LIT_D) == L['mk_qwd'] and u32(QW_LIT_P) == L['mk_qwp'] and u32(L['K_qw']) == SY['QW_PREV'] and
+          SY['QW_LITS'] == [QW_LIT_D, QW_LIT_P] and 0x080f6000 <= SY['QW_PREV'] < SY['AREA'],
+          f"stage 12's window literals -> mk_qwd / mk_qwp, which call {SY['QW_PREV']:#x}")
+    check((SY['DCALL'], SY['PCALL'], SY['DPOST_RES'], SY['PPOST_RES']) == (DCALL, PCALL, DPOST_SKIP, PPOST_SKIP),
+          "syms: call blocks / resume points")
+elif SY['chain']['detail']:
     check(u32(SY['chain']['detail']) == L['mk_dcol'] and IMG[DETAIL - B:DETAIL - B + 6] == bytes.fromhex('01d02b400900'),
           "main column routine: stage 1's continuation literal -> mk_dcol")
 else:
     check(IMG[DETAIL - B:DETAIL - B + 10] == bytes.fromhex('01d02b400900') + struct.pack('<I', L['mk_dcol']), "main column routine entry -> mk_dcol")
-check(u32(PCOL + 6) == L['mk_pcol'] or SY['chain']['pcol'], "PERFORM column routine -> mk_pcol")
+if not WALK:
+    check(u32(PCOL + 6) == L['mk_pcol'] or SY['chain']['pcol'], "PERFORM column routine -> mk_pcol")
 check(IMG[DPOST - B:DPOST - B + 10] == bytes.fromhex('01d02b400900') + struct.pack('<I', L['mk_dpost']), "main overlay set-up -> mk_dpost")
 check(IMG[PPOST - B:PPOST - B + 12] == bytes.fromhex('01d02b4009000900') + struct.pack('<I', L['mk_ppost']), "PERFORM overlay set-up -> mk_ppost")
 check(u32(OV + 8) == L['mk_ov'], "overview drawer -> mk_ov")
@@ -413,7 +440,7 @@ def ref_cols(col, e, n, flags, count, ents=None, mask=0, table=False, mem=None):
 
 def cap_state(c, cols_addr):
     cols = {k: c.read(cols_addr + 2 * k, 2) for k in range(8) if c.read(cols_addr + 2 * k, 2) != 0xffff}
-    er = {x for x in range(504) if c.rb(cols_addr + ERASE + x // 8) >> (x % 8) & 1}
+    er = set() if WALK else {x for x in range(504) if c.rb(cols_addr + ERASE + x // 8) >> (x % 8) & 1}
     st = {'cols': cols, 'seen': c.rb(cols_addr + SEEN), 'erase': er, 'loops': c.rb(cols_addr + LOOPS)}
     if ZO:
         z = ZBLK[cols_addr]
@@ -476,9 +503,9 @@ rnd = random.Random(6)
 FLAGSET = (0x20, 0x40, 0x80, 0xe0, 0x28, 0x10, 0x01, 0x60, 0x100, 0x200, 0x400, 0x700, 0x240, 0x480, 0x800,
            0x10020, 0x40100, 0x50240, 0x20040, 0x80200, 0x50000, 0x100020, 0xf0000,
            0x20020, 0x80100, 0xa0120, 0x200e0, 0x80700, 0x20240, 0x80024, 0xa0000)   # loops, list / slot
-for screen, entry, cols_addr, cont, replay in (
+for screen, entry, cols_addr, cont, replay in ((
         ('main', L['mk_dcol'], SY['DCOLS'], DETAIL_CONT, SY['chain']['detail'] is None),
-        ('PERFORM', L['mk_pcol'], SY['PCOLS'], PCOL_CONT, SY['chain']['pcol'] is None)):
+        ('PERFORM', L['mk_pcol'], SY['PCOLS'], PCOL_CONT, SY['chain']['pcol'] is None)) if not WALK else ()):
     ok = True
     for t in range(300):
         count = rnd.randrange(50, 400)
@@ -531,6 +558,175 @@ for screen, entry, cols_addr, cont, replay in (
             got, regs, c = run_cap(entry, cols_addr, cont, replay, col, 60 + col * 4, 4, flags, 400, c=c)
         check(got['loops'] == want_lp and regs,
               f"{screen} { {x: hex(f) for x, f in flags.items()} }: loop letters {got['loops']:#x} want {want_lp:#x}")
+
+
+# ------------------------------------------------------------------------------------------------ the cue walk
+M32 = 0xffffffff
+WFR, WQW, WFL = 0x0c500000, 0x0c500100, 0x0c400000     # the rasterizer frame (@(16) n, @(20) offset), the {pr, start, end}
+                                                        # block, the flag table
+
+
+def s32(v):
+    v &= M32
+    return v - (1 << 32) if v & 0x80000000 else v
+
+
+def walk_slow(start, end, off, n, count):
+    """ the walk's own choice (mk_walk): per column (mk_cap) when some window takes the track-end rule, n is not 1..64 or there
+    are more than 4096 columns; only for the coverage tally here, the reference does not depend on it"""
+    cols = (end - start) & M32
+    if cols > 4096 or not 1 <= n <= 64:
+        return True
+    rem = (count - off * n - (n >> 1)) & M32
+    return rem <= (cols * n) & M32
+
+
+def walk_ref(start, end, off, n, flags, count, mem, gate, table, ents, mask):
+    """ the per-column capture (ref_cap) over every column start..end-1 of the frame, as the rasterizer called it: only with
+    the gate word set and start < end (unsigned); column c's entry (c - start + offset) * n"""
+    st = new_st()
+    if gate and (start & M32) < (end & M32):
+        for col in range(start, end):
+            ref_cap(st, col, s32((col - start + off) * n), n, flags, count, ents, mask, table, mem)
+    st['erase'] = set()
+    return st
+
+
+def walk_cpu(screen, start, end, off, n, flags, mem, count, have=0, mask=0, ms=None, entok=0, ent_old=None, gate=1,
+             no_table=False):
+    """ a CPU in a frame's state before mk_walk: COLS / SEEN / LOOPS / NITEM reset (as the post-pass leaves them), the flag
+    table, the gate word, the rasterizer frame (WFR) and the {pr, start, end} block (WQW)"""
+    c = cpu()
+    cols_addr = SY['DCOLS'] if screen == 'main' else SY['PCOLS']
+    z = ZBLK[cols_addr]
+    if SY['HC8']:
+        c.wb(SY['MASK'], mask); c.poke32(SY['ENTOK'], entok); c.poke32(SY['HAVE'], have)
+        for k, v in enumerate(ms or [0] * 8):
+            c.poke32(SY['MSTAB'] + 4 * k, v)
+        for k, v in enumerate(ent_old or [0] * 8):
+            c.poke32(SY['ENT'] + 4 * k, v & M32)
+    for k in range(8):
+        c.write(cols_addr + 2 * k, 2, 0xffff)
+    c.wb(cols_addr + SEEN, 0); c.wb(cols_addr + LOOPS, 0)
+    for i in range(ZB['SIZE']):
+        c.wb(z + i, 0x3c)
+    c.poke32(z + ZB['N'], 0)
+    c.poke32(CNT_VAR, count & M32); c.poke32(CNT_VAR + FLAGS_OFF, 0 if no_table else WFL)
+    lo_, hi_ = min([-8] + list(flags)), max([count + 32] + list(flags))
+    for x in range(lo_, hi_ + 1):
+        f = flags.get(x, 0)
+        c.wb(WFL + 8 * x, f & 0xff); c.wb(WFL + 8 * x + 1, f >> 8 & 0xff); c.wb(WFL + 8 * x + 2, f >> 16 & 0xff)
+        c.poke32(WFL + 8 * x + 4, (mem or {}).get(x, 0) & M32)
+    c.poke32(GATE, gate)
+    c.poke32(WFR + 16, n & M32); c.poke32(WFR + 20, off & M32)
+    c.poke32(WQW + 4, start & M32); c.poke32(WQW + 8, end & M32)
+    return c
+
+
+def run_walk(screen, start, end, off, n, flags, mem, count, have=0, mask=0, ms=None, entok=0, ent_old=None, gate=1,
+             no_table=False):
+    """ mk_walk on one frame from a fresh state: its state, whether r8..r15 / MACL / MACH came back, and the bytes it wrote
+    outside COLS / Z / ENT / ENTOK / its stack"""
+    c = walk_cpu(screen, start, end, off, n, flags, mem, count, have, mask, ms, entok, ent_old, gate, no_table)
+    cols_addr = SY['DCOLS'] if screen == 'main' else SY['PCOLS']
+    z = ZBLK[cols_addr]
+    for i, v in SENT.items():
+        c.r[i] = v
+    c.r[4], c.r[5], c.r[6], c.r[7] = cols_addr, WQW, WFR, 0x77777777
+    c.macl, c.mach = 0x13572468, 0x2468ace0
+    sp = c.r[15]
+    c.writes = []
+    c.call(L['mk_walk'], max_steps=6000000)
+    regs = all(c.r[i] == v for i, v in SENT.items()) and c.r[15] == sp and (c.macl, c.mach) == (0x13572468, 0x2468ace0)
+    ok_w = [(cols_addr, cols_addr + 20), (z, z + ZB['SIZE']), (SY['ENT'], SY['ENT'] + 32), (SY['ENTOK'], SY['ENTOK'] + 4),
+            (sp - 0x200, sp)]
+    stray = [hex(a) for a, nb, _ in c.writes if not any(lo <= a and a + nb <= hi for lo, hi in ok_w)]
+    st = cap_state(c, cols_addr)
+    st.pop('erase')
+    return st, regs, stray, c
+
+
+if WALK:
+    print("cue walk (mk_walk: the frame's letters / items once, as the per-column capture over every column)")
+    rw = random.Random(1212)
+    ITEMSET = (1, 2, 4, 3, 6, 7, 5, 0x10001, 0x20002, 0x40004, 0x80001, 0x21, 0x102, 0x10024, 0x40104)
+    for screen in ('main', 'PERFORM'):
+        for table in ((False, True) if SY['HC8'] else (False,)):
+            ok, nslow, nfast, steps = True, 0, 0, []
+            for t in range(160):
+                n = rw.choice((1, 2, 4, 8, 16, 1, 2, 4, 3, rw.choice((0, 5, 7, 64, 65))))
+                start = rw.choice((0, 0, rw.randrange(0, 12)))
+                ncol = rw.choice((rw.randrange(1, 60), rw.randrange(60, 200), 504 - start))
+                end = start + ncol
+                if t % 23 == 7:
+                    start, end = end, start                 # no column (start >= end)
+                count = rw.randrange(30, 3000)
+                nn = max(n, 1)
+                where = rw.choice(('start', 'mid', 'end', 'end', 'past'))
+                e0 = {'start': -rw.randrange(0, ncol * nn + 1), 'mid': rw.randrange(0, max(1, count - ncol * nn)),
+                      'end': count - ncol * nn + rw.randrange(-3 * nn, 3 * nn + 1), 'past': count + rw.randrange(-4, 40)}[where]
+                off = e0 // nn
+                pts = [off * nn + rw.randrange(-2 * nn, ncol * nn + 2 * nn) for _ in range(rw.randrange(0, 12))]
+                pts += [count + rw.randrange(-3, 2) for _ in range(rw.randrange(0, 3))]
+                flags = {x: rw.choice(FLAGSET + ITEMSET) for x in pts}
+                mem = {x: rw.choice((0, 3, 8, 9, 0xffffffff, 0x80000000, 5)) for x in flags}
+                mask, ms, entok, ent_old, ents = 0, None, 0, None, None
+                if table:
+                    mask = rw.choice((rw.randrange(1, 256), 0xff, 0))
+                    base = [rw.choice((off * nn + rw.randrange(-nn, ncol * nn + nn), count + rw.randrange(-2, 3),
+                                       rw.randrange(0, 4000))) for _ in range(8)]
+                    ms = [-(-(max(v, 0) * 1000) // 150) + rw.choice((0, 0, 3)) for v in base]
+                    entok = int(rw.random() < 0.25)
+                    ent_old = [rw.choice((off * nn + rw.randrange(-nn, ncol * nn + nn), rw.randrange(-5, 3000))) for _ in range(8)]
+                    ents = ent_old if entok else [v * 150 // 1000 for v in ms]
+                gate = 0 if t % 29 == 3 else 1
+                nt = t % 31 == 5
+                if gate and (start & M32) < (end & M32):
+                    if walk_slow(start, end, off, n, count):
+                        nslow += 1
+                    else:
+                        nfast += 1
+                got, regs, stray, c = run_walk(screen, start, end, off, n, flags, mem, count, int(table), mask, ms, entok, ent_old,
+                                               gate, nt)
+                want = walk_ref(start, end, off, n, {} if nt else flags, count, mem, gate, table, ents, mask)
+                want.pop('erase')
+                ent_ok = not table or not gate or (start & M32) >= (end & M32) or (
+                    [s32(c.peek32(SY['ENT'] + 4 * k)) for k in range(8)] == ents and c.peek32(SY['ENTOK']) == 1)
+                steps.append(c.steps)
+                if got != want or not regs or stray or not ent_ok:
+                    ok = False
+                    print(f"  {screen} table {table} frame {t}: start {start} end {end} off {off} n {n} count {count} gate {gate} "
+                          f"no table {nt} mask {mask:#x} ents {ents} flags { {x: hex(f) for x, f in flags.items()} } mem {mem}\n"
+                          f"    got  {got}\n    want {want}\n    regs {regs} stray {stray[:4]} ENT {ent_ok}")
+                    break
+            check(ok and nslow >= 20 and nfast >= 40,
+                  f"{screen} {'8-cue table' if table else 'stock flags'}: 160 random frames (track start / end / past it, n 0..65, "
+                  f"no column, gate 0, no flag table) = the per-column capture over every column ({nfast} scanned, {nslow} per "
+                  f"column), r8..r15 / MACL / MACH kept, writes only COLS / Z / ENT; steps {min(steps)}..{max(steps)}")
+    # the edges by hand: every entry of a window at the track end (the stock window extended / empty), 30 items (ZITEMS),
+    # more than 4096 columns, a letter at the item clip's columns, every cue deleted (mask 0)
+    for screen in ('main', 'PERFORM'):
+        cases = [('track end, n 4: extended / empty windows', 0, 100, (1000 - 99 * 4) // 4, 4, 1000,
+                  {x: 0x10007 if x % 3 else 0x21 for x in range(1000 - 12, 1001)}),
+                 ('track end, n 1', 0, 50, 1000 - 49, 1, 1000, {x: 0x40104 for x in range(990, 1001)}),
+                 ('30 memory cues in view (the list keeps ZITEMS)', 0, 100, 10, 2, 5000, {x: 1 for x in range(30, 90, 2)}),
+                 ('more than 4096 columns', 0, 4200, 0, 1, 9000, {x: 0x23 for x in range(0, 4300, 97)}),
+                 ('the item clip: columns 3..6, 489..493', 0, 504, 0, 1, 5000, {x: 0x27 for x in (3, 4, 5, 6, 489, 490, 491, 492, 493)})]
+        for name, start, end, off, n, count, flags in cases:
+            mem = {x: x % 9 for x in flags}
+            for table in ((False, True) if SY['HC8'] else (False,)):
+                ms = [-(-(x * 1000) // 150) for x in sorted(flags)[:8]] + [0] * max(0, 8 - len(flags))
+                ents = [v * 150 // 1000 for v in ms]
+                got, regs, stray, c = run_walk(screen, start, end, off, n, flags, mem, count, int(table), 0xff if table else 0, ms)
+                want = walk_ref(start, end, off, n, flags, count, mem, 1, table, ents, 0xff)
+                want.pop('erase')
+                check(got == want and regs and not stray, f"{screen} {name} ({'8-cue table' if table else 'stock flags'}): "
+                      f"{len(got['items'])} items, letters {got['cols']} ({'' if got == want else f'want {want}'})")
+        if SY['HC8']:
+            ms = [-(-(x * 1000) // 150) for x in (100, 120, 140, 160, 180, 200, 220, 240)]
+            got, regs, stray, c = run_walk(screen, 0, 300, 0, 1, {100: 0x50160}, {}, 5000, 1, 0, ms)
+            check(got['cols'] == {} and regs and not stray and c.peek32(SY['ENTOK']) == 1,
+                  f"{screen}: every cue deleted (.EXT list, mask 0): no boxes, the stock A / B / C letters ignored ({got['cols']})")
 
 
 # ------------------------------------------------------------------------------------------------ post-passes
@@ -607,7 +803,9 @@ def zmodel(screen, caps, colour, loff, cueb, items, erase, lowp, rows, strips, c
         reg[sU] |= set(span(x))
         if main:
             reg[sL] |= set(span(x))
-    if MC:                                 # every item's span: its stock 9 x 5 image is cleared from the strip
+    if WALK:                               # the cue walk: no strip holds a pixel, nothing clears one
+        reg = {sU: set(), sL: set()}
+    if MC and not WALK:                    # every item's span: its stock 9 x 5 image is cleared from the strip
         for t in ev:
             if t[1] not in ('U', 'L'):
                 reg[sL if t[1] == 2 else sU] |= set(span(t[3]))
@@ -621,7 +819,7 @@ def zmodel(screen, caps, colour, loff, cueb, items, erase, lowp, rows, strips, c
         if t[1] in ('U', 'L'):
             k, col = t[2], t[3]
             s = sU if t[1] == 'U' else sL
-            for x in span(col):
+            for x in span(col) if not WALK else ():
                 for y in range(5):
                     sexp[s][(y, x)] = 0
             y0 = 0 if t[1] == 'U' else BOT
@@ -652,6 +850,9 @@ def zmodel(screen, caps, colour, loff, cueb, items, erase, lowp, rows, strips, c
 def run_post(screen, caps, cols_words, erase=(), loops=0, have=0, mask=0xff, loaded=0xff, pend=None, loff=None, cueb=None,
              items=(), clobber_acc=True):
     c = cpu()
+    if WALK:                               # no ERASE map; the walk itself idle (gate word 0): the preset capture is drawn
+        erase = ()
+        c.poke32(GATE, 0)
     if LOWROW and SY['HC8']:               # the pads holding this track's cue: hc4's VAR_MASK & VAR_LOADED
         c.wb(SY['MASK'], mask); c.poke32(SY['LOADED'], loaded)
         if pend is not None:               # (B1 fix) a load pending (VAR_REBUILT): the decision's, from the auto-load byte
@@ -704,7 +905,10 @@ def run_post(screen, caps, cols_words, erase=(), loops=0, have=0, mask=0xff, loa
     except Done:
         pass
     r = end['r']
-    if screen == 'main':
+    if WALK:                               # back after the strip overlays: the rasterizer reloads every register it reads there
+        rok = r[15] == frame and (r[11] == 0x3f0 if screen == 'main' else
+                                  all(r[i] == SENT[i] for i in (8, 9, 10)) and r[11] == 0x11111111)
+    elif screen == 'main':
         rok = r[12] == 5 and r[8] == STRIP_B and r[9] == canvas and r[10] == STRIP_T and r[13] == 0x21b70 and r[14] == 0x21b72 \
             and r[11] == 0x3f0 and r[15] == frame
     else:
@@ -720,7 +924,8 @@ def run_post(screen, caps, cols_words, erase=(), loops=0, have=0, mask=0xff, loa
                 if c.read(s + y * PITCH + 2 * x, 2) != sx[s].get((y, x), 0x5555)]
         z = ZBLK[cols_addr]
         cleared = all(c.read(cols_addr + 2 * k, 2) == 0xffff for k in range(8)) and c.rb(cols_addr + SEEN) == 0 and \
-            c.rb(cols_addr + LOOPS) == 0 and all(c.rb(cols_addr + ERASE + i) == 0 for i in range(64)) and c.peek32(z + ZB['N']) == 0
+            c.rb(cols_addr + LOOPS) == 0 and (WALK or all(c.rb(cols_addr + ERASE + i) == 0 for i in range(64))) and \
+            c.peek32(z + ZB['N']) == 0
         cleared = cleared and (not MC or not acc_calls)   # no stock image looked up any more
         return rok, bad, sbad, cleared, c.peek32(SY['ENTOK'])
     exp = {}
@@ -1030,27 +1235,28 @@ if SY['HC8']:
             break
     check(ok, f"mk_ovx8: OVX[k] = min(ENT * 500 // length, 500) (the stock flag builder's x) for {nx} cases (x steps, past the "
               f"end, unsigned clamp), r11 / r8..r10 / r12..r15 / MACL kept")
-    ok = True
-    for t in range(200):
-        mask = rnd.randrange(1, 256)
-        ms = [rnd.randrange(0, 900000) for _ in range(8)]
-        ents = [v * 150 // 1000 for v in ms]
-        k0 = rnd.randrange(8)
-        n = rnd.choice((1, 2, 4, 8, 16))
-        e = ents[k0] + rnd.randrange(-n, n + 1)
-        col = rnd.randrange(0, 504)
-        fl = {rnd.randrange(0, 101): rnd.choice(FLAGSET) for _ in range(3)}
-        got, regs, _ = run_cap(L['mk_dcol'], SY['DCOLS'], DETAIL_CONT, SY['chain']['detail'] is None, col, e, n, fl, 100, mask, ms)
-        want = ref_cols(col, e, n, fl, 100, ents, mask, table=True)
-        if got != want or not regs:
-            ok = False
-            print(f"  mask {mask:#x} ms {ms} e {e} n {n}: got {got} want {want} regs {regs}")
-            break
-    check(ok, "capture from the 8-cue table: 200 random cases (stock letters ignored, their triangles in ERASE), registers kept")
-    got, regs, _ = run_cap(L['mk_dcol'], SY['DCOLS'], DETAIL_CONT, SY['chain']['detail'] is None, 40, 10, 16, {10: 0x50160}, 100, 0,
-                           [(10 * 1000 + 149) // 150] * 8, have=1)
-    check(got['cols'] == {} and got['erase'] == {40} and regs,
-          f"every cue deleted (.EXT list, mask 0): no boxes, the stock A / B / C letters ignored, their triangle erased ({got})")
+    if not WALK:
+        ok = True
+        for t in range(200):
+            mask = rnd.randrange(1, 256)
+            ms = [rnd.randrange(0, 900000) for _ in range(8)]
+            ents = [v * 150 // 1000 for v in ms]
+            k0 = rnd.randrange(8)
+            n = rnd.choice((1, 2, 4, 8, 16))
+            e = ents[k0] + rnd.randrange(-n, n + 1)
+            col = rnd.randrange(0, 504)
+            fl = {rnd.randrange(0, 101): rnd.choice(FLAGSET) for _ in range(3)}
+            got, regs, _ = run_cap(L['mk_dcol'], SY['DCOLS'], DETAIL_CONT, SY['chain']['detail'] is None, col, e, n, fl, 100, mask, ms)
+            want = ref_cols(col, e, n, fl, 100, ents, mask, table=True)
+            if got != want or not regs:
+                ok = False
+                print(f"  mask {mask:#x} ms {ms} e {e} n {n}: got {got} want {want} regs {regs}")
+                break
+        check(ok, "capture from the 8-cue table: 200 random cases (stock letters ignored, their triangles in ERASE), registers kept")
+        got, regs, _ = run_cap(L['mk_dcol'], SY['DCOLS'], DETAIL_CONT, SY['chain']['detail'] is None, 40, 10, 16, {10: 0x50160}, 100, 0,
+                               [(10 * 1000 + 149) // 150] * 8, have=1)
+        check(got['cols'] == {} and got['erase'] == {40} and regs,
+              f"every cue deleted (.EXT list, mask 0): no boxes, the stock A / B / C letters ignored, their triangle erased ({got})")
     import types
     for trial in range(20):
         mask = rnd.randrange(1, 256)
@@ -1514,8 +1720,8 @@ if ZO:
     if SY['HC8']:
         for screen in ('main', 'PERFORM'):
             mainz = screen == 'main'
-            entry_fn, cols_addr, cont, replay = ((L['mk_dcol'], SY['DCOLS'], DETAIL_CONT, SY['chain']['detail'] is None) if mainz
-                                                 else (L['mk_pcol'], SY['PCOLS'], PCOL_CONT, SY['chain']['pcol'] is None))
+            entry_fn, cols_addr, cont, replay = ((L.get('mk_dcol'), SY['DCOLS'], DETAIL_CONT, SY['chain']['detail'] is None) if mainz
+                                                 else (L.get('mk_pcol'), SY['PCOLS'], PCOL_CONT, SY['chain']['pcol'] is None))
             strips = (STRIP_T, STRIP_B) if mainz else (P_STRIP,)
             canvas = 0x0c200000 if mainz else P_CANVAS
             rows = 143 if mainz else 66
@@ -1540,7 +1746,17 @@ if ZO:
                         mem[x] = re_.choice((0, 2, 8, 9))
                 lm = re_.randrange(256)
                 c, st = None, None
-                for col in range(504):
+                if WALK:
+                    # the walk inside the post-pass: the frame's offset e0 / n (column c's entry (c + offset) * n), every column
+                    off = e0 // n
+                    e0 = off * n
+                    c = walk_cpu(screen, 0, 504, off, n, flags, mem, count, 1, mask, ms)
+                    for s in strips:           # no reader: the overlays are skipped (whatever they hold stays out of the canvas)
+                        for y in range(5):
+                            for x in range(504):
+                                c.write(s + y * PITCH + 2 * x, 2, 0x5a5a)
+                    regs = True
+                for col in range(504 if not WALK else 0):
                     got, regs, c = run_cap(entry_fn, cols_addr, cont, replay, col, e0 + col * n, n, flags, count, mask, ms, 1, c=c,
                                            mem=mem, keep=col > 0)
                     if not regs:
@@ -1550,8 +1766,8 @@ if ZO:
                     print(f"  {screen} e2e frame {t}: capture registers")
                     break
                 # the stock strips, then our post-pass on the same CPU state
-                ss = stock_strips(screen, flags, mem, count, e0, n, strips)
-                for s in strips:
+                ss = stock_strips(screen, flags, mem, count, e0, n, strips) if not WALK else {}
+                for s in strips if not WALK else ():
                     for y in range(5):
                         for x in range(504):
                             c.write(s + y * PITCH + 2 * x, 2, ss[s].get((y, x), 0))
@@ -1573,15 +1789,22 @@ if ZO:
                 def at_end(cc):
                     raise Done
                 c.stubs[DPOST_RES if mainz else PPOST_RES] = at_end
+                if WALK:
+                    c.poke32(frame + 16, n); c.poke32(frame + 20, off)     # the rasterizer's own frame words
+                    c.poke32(SY['QWD' if mainz else 'QWP'] + 4, 0); c.poke32(SY['QWD' if mainz else 'QWP'] + 8, 504)
                 try:
-                    c.call(L['mk_dpost' if mainz else 'mk_ppost'], max_steps=4000000)
+                    c.call(L['mk_dpost' if mainz else 'mk_ppost'], max_steps=8000000)
                 except Done:
                     pass
                 comp = {}
                 for y in range(rows):
                     for x in range(504):
                         comp[(y, x)] = c.read(canvas + y * PITCH + 2 * x, 2)
-                for s, y0 in zip(strips, (0, 137)):
+                if WALK and any(c.read(s + y * PITCH + 2 * x, 2) != 0x5a5a for s in strips for y in range(5) for x in range(504)):
+                    ok = False
+                    print(f"  {screen} e2e frame {t}: a strip written")
+                    break
+                for s, y0 in zip(strips if not WALK else (), (0, 137)):
                     for y in range(5):
                         for x in range(504):
                             v = c.read(s + y * PITCH + 2 * x, 2)
@@ -1596,8 +1819,9 @@ if ZO:
                     print(f"  {screen} e2e frame {t} (n {n} count {count} e0 {e0} mask {mask:#x} ents {ents} flags "
                           f"{ {x: hex(f) for x, f in flags.items()} } mem {mem}): {len(diff)} px differ, first {diff[:4]}")
                     break
-            check(ok, f"{screen}: end to end over 24 random frames (stock strips + capture of all 504 columns + post-pass, "
-                      f"composited) = the XDJ-1000MK2's order")
+            check(ok, f"{screen}: end to end over 24 random frames ("
+                      f"{'the post-pass with its cue walk over all 504 columns, strips untouched' if WALK else 'stock strips + capture of all 504 columns + post-pass, composited'}"
+                      f") = the XDJ-1000MK2's order")
 
 print(f"{total - fails}/{total} checks passed" + ("" if not fails else f", {fails} FAILED"))
 sys.exit(1 if fails else 0)

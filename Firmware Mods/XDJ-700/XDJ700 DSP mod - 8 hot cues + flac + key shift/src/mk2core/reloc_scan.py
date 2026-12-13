@@ -574,7 +574,7 @@ def mk2_residue(img, s20):
     chk(not hits, 'general: no untraced copied `mov.l` (%d sites, MK2 halfword kept) reads an unrelocated MK2 address '
         '(DEAD_PINS excepted): %d %s' % (nsite, len(hits), hits[:8]))
     # 7. the gridfix stub's dead MK2 tail: zero, its literal zero, nothing pointing or branching into it (literal,
-    # aligned data word, pc-relative branch, mova), the stub's own literal (gc_own) set
+    # aligned data word, pc-relative branch, mova), the stub's own literal (gc_off) set
     ct0 = to_copy(GF_TAIL[0])
     ct1 = ct0 + (GF_TAIL[1] - GF_TAIL[0])
     z = not any(img[ct0 - B:ct1 - B])

@@ -561,9 +561,9 @@ print("settings record packer hook (w_pack): HOT CUE COLOR = bit 7 of record byt
 cpu = mk(0)
 wp = struct.unpack_from('<I', APP, REC_PACK + 6 - B)[0]
 # Later stages chain their own packer hooks in front of this one and write their bits from their own state: stage 2 (PHASE
-# METER) byte 7 bit 2 from PMS (+0 type, +1 0xa5 = set), stage 3 (QUANTIZE BEAT VALUE) byte 5 bits 3..5 from its word QV,
+# METER) byte 7 bit 2 from PMS (+0 type, +1 0xa5 = set), stage 3 (QUANTIZE BEAT VALUE) byte 5 bits 3..4 from its word QV,
 # stage 4 (WAVEFORM CURRENT POSITION) byte 7 bit 3 from its state byte (1 CENTER / 2 LEFT), stage 5 (VINYL BRAKE LENGTH)
-# byte 7 bits 4..6 from its code word.
+# byte 7 bits 4..6 from its code word, stage 16 (BPM WITH TWO DECIMALS) byte 5 bit 5 from VAR_BP (TW_BP).
 # Both states are set to the input record's bits before every run, so this test sees stage 1's own effect only (on an app
 # without those stages the two writes land in unused RAM / padding of the interpreter's private copy).
 PMS = 0x0952b000
@@ -585,6 +585,10 @@ BJR_VAR = int(os.environ.get('TW_BJR_VAR', '0'), 0)
 # of all these and writes byte 5 bit 7 from its word VAR_GATE: set to the input record's bit before every run (TW_GATE =
 # its address, from the stage's syms; unset: no such stage)
 GATE_VAR = int(os.environ.get('TW_GATE', '0'), 0)
+# the Tweaks BPM WITH TWO DECIMALS stage (stage 16 / Combined bp19, build_bpm2.py) chains its packer in front of all
+# these and writes byte 5 bit 5 from its word VAR_BP: set to the input record's bit before every run (TW_BP = its
+# address, from the stage's syms; unset: no such stage). Byte 5 runs through the GATE / BPM / QBV bit patterns
+BP_VAR = int(os.environ.get('TW_BP', '0'), 0)
 # the Tweaks MONO WAVEFORM COLOR stage (Combined s15h, build_mono.py) chains its packer in front
 # of all these and writes its code byte MC into the record: set to the input record's code before every run (TW_MC = its
 # address; unset: no such stage), and its bits are expected re-encoded: a pattern the stage does not use packs as BLUE
@@ -613,20 +617,23 @@ cpu.stubs[REC_PACK_CONT] = lambda c: (hit.append(1), setattr(c, 'r', [*c.r[:15],
 for idx in (0, 1):
     for en in (0, 1):
         for al in (0, 1, 2):                                   # HOT CUE AUTO LOAD: bits 4..5 (0 rekordbox / 1 ON / 2 OFF)
-            for b6, b7 in ((0x22, 0x00), (0xa2, 0xfc), (0x7f, 0x03), (0xff, 0x01), (0x00, 0x02), (0x80, 0xff)):
+            for (b6, b7), b5 in zip(((0x22, 0x00), (0xa2, 0xfc), (0x7f, 0x03), (0xff, 0x01), (0x00, 0x02), (0x80, 0xff)),
+                                    (0x84, 0xa4, 0x0c, 0xbc, 0x34, 0x9c)):
                 cpu.wb(PMS, (b7 >> 2) & 1); cpu.wb(PMS + 1, 0xa5)
-                cpu.poke32(QV3, (0x84 >> 3) & 7)
+                cpu.poke32(QV3, (b5 >> 3) & 3)
+                if BP_VAR:
+                    cpu.poke32(BP_VAR, (b5 >> 5) & 1)
                 cpu.wb(WS4, 2 if b7 & 8 else 1)
                 cpu.poke32(BV5, (b7 >> 4) & 7)
                 if BJR_VAR:
                     cpu.poke32(BJR_VAR, b7 >> 7)
                 if GATE_VAR:
-                    cpu.poke32(GATE_VAR, 0x84 >> 7)
+                    cpu.poke32(GATE_VAR, b5 >> 7)
                 if MC6:
                     cpu.wb(MC6, _mono_dec(b6, b7))
                 cpu.poke32(ST, en); cpu.poke32(ST + 0x30, al); cpu.poke32(REC_IDX, idx)
                 cur = REC_BUF + idx * 40; other = REC_BUF + (1 - idx) * 40
-                for i, b in enumerate((0x79, 0x01, 0x3f, 0x40, 0x95, 0x84, b6, b7)):
+                for i, b in enumerate((0x79, 0x01, 0x3f, 0x40, 0x95, b5, b6, b7)):
                     cpu.wb(cur + i, b); cpu.wb(other + i, b)
                 hit.clear(); cpu.r[15] = 0x0fff0000
                 cpu.call(wp, (1, 1))
@@ -638,11 +645,11 @@ for idx in (0, 1):
                     want6 = (want6 & ~0x71) | m6
                     want7 = (want7 & ~0x08) | m7
                 oth = [cpu.rb(other + i) for i in range(8)]
-                same = (got[:5] == [0x79, 0x01, 0x3f, 0x40, 0x95] and (got[5] & ~EXTMASK5) == (0x84 & ~EXTMASK5)
+                same = (got[:5] == [0x79, 0x01, 0x3f, 0x40, 0x95] and (got[5] & ~EXTMASK5) == (b5 & ~EXTMASK5)
                         and (got[7] & ~EXTMASK7) == (want7 & ~EXTMASK7)
                         and (got[6] & ~EXTMASK6) == (want6 & ~EXTMASK6)
                         and oth[6] == b6 and oth[7] == b7 and hit == [1])
-                chk(same, f"buffer {idx}, colour {en}, auto load {al}, byte 6 {b6:#04x} -> {got[6]:#04x}, byte 7 {b7:#04x} -> {got[7]:#04x}; other bytes and the previous buffer untouched")
+                chk(same, f"buffer {idx}, colour {en}, auto load {al}, byte 5 {b5:#04x} -> {got[5]:#04x}, byte 6 {b6:#04x} -> {got[6]:#04x}, byte 7 {b7:#04x} -> {got[7]:#04x}; other bytes and the previous buffer untouched")
 
 print("settings record reader hook (w_unpack)")
 cpu = mk(0)

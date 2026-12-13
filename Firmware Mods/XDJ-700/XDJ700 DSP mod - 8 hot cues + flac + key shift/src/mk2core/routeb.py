@@ -59,6 +59,15 @@ INPUT_END = (MK2_BASE + 0xb14, 0x11806900 + 728)    # word reader only (xl_rd)
 # AAC requests (reqs 3 / 4): +0x4 (stream +0x1bc) and +0x14 (stream +0x1c0) - the 700 writes neither and its DSP
 # hangs on the MK2's +0x4; the compressed-input descriptor (0x0931cbb2): +0xb10 (700 +0x5c0), never written by the 700
 NOPS = [(0x0931c032, 0x24c2), (0x0931c05a, 0x24b2), (0x0931c1f0, None), (0x0931c218, None), (0x0931ccc0, None)]
+# The servicer's active memory loop block (FUN_09312f76, request flag 4) copies the MK2's 100-byte loop entry to its frame
+# and sends entry words +0x2c / +0x34 / +0x3c / +0x44 / +0x4c / +0x50 to the DSP.  The 700's entry is 0x38 bytes (its
+# load handler 0x08d8dc90 copies 0x38; MK2 +0x00..+0x24 = 700 +0x00..+0x24, MK2 +0x54 = 700 +0x28) and its own servicer
+# sends none of them: in the copy they are 700 words of another meaning or, from +0x38, the next 700 structure
+# (0x0ba2bcf8, a 400-entry table).  The MK2 holds 0 there for a rekordbox memory loop: the reads load 0 instead.
+# {MK2 insn: (old, new)}: mov.l @(0x2c,r15),r9 / @r1,r10 (r1 = r15+0x3c) / @(0x34,r15),r9 / @(r0,r15),r8 (r0 = 0x4c) /
+# @r10,r11 (r10 = r15+0x44) / @(r0,r15),r1 (r0 = 0x50) -> mov #0
+REQ_ZERO = {0x093134c6: (0x59fb, 0xe900), 0x093134ca: (0x6a12, 0xea00), 0x093134e4: (0x59fd, 0xe900),
+            0x093134f2: (0x08fe, 0xe800), 0x093134f8: (0x6ba2, 0xeb00), 0x0931350a: (0x01fe, 0xe100)}
 # accessors that share their base literal with others in another region: the offset immediate moves instead
 # {accessor: (literal delta it gets, [(insn address, old halfword, new halfword)])}
 IMM = {0x0931b28c: (0x580, [(0x0931b2aa, 0xe545, 0xe540)])}   # set-cue parameters: base + 0x114 -> base + 0x100
@@ -313,6 +322,12 @@ def main():
         assert h == fm.u16(a) and (h & 0xf00f) == 0x2002 and (old is None or h == old), 'store %#x is %04x' % (a, h)
         struct.pack_into('<H', out, C(a) - B, 0x0009)
         R('  data store %#x (copy %#x) %04x -> nop' % (a, C(a), h))
+
+    for a, (old, new) in sorted(REQ_ZERO.items()):
+        h = struct.unpack_from('<H', out, C(a) - B)[0]
+        assert h == fm.u16(a) == old, 'active loop entry read %#x is %04x' % (a, h)
+        struct.pack_into('<H', out, C(a) - B, new)
+        R('  active loop entry read %#x (copy %#x) %04x -> %04x' % (a, C(a), h, new))
 
     # ------------------------------------------------------------------ 2b/2c. wrappers
     lines = ['.align 4']

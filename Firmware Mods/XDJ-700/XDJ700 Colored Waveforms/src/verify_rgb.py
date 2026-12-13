@@ -11,8 +11,13 @@ printed as "+N new".
 The patched app's own bytes are executed (entry = the screen's cave, exactly as the detour reaches it: after the
 stock `mov.l pal,rX ; jmp @rX ; shll` sequence).  For every zoom window size and a spread of positions
 and flag values the rows written are compared against a Python model of the XDJ-1000MK2 1.45 RGB branch
-(FUN_095345da; PERFORM_ROWS=50 builds: its twin FUN_095320d4, 50 rows).  Every fallback path must jump back into the
-stock loop (0x08dc3b9a / 0x08dc2942) with the stock register state and must not touch the work buffer.
+(FUN_095345da; PERFORM_ROWS=50 builds: its twin FUN_095320d4, 50 rows), and the registers at the EXIT against a row
+loop's (r0 EXIT, r2 untouched, r3 step, r4, r5 colour, r6 flags base, r7 flag word, r8, r10 height, r11 config, r12 past
+the top row, r13 0, r14 rows; r1 is scratch).  1500 random columns more (heights all 31 / all 0 / ties / random, junk
+in the low bits, every flag kind, windows 1..16 to the track end) against the same model.  Every fallback path must
+reach the screen's blue column (config +20 = build_rgb.py's blue_fast, the same for both screens) with its register
+contract (r2 = &palette[shade], r9 = column * 2 + work base, r10 height, r8 flags index, r11 config) and the work buffer
+untouched, and then draw the blue column there (bar = palette[shade], flag rows, GRAD14 background).
 
 Request cache (the MK2 builds its waveform request WITH a private copy of the colour data): the stock tag list is read
 once per new waveform request (key = request+8, PWV3 object, its column count) and copied; every later call of the same
@@ -20,8 +25,8 @@ request draws from the copy, whatever the stock code does to the list meanwhile 
 request is still drawn).  A new request with no usable colour data is blue at once (no timer).
 
 usage: verify_rgb.py <patched app> [detail|perform]
-       verify_rgb.py <patched app> --mutate     both views on the app, then ten planted mutants of the shared-body code (configs,
-                                                entries, finishes, the body's dispatch / draw), each must fail a view
+       verify_rgb.py <patched app> --mutate     both views on the app, then twelve planted mutants of the shared-body code
+                                                (configs, entries, the body's dispatch / draw, blue_fast), each must fail a view
 """
 import sys, os, random, struct
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -74,6 +79,11 @@ def far_page(im):
     return None
 
 
+def find_word(im, lo, hi, w):
+    hits = [a for a in range(lo, hi, 2) if _u16(im, a) == w]
+    return hits[0] if hits else None
+
+
 def lit_load(im, lo, hi, reg):
     """the first mov.l @(disp,PC),reg in [lo, hi): (pc, literal address)"""
     for pc in range(lo, hi, 2):
@@ -84,7 +94,9 @@ def lit_load(im, lo, hi, reg):
 
 
 def locate(im):
-    """{body, b3fb, d_cfg, p_cfg, d_finish, p_finish, ...} or None entries where the code is not found"""
+    """{body, b3fb, d_cfg, p_cfg, d_finish, p_finish, blue, rampend, ...} or None entries where the code is not found.
+    The finishes (the stock-loop route, no config points at them) follow their entry's `jmp @r0 ; nop`; blue = the detail
+    config's +20 (blue_fast); rampend = the body's literal of band3's ramp table end (64 halfwords ramp(64)..ramp(1))"""
     L = {}
     fp = far_page(im)
     L['page'] = fp
@@ -93,13 +105,18 @@ def locate(im):
         pc, la = lit_load(im, e, e + 0x20, 11)          # mov.l X_cfg,r11 in the entry
         L[v + '_cfgload'] = pc
         L[v + '_cfg'] = _u32(im, la) if la else None
-        L[v + '_finish'] = _u32(im, L[v + '_cfg'] + 20) if L[v + '_cfg'] else None
+        j = find_word(im, e, e + 0x20, 0x402b)          # jmp @r0 (to the body), its nop, then the finish
+        L[v + '_finish'] = j + 4 if j and _u16(im, j + 2) == 0x0009 else None
+    L['blue'] = _u32(im, L['d_cfg'] + 20) if L['d_cfg'] else None
+    L['rampend'] = None
+    if fp:
+        ramp = [((k >> 3) << 11) | ((k >> 2) << 5) | (k >> 3) for k in range(64, 0, -1)]
+        for a in range(fp + 0x1800, fp + 0x1c00, 4):
+            v = _u32(im, a)
+            if fp <= v - 128 < fp + 0x1800 and [_u16(im, v - 128 + 2 * i) for i in range(64)] == ramp:
+                L['rampend'] = (a, v)
+                break
     return L
-
-
-def find_word(im, lo, hi, w):
-    hits = [a for a in range(lo, hi, 2) if _u16(im, a) == w]
-    return hits[0] if hits else None
 
 
 if '--mutate' in sys.argv:
@@ -121,7 +138,7 @@ if '--mutate' in sys.argv:
             struct.pack_into('<H', m, a - B, v)
         muts.append((name, m, views))
     m32('M1 d_cfg rows 55 -> 54', DC + 4, 54)
-    m32('M2 p_cfg +20 = d_finish (PERFORM falls back with the detail state)', PC_ + 20, L['d_finish'])
+    m32('M2 p_cfg +20 = d_finish (PERFORM falls back through the detail\'s stock route)', PC_ + 20, L['d_finish'])
     m32('M3 d_cfg +12 = the PERFORM EXIT', DC + 12, VIEWS['perform']['EXIT'])
     m16('M4 draw_rgb: the rows and row-step loads swapped (+8 <-> +4)',
         [(find_word(img, BODY, BEND, 0x53b2), 0x53b1), (find_word(img, BODY, BEND, 0x5db1), 0x5db2)])
@@ -134,7 +151,10 @@ if '--mutate' in sys.argv:
     ld, la = L['d_cfgload'], lit_load(img, 0x080fc020, 0x080fc040, 11)[1]
     disp = (la - ((sv + 4) & ~3)) // 4
     m16('M9 detail stub: r11 saved after the config load', [(sv, 0xdb00 | disp), (ld, 0x1fb2)])
-    m16('M10 d_finish mov #55,r13 -> #54', [(find_word(img, L['d_finish'], L['d_finish'] + 0x20, 0xed37), 0xed36)])
+    BF = L['blue']
+    m16('M10 blue_fast: the bar colour not read (mov.w @r2,r2 -> nop)', [(find_word(img, BF, BF + 0x20, 0x6221), 0x0009)])
+    m16('M11 blue_fast: the flag-8 row 0xb300 -> 0xb301', [(find_word(img, BF, BF + 0x80, 0xb300), 0xb301)])
+    m32('M12 the RGB body\'s ramp table end + 2 (the background ramp one row off)', L['rampend'][0], L['rampend'][1] + 2)
     me = os.path.abspath(__file__)
     tmpd = tempfile.mkdtemp(prefix='verify_rgb_mut_')
 
@@ -167,6 +187,10 @@ if '--mutate' in sys.argv:
     print(f"mutations: {caught}/{len(muts)} caught" + (f", {len(equiv)} equivalent (M8)" if equiv else "")
           + (f"; missed: {missed}" if missed else ""))
     sys.exit(0 if ok and not missed else 1)
+_LOC = locate(img)
+BLUE = _LOC['blue']                     # the blue column every fallback reaches: blue_fast (both screens' config +20)
+VCFG = _LOC['d_cfg' if VIEW == 'detail' else 'p_cfg']
+G14 = _u32(img, 0x08dc3bec)             # GRAD14 (the detail lookup's literal), the blue background's table
 from trkmode import mode_byte
 MODE = mode_byte(img)                   # the deck track's colour byte: DEVSET_COLOR (own media), or TRKCOL (RGB_VERIFY_TRK=1)
 CC, BUF5, REFRESH_PTR = 0x080fff00, 0x09420000, 0x080fc01c
@@ -297,11 +321,11 @@ def call(cpu, s, n, col, flag, shade=3, height=7, idx=None):
     cpu.poke32(STACK + 36, s)
     cpu.pc = CAVE
     steps = 0
-    while cpu.pc not in (RET, EXIT):
+    while cpu.pc not in (BLUE, EXIT):
         cpu.step(); steps += 1
         assert steps < 400000, "runaway"
     rows = [cpu.read(WORK + col * 2 + BASE - k * ROW, 2) for k in range(ROWS)]
-    if VIEW == 'detail':      # the caller's r11 is in @(8,r15) for the stock epilogue, at RET and at EXIT
+    if VIEW == 'detail':      # the caller's r11 is in @(8,r15) for the stock epilogue, at BLUE and at EXIT
         check_new(cpu.peek32(STACK + 8) == SAVED, f"detail: the caller's r11 saved to @(8,r15) (stop {cpu.pc:#x}, "
                                                   f"got {cpu.peek32(STACK + 8):#x})")
     return cpu, rows
@@ -334,6 +358,28 @@ def check_new(cond, msg):
         print("  FAIL (T4-4)", msg)
 
 
+def model_exit(words, s, n, col, flag, shade, idx):
+    """the registers a row loop leaves at EXIT (the old per-row body's, which the run-based body keeps): {reg: value}"""
+    end = min(s + n, len(words))
+    h = lambda i: ((words[i] >> 2) & 31) * 3 >> 1
+    best, bi = h(s), s
+    for i in range(s + 1, end):
+        if h(i) > best:
+            best, bi = h(i), i
+    best = max(best, 1)
+    v = words[bi]
+    colour = (v & 0xe000) | ((v >> 2) & 0x0700) | ((v >> 5) & 0x1c)
+    ramp = best < ROWS and not flag & 24
+    return {0: EXIT, 2: PAL + 2 * shade, 3: -ROW & 0xffffffff, 4: 0 if ramp else v, 5: colour, 6: FLAGBUF,
+            7: (flag - 0x10000 if flag & 0x8000 else flag) & 0xffffffff,
+            8: idx * 8, 10: best, 11: VCFG, 12: (WORK + col * 2 + BASE - ROWS * ROW) & 0xffffffff, 13: 0, 14: ROWS,
+            15: STACK}
+
+
+def exit_ok(cpu, want):
+    return all((cpu.r[k] & 0xffffffff) == v for k, v in want.items())
+
+
 rnd = random.Random(1)
 # ---------------------------------------------------------------- RGB path: all zoom windows
 words = [rnd.randrange(0x10000) for _ in range(400)]
@@ -350,32 +396,84 @@ for n in (1, 2, 4, 8, 16):
             if VIEW == 'perform':
                 check(cpu.peek32(STACK + 8) == ORIG_R13, f"n={n} s={s}: r13 saved to @(8,r15) for the stock epilogue")
             check(rows == exp, f"n={n} s={s} flag={flag}: rows differ from MK2 model")
+            want = model_exit(words, s, n, 5 + (s % 40), flag, 3, s)
+            check(exit_ok(cpu, want), f"n={n} s={s} flag={flag}: exit registers = a row loop's "
+                                      f"{[(k, hex(cpu.r[k] & 0xffffffff), hex(v)) for k, v in want.items() if (cpu.r[k] & 0xffffffff) != v]}")
     print(f"  zoom window n={n:2d}: {ok} column cases")
 
+# random columns over data variants (the run-based body's edges: bar = rows, bar = 1, ties, junk bits, flag kinds)
+FLAGS_ANY = (0, 8, 16, 24, 0xffe7, 0x0400, 0x0018, 0x00ff)
+VARIANTS = {'random': lambda i: rnd.randrange(0x10000),
+            'all 31': lambda i: (rnd.randrange(0x10000) & ~0x7c) | (31 << 2),
+            'all 0': lambda i: rnd.randrange(0x10000) & ~0x7c,
+            'all 1': lambda i: (rnd.randrange(0x10000) & ~0x7c) | (1 << 2),
+            'ties': lambda i: (rnd.randrange(0x10000) & ~0x7c) | (rnd.choice((7, 19, 30)) << 2),
+            'junk low bits': lambda i: rnd.randrange(0x10000) | 3}
+bad = []
+nrand = 0
+for vname, gen in VARIANTS.items():
+    ws = [gen(i) for i in range(300)]
+    st = Setup(); st.words = ws
+    cpu = make_cpu(st)
+    for i in range(250):
+        n = rnd.choice((1, 2, 3, 4, 5, 8, 16))
+        s = rnd.choice((rnd.randrange(300), 299, 300 - n, 298, 0, 1))
+        flag = rnd.choice(FLAGS_ANY)
+        col = rnd.randrange(0, 60)
+        shade = rnd.randrange(8)
+        for k in range(ROWS):
+            cpu.write(WORK + col * 2 + BASE - k * ROW, 2, 0x5a5a)
+        cpu2, rows = call(cpu, s, n, col, flag, shade=shade, idx=s)
+        nrand += 1
+        want = model_exit(ws, s, n, col, flag, shade, s)
+        if cpu2.pc != EXIT or rows != model_column(ws, s, n, flag) or not exit_ok(cpu2, want):
+            bad.append((vname, s, n, flag, col, hex(cpu2.pc)))
+check(not bad, f"random columns: {nrand} over {len(VARIANTS)} data variants: rows + exit registers = the model; {bad[:3]}")
+print(f"  random columns: {nrand} ({', '.join(VARIANTS)}), flags {[hex(f) for f in FLAGS_ANY]}")
+
 # ---------------------------------------------------------------- fallback paths (stock palette loop)
-def expect_fallback(name, st, s=3, n=4, col=7, shade=5):
+def blue_rows(cpu, height, shade, flag):
+    """the blue column blue_fast must draw (verify_blue.py proves it = the stock loop's): bar = palette[shade], then
+    the flag-8 / flag-16 row colour or GRAD14[k >> 2], k = rows - row"""
+    palc = cpu.read(PAL + 2 * shade, 2)
+    return [palc if r < height else 0xb300 if flag & 8 else 0x3186 if flag & 16 else cpu.read(G14 + 2 * ((ROWS - r) >> 2), 2)
+            for r in range(ROWS)]
+
+
+def expect_fallback(name, st, s=3, n=4, col=7, shade=5, flag=0, height=7):
     idx_ = s
-    cpu, rows = run(st, s, n, col, flag=0, shade=shade)
-    check(cpu.pc == RET, f"{name}: should fall back to the stock loop, pc={cpu.pc:#x}")
-    if VIEW == 'detail':
-        check(cpu.r[2] == PAL + shade * 2, f"{name}: r2 = &palette[shade], got {cpu.r[2]:#x}")
-        check(cpu.r[9] == PAL + shade * 2, f"{name}: r9 (colour ptr) stock state, got {cpu.r[9]:#x}")
-        check(cpu.r[12] == WORK + col * 2 + BASE, f"{name}: r12 stock state, got {cpu.r[12]:#x}")
-        check(cpu.r[13] == 55 and cpu.r[14] == 0 and (cpu.r[11] & 0xffffffff) == STOCK_R11, f"{name}: r13/r14/r11 stock state")
-    else:
-        check(cpu.r[9] == PAL + shade * 2, f"{name}: r9 (colour ptr) stock state, got {cpu.r[9]:#x}")
-        check(cpu.r[14] == WORK + col * 2 + BASE, f"{name}: r14 (dest ptr) stock state, got {cpu.r[14]:#x}")
-        check(cpu.r[13] == STOCK_R13 and cpu.r[12] == 0 and cpu.r[11] == ROWS, f"{name}: r13/r12/r11 stock state")
-        check(cpu.r[8] == idx_ * 8 and cpu.peek32(STACK + 8) == ORIG_R13, f"{name}: r8 = idx*8 and r13 saved")
-        check_new(cpu.r[2] == PAL + shade * 2, f"{name}: r2 = &palette[shade] (p_finish leaves it too), got {cpu.r[2]:#x}")
+    cpu = make_cpu(st)
+    for i in range(8):                       # a palette with 8 distinct colours (the RAM copy is not set up here)
+        cpu.write(PAL + 2 * i, 2, 0x1041 * (i + 1))
+    cpu, rows = call(cpu, s, n, col, flag, shade=shade, height=height)
+    check(cpu.pc == BLUE, f"{name}: should fall back to the blue column {BLUE:#x}, pc={cpu.pc:#x}")
+    # the blue column's register contract (build_rgb.py blue_fast; the finishes took the same inputs)
+    check(cpu.r[2] == PAL + shade * 2, f"{name}: r2 = &palette[shade], got {cpu.r[2]:#x}")
+    check(cpu.r[9] == WORK + col * 2, f"{name}: r9 = column * 2 + work base, got {cpu.r[9]:#x}")
+    check(cpu.r[10] == height and cpu.r[8] == idx_ * 8, f"{name}: r10 = the height, r8 = idx*8 (got {cpu.r[10]}, {cpu.r[8]:#x})")
+    check((cpu.r[11] & 0xffffffff) == VCFG, f"{name}: r11 = this view's config {VCFG:#x}, got {cpu.r[11]:#x}")
+    if VIEW == 'perform':
+        check(cpu.peek32(STACK + 8) == ORIG_R13, f"{name}: r13 saved")
     untouched = all(cpu.read(WORK + col * 2 + BASE - k * ROW, 2) == 0 for k in range(ROWS))
     check(untouched, f"{name}: work buffer must be untouched")
+    # then the blue column itself, to EXIT
+    n_ = 0
+    while cpu.pc != EXIT:
+        cpu.step(); n_ += 1
+        assert n_ < 20000, "runaway (blue column)"
+    rows = [cpu.read(WORK + col * 2 + BASE - k * ROW, 2) for k in range(ROWS)]
+    check(rows == blue_rows(cpu, height, shade, flag) and cpu.r[15] == STACK and cpu.r[8] == idx_ * 8 and
+          cpu.r[10] == height and cpu.peek32(STACK + 8) == SAVED,
+          f"{name}: the blue column drawn at {BLUE:#x} (bar palette[shade], flag rows, GRAD14), EXIT with r8 / r10 / r15 kept")
     print(f"  fallback ok: {name}")
 
 
 good = Setup(); good.words = words
 for mode in (0, 1, 2, 255):
     st = Setup(); st.words = words; st.mode = mode; expect_fallback(f"mode byte = {mode} (BLUE)", st)
+for flag, height in ((8, 9), (16, 30), (24, 1), (0, ROWS), (0, 1), (8, ROWS - 1)):
+    st = Setup(); st.words = words; st.mode = 1
+    expect_fallback(f"BLUE, flag {flag}, height {height}", st, flag=flag, height=height)
 # 3Band (device byte 4) dispatches to band3, which reads PWV7; this harness has no PWV7 but DOES have valid PWV5, so
 # band3 falls back to the RGB path (fs1) and renders RGB -- the required "3Band -> RGB -> blue" chain (real 3-band
 # render with PWV7 is checked in verify_band3.py; the final blue fallback is checked there with no RGB data either).
@@ -423,7 +521,7 @@ def is_colour(cpu, ws, s=3, n=4, col=7, flag=0):
 
 def is_blue(cpu, s=3, n=4, col=7, flag=0):
     pc, rows = col_rows(cpu, s, n, col, flag)
-    return pc == RET
+    return pc == BLUE
 
 
 # (1) the private copy is exact, and the state block says so
@@ -964,8 +1062,16 @@ if CFG:
               f"(got {[hex(x) for x in cw[:4]]})")
     check_new(BODY is not None and cw[4] == BODY + 4, f"T4-4 [{VIEW}]: config +16 = band3's RGB fallback rgb_b3fb "
                                                      f"(the body + 4), got {cw[4]:#x}")
-    check_new(CAVE < cw[5] < _V['END'] and cw[5] < CFG, f"T4-4 [{VIEW}]: config +20 = this view's finish, inside its "
-                                                       f"low cave ({cw[5]:#x})")
+    fin = L['d_finish' if VIEW == 'detail' else 'p_finish']
+    check_new(fin is not None and CAVE < fin < CFG, f"T4-4 [{VIEW}]: the stock finish behind the entry, inside its low cave "
+                                                    f"({fin or 0:#x}; the reference route, no config points at it)")
+    pcf = L['p_cfg']
+    check_new(L['page'] is not None and L['page'] < cw[5] < BODY and _u16(img, cw[5]) == 0x6cb2 and
+              pcf is not None and _u32(img, L['d_cfg'] + 20) == _u32(img, pcf + 20) == cw[5],
+              f"T4-4 [{VIEW}]: config +20 = blue_fast in the far page before the body ({cw[5]:#x}: mov.l @r11,r12), the "
+              f"same word in both configs")
+    check_new(L['rampend'] is not None and L['page'] <= L['rampend'][1] - 128 < BODY,
+              f"T4-4 [{VIEW}]: the body's background ramp = band3's table (ramp(64)..ramp(1)) {L['rampend']}")
     # the end of this low cave's code: PERFORM = its config's end; detail = the refresh's PWV7 descriptor's end (the
     # refresh follows the config there); the rest up to the cave end stays the 0xff reserve
     if VIEW == 'perform':
