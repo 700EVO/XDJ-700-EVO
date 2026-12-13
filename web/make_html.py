@@ -48,7 +48,7 @@ FEATURES = [
         'FLAC files are decoded by the main CPU and fed to the DSP as a regular 16-bit stream (24-bit files are dithered to 16 bit)',
         'Audio has the highest priority; the extra load can make the screen&rsquo;s frame rate dip a little',
         'ALAC is not supported']),
-    ('tweaks', 'Tweaks', 'Two-decimal BPM, MATCHING, MK2 font and more', [
+    ('tweaks', 'Tweaks', 'Two-decimal BPM, Instant Doubles, MK2 font and more', [
         'BPM with two decimals (tap the BPM box), with finer tempo fader steps while it is on',
         'PHASE METER TYPE 2 and the QUANTIZE beat value (1/8, 1/4, 1/2 or 1 beat)',
         'Needle countdown on the overview waveform, adjustable vinyl brake length',
