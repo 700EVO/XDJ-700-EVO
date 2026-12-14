@@ -81,18 +81,18 @@ PAGE = r'''<!DOCTYPE html>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
 <title>XDJ-700 2.0 EVO Firmware Builder</title>
 <style>
-:root{--bg:#0b0c0f;--panel:#16181d;--edge:#2a2d34;--txt:#d9dbe0;--dim:#8a8f99;--cue:#ff8a00;--play:#27d35a;--red:#ff3b30;--lcd:#050607}
+:root{--bg:#0a0a0b;--panel:#111214;--edge:#222428;--txt:#d6d7da;--dim:#7d8088;--hi:#ececee;--play:#3f9f63;--red:#d0524c;--lcd:#050505}
 *{box-sizing:border-box}
-html{background:radial-gradient(ellipse at top,#1b1e25 0,#0b0c0f 60%) fixed;background-color:var(--bg)}
+html{background:var(--bg)}
 body{font:15px/1.55 -apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);max-width:60em;margin:0 auto;padding:1.5em 1em 3em}
-a{color:#7fb2ff}code{background:#22252c;padding:0 .35em;border-radius:3px;font-size:.92em}
-h1{font-size:1.7em;letter-spacing:.04em;margin:.2em 0 .1em}h1 b{color:var(--cue)}
+a{color:var(--hi);text-decoration-color:#55585f;text-underline-offset:2px}a:hover{text-decoration-color:var(--hi)}code{background:#1a1b1e;padding:0 .35em;border-radius:3px;font-size:.92em}
+h1{font-size:1.7em;font-weight:600;letter-spacing:.04em;margin:.2em 0 .1em;color:#b9bbc0}h1 b{color:var(--hi);font-weight:800}
 h2{font-size:1em;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:2em 0 .6em}
 .sub{color:var(--dim);margin:0 0 1.2em}
 /* the player */
-.deck{background:linear-gradient(#22252b,#15171b);border:1px solid var(--edge);border-radius:14px;padding:14px;box-shadow:0 10px 40px #000a,inset 0 1px 0 #ffffff14}
-.screen{background:var(--lcd);border:2px solid #000;border-radius:6px;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff10}
-.tbar{display:flex;align-items:center;gap:10px;padding:5px 8px;background:linear-gradient(#2b2e35,#1b1d22);font-size:13px;border-bottom:1px solid #000}
+.deck{background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:14px}
+.screen{background:var(--lcd);border:1px solid #000;border-radius:4px;overflow:hidden}
+.tbar{display:flex;align-items:center;gap:10px;padding:5px 8px;background:#16171a;font-size:13px;border-bottom:1px solid #000}
 .pn{background:#fff;color:#000;font-weight:800;border-radius:3px;padding:0 6px;font-size:14px}
 .tt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt small{color:var(--dim);margin-left:.6em}
 .key{color:#9ad1ff}.bpm{font:700 15px/1 ui-monospace,Menlo,monospace}.bpm small{font:10px sans-serif;color:var(--dim);margin-left:2px}
@@ -103,71 +103,71 @@ canvas{display:block;width:100%}
 /* controls */
 .ctl{margin-top:16px}
 .tp{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-width:11em;padding:.65em 1.4em;border-radius:8px;border:1px solid var(--edge);
- background:#262930;color:var(--txt);font:600 15px/1.2 -apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
-.btn:hover{background:#30343c}.btn:focus-visible{outline:2px solid #7fb2ff;outline-offset:2px}
-.build.ready{background:var(--cue);border-color:var(--cue);color:#111}.build.ready:hover{background:#ff9d2a}
-.build.on{background:#5a3510;border-color:var(--cue);color:#fff;cursor:progress}
-.save.off{opacity:.45;cursor:default}.save.off:hover{background:#262930}
-.save.lit{background:var(--play);border-color:var(--play);color:#08140c}.save.lit:hover{background:#3fe070}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-width:11em;padding:.65em 1.4em;border-radius:6px;border:1px solid var(--edge);
+ background:#18191c;color:var(--txt);font:600 15px/1.2 -apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
+.btn:hover{background:#202124;border-color:#33363b}.btn:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.build.ready{background:var(--hi);border-color:var(--hi);color:#0a0a0b}.build.ready:hover{background:#fff}
+.build.on{background:#2a2b2f;border-color:#55585f;color:#fff;cursor:progress}
+.save.off{opacity:.45;cursor:default}.save.off:hover{background:#18191c;border-color:var(--edge)}
+.save.lit{background:var(--play);border-color:var(--play);color:#fff}.save.lit:hover{background:#48ad6d}
 .slots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.slot{position:relative;display:block;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:10px 12px 10px 34px;cursor:pointer}
-.slot:hover{border-color:#3d424c}.slot input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
-.slot .led{position:absolute;left:12px;top:15px;width:10px;height:10px;border-radius:50%;background:#333;box-shadow:inset 0 1px 2px #000}
-.slot.has .led{background:var(--play);box-shadow:0 0 8px var(--play)}.slot.bad .led{background:var(--red);box-shadow:0 0 8px var(--red)}
+.slot{position:relative;display:block;background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:10px 12px 10px 34px;cursor:pointer}
+.slot:hover{border-color:#36393f}.slot input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.slot .led{position:absolute;left:12px;top:15px;width:10px;height:10px;border-radius:50%;background:#2a2b2f}
+.slot.has .led{background:var(--play)}.slot.bad .led{background:var(--red)}
 .slot b{letter-spacing:.04em}.slot .fn{display:block;font:12px ui-monospace,Menlo,monospace;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#log{margin-top:12px;white-space:pre-wrap;background:var(--lcd);border:1px solid var(--edge);border-radius:8px;padding:.6em .8em;min-height:6.5em;
+#log{margin-top:12px;white-space:pre-wrap;background:var(--lcd);border:1px solid var(--edge);border-radius:6px;padding:.6em .8em;min-height:6.5em;
  font:12.5px/1.45 ui-monospace,Menlo,monospace;color:#b8c0cc;max-height:16em;overflow:auto}
 #log:empty::before{content:"Pick both update files, then press Build.";color:#5d6470}
 .bad{color:var(--red);font-weight:bold}.ok{color:var(--play);font-weight:bold}
 #dl{min-height:1.2em;color:var(--play);margin:.6em 0 0}
 ol{padding-left:1.3em}li{margin:.3em 0}.note{color:var(--dim);font-size:.93em}
 .keys{display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle}
-.keys span{border:1px solid #555;border-radius:5px;padding:0 .45em;font:600 12px/1.6 -apple-system,sans-serif;background:#1d2026}
+.keys span{border:1px solid #3a3c41;border-radius:4px;padding:0 .45em;font:600 12px/1.6 -apple-system,sans-serif;background:#16171a}
 footer{margin-top:2.5em;color:#5d6470;font-size:.85em}
-.lead{font-size:1.05em;margin:.3em 0 .9em;color:#e4e6ea}
+.lead{font-size:1.05em;margin:.3em 0 .9em;color:#c9cbcf}
 .show{margin:0 0 1.1em}
 .flist{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.flist button{display:block;width:100%;text-align:left;cursor:pointer;background:var(--panel);border:1px solid var(--edge);border-left:3px solid var(--cue);
- border-radius:8px;padding:7px 10px;font:inherit;font-size:.86em;color:#b9bec7;line-height:1.35;transition:background .12s,border-color .12s}
+.flist button{display:block;width:100%;text-align:left;cursor:pointer;background:var(--panel);border:1px solid var(--edge);border-left:2px solid #2e3035;
+ border-radius:6px;padding:7px 10px;font:inherit;font-size:.86em;color:#b9bec7;line-height:1.35;transition:background .12s,border-color .12s}
 .flist button b{display:block;color:var(--txt);font-size:1.05em;margin-bottom:1px}
-.flist button:hover{background:#1c1f25;border-color:#3d424c;border-left-color:var(--cue)}
-.flist button[aria-selected=true]{background:#262016;border-color:#6a4a1c;border-left-color:var(--cue);color:#d3d6dc}
-.flist button:focus-visible{outline:2px solid #7fb2ff;outline-offset:1px}
+.flist button:hover{background:#16171a;border-color:#36393f;border-left-color:#55585f}
+.flist button[aria-selected=true]{background:#1b1c1f;border-color:#3a3c41;border-left-color:var(--hi);color:#d6d7da}
+.flist button:focus-visible{outline:2px solid var(--hi);outline-offset:1px}
 /* all panels share one grid cell, so the stage is as tall as the tallest panel and keeps that height while you switch */
 .fstage{display:grid;margin-top:8px}
 .fv{grid-area:1/1;visibility:hidden;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);background:var(--panel);
- border:1px solid var(--edge);border-radius:10px;padding:10px;gap:14px;align-items:center}
+ border:1px solid var(--edge);border-radius:6px;padding:10px;gap:14px;align-items:center}
 .fv.on{visibility:visible}
-.fv figure{margin:0;background:#000;border-radius:6px;aspect-ratio:8/3;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fv figure{margin:0;background:#000;border-radius:4px;aspect-ratio:8/3;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .fv img{display:block;max-width:100%;max-height:100%}
 .fv ul{margin:0;padding-left:1.15em;color:#b9bec7;font-size:.9em;line-height:1.45}.fv li{margin:.15em 0}
 .flac{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;justify-content:center;font:600 14px/1 -apple-system,"Segoe UI",Roboto,sans-serif;color:#cfd3da}
-.flac span{border:1px solid #3a3e47;border-radius:6px;padding:.55em .75em;background:#14161a}.flac i{font-style:normal;color:var(--cue)}
-.flac span.f{border-color:var(--cue);color:#fff}
+.flac span{border:1px solid #2e3035;border-radius:4px;padding:.55em .75em;background:#0d0e10}.flac i{font-style:normal;color:var(--dim)}
+.flac span.f{border-color:#7d8088;color:#fff}
 @media (max-width:900px){.flist{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.fv{grid-template-columns:1fr;align-content:start}}
 .links{display:flex;gap:10px;flex-wrap:wrap;margin:-.4em 0 1.3em}
-.pill{display:inline-flex;align-items:center;gap:.45em;padding:.35em .9em;border:1px solid var(--edge);border-radius:999px;background:#1b1e24;color:var(--txt);text-decoration:none;font-size:.9em}
-.pill:hover{border-color:#4a505b;background:#23272e}.pill i{font-style:normal;color:var(--cue)}.pill.sup i{color:#ff5a7a}
+.pill{display:inline-flex;align-items:center;gap:.45em;padding:.35em .9em;border:1px solid var(--edge);border-radius:6px;background:#111214;color:var(--txt);text-decoration:none;font-size:.9em}
+.pill:hover{border-color:#3a3c41;background:#18191c}.pill i{font-style:normal;color:var(--dim)}.pill.sup i{color:var(--dim)}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.card{display:block;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:14px 16px;color:var(--txt);text-decoration:none}
-.card:hover{border-color:#4a505b;background:#1c1f25}.card b{font-size:1.05em}.card .u{display:block;color:#7fb2ff;font:13px ui-monospace,Menlo,monospace;margin:.15em 0 .5em}
+.card{display:block;background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:14px 16px;color:var(--txt);text-decoration:none}
+.card:hover{border-color:#3a3c41;background:#16171a}.card b{font-size:1.05em}.card .u{display:block;color:var(--dim);font:13px ui-monospace,Menlo,monospace;margin:.15em 0 .5em}
 .card ul{margin:0;padding-left:1.1em;color:#b9bec7;font-size:.93em}.card li{margin:.15em 0}.card p{margin:0;color:#b9bec7;font-size:.93em}
 /* changelog: one expandable section (closed by default); inside, a fixed-height box with its own scrollbar */
 .clog{margin:2em 0 0}
 .clog>summary{display:flex;align-items:center;gap:.55em;width:fit-content;list-style:none;cursor:pointer;padding:.15em .4em .15em .2em;border-radius:6px}
 .clog>summary::-webkit-details-marker{display:none}
-.clog>summary::before{content:'';flex:none;width:0;height:0;border-left:.42em solid var(--cue);border-top:.3em solid transparent;
+.clog>summary::before{content:'';flex:none;width:0;height:0;border-left:.42em solid var(--dim);border-top:.3em solid transparent;
  border-bottom:.3em solid transparent;transition:transform .15s}
 .clog[open]>summary::before{transform:rotate(90deg)}
 .clog>summary h2{margin:0}.clog>summary:hover h2{color:var(--txt)}
-.clog>summary:focus-visible{outline:2px solid #7fb2ff;outline-offset:2px}
+.clog>summary:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 .log{height:25em;overflow-y:auto;overscroll-behavior:contain;margin-top:.6em;background:var(--panel);border:1px solid var(--edge);
- border-radius:10px;padding:.7em 1em;scrollbar-width:thin;scrollbar-color:#3d424c transparent}
-.log:focus-visible{outline:2px solid #7fb2ff;outline-offset:2px}
+ border-radius:6px;padding:.7em 1em;scrollbar-width:thin;scrollbar-color:#33363b transparent}
+.log:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 .log::-webkit-scrollbar{width:10px}.log::-webkit-scrollbar-track{background:transparent}
-.log::-webkit-scrollbar-thumb{background:#3d424c;border-radius:5px;border:2px solid var(--panel)}
+.log::-webkit-scrollbar-thumb{background:#33363b;border-radius:5px;border:2px solid var(--panel)}
 .log dl{margin:0}.log dt{font-weight:600;margin-top:.9em;padding-top:.6em;border-top:1px solid var(--edge)}
 .log dt:first-child{margin-top:0;padding-top:0;border-top:0}
 .log dt span{color:var(--dim);font-weight:400;font-size:.9em;margin-left:.6em}
@@ -175,9 +175,9 @@ footer{margin-top:2.5em;color:#5d6470;font-size:.85em}
 .log ul{margin:.15em 0 0;padding-left:1.25em}.log li{margin:.12em 0}.log li::marker{color:var(--dim)}
 .log .grp{margin:.45em 0 0;color:var(--txt);font-weight:600}.log .grp:first-child{margin-top:.2em}
 /* the manual: a plain link in the deck's button row, always enabled, set apart from the Build -> Download pair */
-.btn.man{margin-left:auto}.man .pdf{margin-right:.6em;padding:.3em .4em;border-radius:4px;background:var(--cue);color:#111;font:800 11px/1 -apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.06em}
-.pill:focus-visible,.card:focus-visible{outline:2px solid #7fb2ff;outline-offset:2px}
-.card.sup{border-color:#5a2a35}.card.sup:hover{border-color:#ff5a7a}.card.sup b::before{content:'\2665  ';color:#ff5a7a}
+.btn.man{margin-left:auto}.man .pdf{margin-right:.6em;padding:.3em .4em;border-radius:3px;background:#222428;color:var(--hi);font:800 11px/1 -apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.06em}
+.pill:focus-visible,.card:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.card.sup b::before{content:'\2665  ';color:var(--dim)}
 @media (max-width:640px){.slots,.cards{grid-template-columns:1fr}.btn{flex:1}}
 </style></head><body>
 <h1>XDJ-700 <b>2.0 EVO</b> Firmware Builder</h1>
