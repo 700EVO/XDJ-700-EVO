@@ -25,7 +25,7 @@ FEATURES = [
         'GATE CUE: a gated hot cue plays only while you hold its pad']),
     ('waveforms', 'Waveform colors', 'MONO, RGB and 3Band, playhead LEFT or CENTER', [
         'The three waveform color modes of the XDJ-1000MK2 and the CDJ-3000',
-        'MONO in a color of your choice, or the background color of the USB stick',
+        'MONO in stock blue or a color of your choice',
         'Playhead position LEFT or CENTER',
         'Loaded from the rekordbox USB stick (DEVSETTING.DAT) and over PRO DJ LINK']),
     ('beatjump', 'Beat Jump', '1-beat arrows, 1&ndash;32 beat pads in PERFORM', [
