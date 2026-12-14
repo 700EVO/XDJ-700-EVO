@@ -84,18 +84,15 @@ User manual: [`docs/manual/`](docs/manual/), PDF on the [releases page](https://
 
 - **1.0.2** (2026-12-13):
   - Bugfixes:
-    - Playback engine: the player would freeze when loading a track with an Active Loop.
+    - Playback engine: the player would freeze when loading a track with an Active Memory Loop.
     - Beat grid editing: the new grid no longer snaps back when you stop turning, and edits are saved correctly.
     - CDJ mode pause: no more high-pitched tone while paused with MASTER TEMPO turned on.
-    - Minor PHASE METER TYPE 2 and BPM display fixes.
   - Features & improvements:
-    - BEAT JUMP: the pads and the 1-beat arrows are dimmed while that jump is not possible yet, for example while
-      buffering or when the jump is out of range.
-    - Small visual fix: the rekordbox / LINK / USB buttons now line up with the title bar.
-    - BPM with two decimals: tap the BPM box to switch it on or off. One-decimal mode works exactly as stock, with the
-      original 0.02 %, 0.05 % and 0.5 % steps, depending on the pitch range. In two-decimal mode, the full resolution
-      of the pitch fader is used.
+    - BPM with two decimals: tap the BPM box to switch it on or off. One-decimal mode works exactly as stock, with the original 0.02 %, 0.05 % and 0.5 % steps, depending on the pitch range. In two-decimal mode, the full resolution of the pitch fader is used.
+    - BEAT JUMP: the pads and the 1-beat arrows are dimmed while that jump is not possible yet, for example while buffering or when the jump is out of range.
     - Roughly 70 % more efficient detail waveform rendering.
+    - Small visual fix: the rekordbox / LINK / USB buttons now line up with the title bar.
+    - Minor PHASE METER TYPE 2 and BPM display fixes.
 - **1.0.1** (2026-12-07): PHASE METER TYPE 2: the master row's bar spacing now follows the master's tempo
   (its BPM x pitch, as on the XDJ-1000MK2). Before, a pitched master's red bar ticks ran apart from your own
   towards the edges of the meter.
