@@ -11,17 +11,18 @@ See ../docs/mono_FINDINGS.md.
 What it does
 ------------
 * UTILITY row "MONO WAVEFORM COLOR" directly under QUANTIZE BEAT VALUE, values (all caps):
-  PINK, RED, ORANGE, YELLOW, GREEN, AQUA, BLUE (DEFAULT), PURPLE, USB BACKGROUND.  PINK .. PURPLE but BLUE are the
+  PINK, RED, ORANGE, YELLOW, GREEN, AQUA, BLUE (DEFAULT), PURPLE, USB BACKGROUND, DISCO, VERIDIS QUO
+  (T6-17: easter eggs, never named in docs / README / manual / builder page; notes at the end of this file).  PINK .. PURPLE but BLUE are the
   stock BACKGROUND COLOR strings (pointer table data ROM 0x08e3c24c entries 1..8, asserted); "BLUE (DEFAULT)" and
   "USB BACKGROUND" are this stage's own strings.  Default BLUE (DEFAULT) = today's blue look, byte for byte.
-* State MC (byte) = the code K: the stick's ColorID numbering, 1 PINK .. 6 AQUA, 7 BLUE (DEFAULT), 8 PURPLE, and 9 USB
-  BACKGROUND (row index = K - 1).  Kept on the player only: flash settings record byte 6 bits 4..6 = v and byte 7 bit 3
+* State MC (byte) = the code K: the stick's ColorID numbering, 1 PINK .. 6 AQUA, 7 BLUE (DEFAULT), 8 PURPLE, 9 USB
+  BACKGROUND, 10 DISCO, 11 VERIDIS QUO (row index = K - 1).  Kept on the player only: flash settings record byte 6 bits 4..6 = v and byte 7 bit 3
   = e (docs: Combined docs/SETTINGS_RECORD.md).  The stock settings task's boot loader
   FUN_08c5be40 owns byte 6 bit 0 (1 = erase the sector + the ROM default record: EVERY setting lost) and reads bits 4..6
   as the record's format version (0 / 1 = migrate: bytes 4..5 rewritten; >= 2 kept), so byte 6 bit 0 is always 0 and v
-  is always 2..7; 6 values for 9 codes, so the PLAYHEAD player copy's bit (byte 7 bit 3, unused as build_wcp.py
+  is always 2..7; 6 values for 11 codes, so the PLAYHEAD player copy's bit (byte 7 bit 3, unused as build_wcp.py
   has PLAYER_COPY = False) is the extra bit e.  (v, e): BLUE (DEFAULT) (2, 0), PINK (4, 0), USB BACKGROUND (5, 0),
-  ORANGE (6, 0), RED (7, 0), YELLOW (2, 1), GREEN (3, 1), AQUA (4, 1), PURPLE (5, 1); the four e = 0 colours PINK /
+  ORANGE (6, 0), RED (7, 0), YELLOW (2, 1), GREEN (3, 1), AQUA (4, 1), PURPLE (5, 1), DISCO (6, 1), VERIDIS QUO (7, 1) (the field is now full; (3, 0) = 0x32 stays reserved); the four e = 0 colours PINK /
   ORANGE / BLUE (DEFAULT) / USB BACKGROUND keep the byte-6 patterns of the earlier encoding (the ones the stock
   loader kept).  The ROM default record (byte 6 0x22), a reset (r5 = 0), the stale bit 4 an older build left
   (0x32, e = 0) and every unused pattern read as BLUE (DEFAULT).  PLAYER_COPY = True in build_wcp.py is refused (the bit
@@ -45,6 +46,24 @@ What it does
   and a contrast floor, each table keeping its distinct shades and OKLab-L order (asserted here; the bytes pinned in
   SETS_SHA).  Loop / region rows, hot cue colours, RGB and 3Band themselves are untouched; RGB / 3Band tracks without
   colour data fall back to the MONO colour (the same tables).
+* DISCO (K 10, (v, e) = (6, 1)) and VERIDIS QUO (K 11, (7, 1)), T6-17: the last two values, after USB BACKGROUND.  The
+  whole MONO look (detail, PERFORM and the overview: one set, "follow the detail") steps to the next colour of SEQ on
+  every beat (DISCO) or every 1/4 beat (VERIDIS QUO) the playhead crosses.  The beat clock is the phase meter TYPE 2 own
+  row's (build_phasemeter.py draw_own, hardware-tested): the MidManager beat grid *(0x09d24340 + 0x3a8) (count @+4,
+  16-byte entries @+0x10, ms @+4), the GRID offset *(0x09d24340 + 0x3b4) and the GUI frame copy of the playhead in ms
+  0x0c0e6b84 (one snapshot per GUI pass: the three wrappers of a frame see the same position).  pos = playhead - offset;
+  i = the last entry with ms <= pos (binary search; 0 before the first beat); DISCO index = i, VERIDIS QUO index = 4 i +
+  q, q = [4d >= L] + [4d >= 2L] + [4d >= 3L] with d = pos - ms_i, L = ms_i+1 - ms_i (q = 0 past the last beat or for
+  L <= 0): shifts, adds and signed compares only (no MACL, no divide).  Step per crossing (option S): when the index
+  differs from LASTIDX, LASTIDX = index and STEP = (STEP + 1) & 7; the colour = SEQ[STEP].  A loop that starts on a
+  beat line never shows the next index (it wraps back to the same beat / quarter), so a backward move of more than half
+  the unit inside it (LASTPOS - pos > L / 2 DISCO, > L / 8 VERIDIS QUO; LASTPOS = the last pos, stored only when it
+  changes) is a step too: a 1-beat loop (DISCO) or a 1/4-beat loop roll (VERIDIS QUO) keeps stepping, reverse play
+  (about 33 ms per frame) does not add steps, shorter loops than the unit hold their colour.  So loops, hot cue jumps
+  and scratching across a beat keep stepping, a paused deck stays still, a repeated call in the same frame writes nothing.
+  No grid (pointer not heap RAM or not 4-byte aligned - an unaligned mov.l is the fatal address error -, count 0 or
+  > 0x4000) or no track: ColorID 0 = the BLUE (DEFAULT) look, the state kept.  SEQ = one fixed contrast-jump order of
+  the 8 MONO colours for both values (SEQ_NAMES below, asserted maximal), resolved through the same SETIDX path.
 
 usage: build_mono.py <in app (s15g)> <out app>
 """
@@ -93,8 +112,21 @@ STOCK = {'pal': [0x09f1, 0x0af7, 0x037f, 0x0d5e, 0x55be, 0x757f, 0x757f, 0xcf3f]
          'g14': [(j << 5) | j for j in range(14)]}
 # ------------------------------------------------------------------------------------------------ the row
 CODES = [('PINK', 1), ('RED', 2), ('ORANGE', 3), ('YELLOW', 4), ('GREEN', 5), ('AQUA', 6), ('BLUE (DEFAULT)', 7),
-         ('PURPLE', 8), ('USB BACKGROUND', 9)]  # (text, code K) in row order: row index = K - 1
-K_DEFAULT, K_USB = 7, 9
+         ('PURPLE', 8), ('USB BACKGROUND', 9), ('DISCO', 10), ('VERIDIS QUO', 11)]  # (text, code K): row index = K - 1
+K_DEFAULT, K_USB, K_DISCO, K_VQ = 7, 9, 10, 11
+K_MAX = 11
+# T6-17 beat clock (the phase meter TYPE 2 own row's sources, build_phasemeter.py draw_own)
+MIDCTX, GRID_PTR, GRID_OFFS = 0x09d24340, 0x3a8, 0x3b4     # MidManager ctx: beat grid object pointer, GRID offset (ms)
+POS_MS = 0x0c0e6b84                                        # GUI frame copy: playhead position (ms)
+GRID_CMAX = 0x4000                                         # count limit (as draw_own)
+# the colour order (user 2026-12-14: "Contrast jumps", the same order for DISCO and VERIDIS QUO): the cycle of the 8
+# MONO colours whose smallest step (OKLab distance of the stock bar pictures' main colours BAR565, the last step back
+# to the first included) is the largest of all 5040 cycles, ties broken by the largest sum of steps (asserted below;
+# the mirror cycle ties, this one starts PINK -> GREEN).  Smallest step 0.241 (ORANGE -> BLUE is the next smallest).
+SEQ_NAMES = ['PINK', 'GREEN', 'PURPLE', 'ORANGE', 'BLUE', 'YELLOW', 'RED', 'AQUA']
+CID = {'PINK': 1, 'RED': 2, 'ORANGE': 3, 'YELLOW': 4, 'GREEN': 5, 'AQUA': 6, 'BLUE': 7, 'PURPLE': 8}
+SEQ = [CID[n] for n in SEQ_NAMES]                     # ColorIDs, through SETIDX like every other colour
+STEP_INIT, LASTIDX_INIT = 7, 0xffffffff                   # the first crossing shows SEQ[0]
 SET_NAMES = ['BLUE'] + MC_.GENERATED            # set 0 = the stock tables (BLUE (DEFAULT), and ColorID 7 BLUE)
 SETIDX = [0, 1, 2, 3, 4, 5, 6, 0, 7]            # resolved ColorID 0..8 -> set (0 / 7 -> the stock set)
 LAYOUT = [('pal', 0, 8), ('pal2', 16, 8), ('fb', 32, 12), ('r1', 56, 8), ('r2', 72, 8), ('g14', 88, 14)]   # (table, byte offset, n)
@@ -106,13 +138,16 @@ SETLEN = 116
 # setting, stock and mod, reset); v = bits 4..6 = 0 / 1 -> format migration (bytes 4..5 = 95 04, v = 2, record rewritten);
 # v >= 2 -> kept.  So MONO keeps bit 0 = 0 and v in 2..7 for every code, and takes e = byte 7 bit 3 as its 4th bit.
 VE = {7: (2, 0), 1: (4, 0), 9: (5, 0), 3: (6, 0), 2: (7, 0),          # BLUE (DEFAULT), PINK, USB BACKGROUND, ORANGE, RED
-      4: (2, 1), 5: (3, 1), 6: (4, 1), 8: (5, 1)}                     # YELLOW, GREEN, AQUA, PURPLE
+      4: (2, 1), 5: (3, 1), 6: (4, 1), 8: (5, 1),                     # YELLOW, GREEN, AQUA, PURPLE
+      10: (6, 1), 11: (7, 1)}                                         # DISCO, VERIDIS QUO (T6-17)
+VE_RESERVED = (3, 0)             # byte 6 0x32 (e = 0): the stale bit 4 an earlier build left - never assigned, reads BLUE
+                                 # (DEFAULT).  With 11 codes every other (v, e) is used: the MONO field is full.
 M6, M7 = 0x71, 0x08              # the record bits MONO owns: byte 6 bits 0 (kept 0) / 4..6, byte 7 bit 3
 OLD_SAFE = {1: 0x40, 3: 0x60, 7: 0x20, 9: 0x50}   # the earlier byte-6 patterns the stock loader kept: unchanged
 
 
 def enc(k):                     # code K -> table byte: v << 4 (-> byte 6 bits 4..6) | e << 3 (-> byte 7 bit 3)
-    v, e = VE.get(k if 1 <= k <= 9 else K_DEFAULT, VE[K_DEFAULT])
+    v, e = VE.get(k if 1 <= k <= K_MAX else K_DEFAULT, VE[K_DEFAULT])
     return (v << 4) | (e << 3)
 
 
@@ -125,8 +160,12 @@ def dec_index(i):               # the unpacker's table index i = v | (b7 & 8) ->
     return dec((i & 7) << 4, i & 8)
 
 
-assert all(dec(enc(k) & M6, enc(k) & M7) == k for k in range(1, 10)) and enc(K_DEFAULT) == 0x20
-assert len({VE[k] for k in range(1, 10)}) == 9 and sorted(VE) == list(range(1, 10))
+assert all(dec(enc(k) & M6, enc(k) & M7) == k for k in range(1, K_MAX + 1)) and enc(K_DEFAULT) == 0x20
+assert len({VE[k] for k in range(1, K_MAX + 1)}) == K_MAX and sorted(VE) == list(range(1, K_MAX + 1))
+assert [k for t, k in CODES] == list(range(1, K_MAX + 1)) and K_MAX <= 15, "row index = K - 1; the packer stores K & 15"
+assert VE_RESERVED not in VE.values() and all(v >= 2 for v, e in VE.values()), "(3, 0) = 0x32 stays unassigned"
+assert {(v, e) for v in range(2, 8) for e in (0, 1)} - set(VE.values()) == {VE_RESERVED}, "the MONO field: (3, 0) is the only free (v, e)"
+assert VE[K_DISCO] == (6, 1) and VE[K_VQ] == (7, 1), "T6-17: the two codes proven with the stock loader (t617/proof)"
 for k in range(16):             # every byte the packer can write (K & 15): the stock loader keeps the record
     t = enc(k)
     assert t & ~(M6 | M7) == 0 and t & 1 == 0 and (t >> 4) & 7 >= 2, f"MONO code {k}: {t:#04x} would trip the stock loader"
@@ -247,6 +286,19 @@ SETS_SHA = 'ae6f8893164e570b19a4ac78f6d264e9e62c641fa53593a09519acc0af54cb79'   
 got_sha = hashlib.sha256(sets_bytes).hexdigest()
 assert got_sha == SETS_SHA, f"the colour sets changed: {got_sha} (pinned {SETS_SHA}; review the tables, then re-pin)"
 
+
+# T6-17: the contrast-jump order SEQ_NAMES = a maximal cycle (smallest step, then the sum of steps) of the 8 colours
+def seq_score(names):
+    lab = {n: MC_.oklab(MC_.rgb(BAR565[n])) for n in names}
+    st = [sum((x - y) ** 2 for x, y in zip(lab[names[i]], lab[names[(i + 1) % len(names)]])) ** 0.5 for i in range(len(names))]
+    return round(min(st), 9), round(sum(st), 9)
+
+
+assert sorted(SEQ_NAMES) == sorted(BAR565) and sorted(SEQ) == list(range(1, 9)) and len(set(SEQ)) == 8
+_best = max(seq_score(['PINK'] + list(p)) for p in __import__('itertools').permutations([n for n in BAR565 if n != 'PINK']))
+assert seq_score(SEQ_NAMES) == _best, f"SEQ_NAMES is not a maximal contrast cycle: {seq_score(SEQ_NAMES)} < {_best}"
+assert all(SETIDX[c] != SETIDX[SEQ[(i + 1) % 8]] for i, c in enumerate(SEQ)), "SEQ: every step changes the set"
+
 # ------------------------------------------------------------------------------------------------ data
 cur = AREA
 
@@ -277,7 +329,7 @@ assert SETLEN == sum(2 * n for f, o, n in LAYOUT)
 put_bytes(DESC, b''.join(struct.pack('<II', DST[f], n) for f, off, n in LAYOUT) + bytes(4))
 LABEL = alloc(len(utf16z(LABEL_TEXT)), 2); put_bytes(LABEL, utf16z(LABEL_TEXT))
 OWN = {}
-for t in ('BLUE (DEFAULT)', 'USB BACKGROUND'):
+for t in ('BLUE (DEFAULT)', 'USB BACKGROUND', 'DISCO', 'VERIDIS QUO'):
     OWN[t] = alloc(len(utf16z(t)), 2); put_bytes(OWN[t], utf16z(t))
 STRP = []
 for t, k in CODES:
@@ -285,14 +337,22 @@ for t, k in CODES:
 VALS = alloc(4 * len(CODES))
 put_bytes(VALS, b''.join(struct.pack('<I', p) for p in STRP))
 assert [ustr(p) for p in STRP] == [t for t, k in CODES]
+BEAT = alloc(12)                                  # T6-17 state: +0 LASTIDX (u32, the last beat / quarter index), +4 STEP
+LASTIDX, STEP, LASTPOS = BEAT, BEAT + 4, BEAT + 8  # (u8, the SEQ position; the first crossing shows SEQ[0]), +8 LASTPOS
+put32(LASTIDX, LASTIDX_INIT); put_bytes(STEP, bytes([STEP_INIT, 0, 0, 0])); put32(LASTPOS, 0)   # (s32, pos - offset)
+SEQ_A = alloc(8); put_bytes(SEQ_A, bytes(SEQ))    # the colour order (ColorIDs), both values
 
 asm = f"""
 ; ------------------------------------------------------------------ mono_sync: r0..r3 and T only (no MACL / MACH, no FPU,
-; no call; the copy path saves r4..r7 itself).  The resolved set is copied only when it is not APPLIED.
+; no call; the copy path and the beat clock save r4..r7 themselves).  The resolved set is copied only when it is not APPLIED.
 mono_sync:
     mov.l M_mc,r1
     mov.b @r1,r0
     extu.b r0,r0                ; K
+    cmp/eq #{K_DISCO},r0
+    bt ms_beat                  ; DISCO (every beat)
+    cmp/eq #{K_VQ},r0
+    bt ms_beat                  ; VERIDIS QUO (every 1/4 beat)
     cmp/eq #{K_USB},r0
     bf ms_k
     mov.l M_trk,r1
@@ -378,6 +438,171 @@ ms_done:
     mov.l @r15+,r5
     rts
     mov.l @r15+,r4
+
+; ------------------------------------------------------------------ T6-17 beat clock (DISCO / VERIDIS QUO): r0 = K.  The
+; phase meter TYPE 2 own row's grid read (draw_own) inline, plus a 4-byte alignment test of both pointers.  Saves r4..r7,
+; shifts / adds / signed compares only.  -> ms_k with r0 = SEQ[STEP] (a step when the index changed), or 0 (no grid).
+ms_beat:
+    mov.l r4,@-r15
+    mov.l r5,@-r15
+    mov.l r6,@-r15
+    mov.l r7,@-r15
+    mov r0,r7                   ; K
+    mov.l B_ctx,r1
+    mov.w B_grid,r0
+    mov.l @(r0,r1),r4           ; beat grid object
+    add #{GRID_OFFS - GRID_PTR},r0
+    mov.l @(r0,r1),r6           ; GRID offset (ms): a beat lies at its entry's ms + this
+    mov r4,r0
+    tst #3,r0
+    bf mb_none                  ; unaligned: no mov.l from it (address error)
+    shlr16 r0
+    shlr8 r0
+    add #-12,r0
+    mov #3,r1
+    cmp/hi r1,r0
+    bt mb_none                  ; not 0x0c000000..0x0fffffff (NULL, ROM, I/O ...)
+    mov.l @(4,r4),r5            ; count
+    tst r5,r5
+    bt mb_none
+    mov.w B_cmax,r1
+    cmp/hi r1,r5
+    bt mb_none                  ; > 0x4000
+    mov.l @(16,r4),r4           ; entries (16 B each, ms at +4)
+    mov r4,r0
+    tst #3,r0
+    bf mb_none
+    shlr16 r0
+    shlr8 r0
+    add #-12,r0
+    mov #3,r1
+    cmp/hi r1,r0
+    bt mb_none
+    mov.l B_pos,r1
+    mov.l @r1,r3                ; playhead (ms, the GUI frame copy)
+    sub r6,r3                   ; pos = playhead - offset
+    mov #0,r1                   ; binary search: r1 = the first entry with ms > pos (count if none)
+    mov r5,r2
+mb_bs:
+    cmp/hs r2,r1
+    bt mb_bsd
+    mov r1,r6
+    add r2,r6
+    shlr r6                     ; mid
+    mov r6,r0
+    shll2 r0
+    shll2 r0
+    add r4,r0
+    mov.l @(4,r0),r0            ; ms[mid]
+    cmp/gt r3,r0
+    bf mb_lo
+    bra mb_bs
+    mov r6,r2                   ; ms[mid] > pos: hi = mid
+mb_lo:
+    mov r6,r1
+    bra mb_bs
+    add #1,r1                   ; lo = mid + 1
+mb_bsd:
+    mov #0,r2                   ; r2 = the loop-wrap threshold (0: none)
+    tst r1,r1
+    bt mb_idx                   ; before the first beat: index 0 (i = 0, q = 0)
+    add #-1,r1                  ; i = the last entry with ms <= pos
+    mov r1,r0
+    add #1,r0
+    cmp/hs r5,r0
+    bt mb_last                  ; past the last beat: no L (q = 0)
+    shll2 r0
+    shll2 r0
+    add r4,r0                   ; &entry[i + 1]
+    mov.l @(4,r0),r2            ; ms[i + 1]
+    add #-16,r0
+    mov.l @(4,r0),r0            ; ms[i]
+    sub r0,r2                   ; L = ms[i + 1] - ms[i]
+    mov r3,r6
+    sub r0,r6                   ; d = pos - ms[i]
+    cmp/pl r2
+    bt mb_lok
+    mov #0,r2                   ; L <= 0 (a broken grid): q = 0, no wrap threshold
+mb_lok:
+    mov r7,r0
+    cmp/eq #{K_DISCO},r0
+    bf mb_vq
+    bra mb_idx
+    shlr r2                     ; DISCO: index = i, wrap threshold L / 2
+mb_vq:
+    shll2 r1                    ; 4 i
+    tst r2,r2
+    bt mb_idx                   ; L <= 0: q = 0
+    shll2 r6                    ; 4 d
+    cmp/ge r2,r6
+    bf mb_vqt                   ; 4 d < L
+    add #1,r1
+    mov r2,r0
+    add r2,r0                   ; 2 L
+    cmp/ge r0,r6
+    bf mb_vqt
+    add #1,r1
+    add r2,r0                   ; 3 L
+    cmp/ge r0,r6
+    bf mb_vqt
+    add #1,r1                   ; index = 4 i + q
+mb_vqt:
+    shlr2 r2
+    bra mb_idx
+    shlr r2                     ; VERIDIS QUO: wrap threshold L / 8 (half a quarter)
+mb_last:
+    mov r7,r0
+    cmp/eq #{K_DISCO},r0
+    bt mb_idx
+    shll2 r1                    ; VERIDIS QUO past the last beat: 4 i
+mb_idx:                         ; r1 = index, r2 = wrap threshold (0: none), r3 = pos
+    mov.l B_state,r6
+    mov.l @(8,r6),r0            ; LASTPOS
+    cmp/eq r3,r0
+    bt mb_same                  ; the same position (paused, or the 2nd / 3rd call of a frame): no write
+    mov.l r3,@(8,r6)            ; LASTPOS = pos
+    sub r3,r0                   ; how far the playhead went back
+    tst r2,r2
+    bt mb_same
+    cmp/gt r2,r0
+    bt mb_step                  ; back more than half the unit inside it: a loop wrap (or a jump / scratch back)
+mb_same:
+    mov.l @r6,r0
+    cmp/eq r1,r0
+    bt mb_seq                   ; the same beat / quarter: no step
+mb_step:
+    mov.l r1,@r6                ; LASTIDX = index
+    mov.b @(4,r6),r0
+    add #1,r0
+    and #7,r0
+    mov.b r0,@(4,r6)            ; STEP = (STEP + 1) & 7
+mb_seq:
+    mov.b @(4,r6),r0
+    and #7,r0
+    mov.l B_seq,r1
+    bra mb_out
+    mov.b @(r0,r1),r0           ; ColorID SEQ[STEP] (1..8)
+mb_none:
+    mov #0,r0                   ; no grid / no track: the BLUE (DEFAULT) look, the state kept
+mb_out:
+    mov.l @r15+,r7
+    mov.l @r15+,r6
+    mov.l @r15+,r5
+    bra ms_k
+    mov.l @r15+,r4
+.align 4
+B_ctx:
+    .long {MIDCTX:#x}
+B_pos:
+    .long {POS_MS:#x}
+B_state:
+    .long {BEAT:#x}
+B_seq:
+    .long {SEQ_A:#x}
+B_grid:
+    .word {GRID_PTR:#x}
+B_cmax:
+    .word {GRID_CMAX:#x}
 .align 4
 M_mc:
     .long {MC:#x}
@@ -527,11 +752,11 @@ S_pack_next:
 S_unpack_next:
     .long {unpack_next:#x}
 """
-code_addr = alloc(0x200, 4)
-a = Asm(code_addr)
+code_addr = alloc(0x400, 4)                       # (0x200 until T6-17; the page still ends at 0x09210000 - later stages keep
+a = Asm(code_addr)                                # their addresses)
 a.src(asm)
 code = a.assemble()
-assert len(code) <= 0x200, hex(len(code))
+assert len(code) <= 0x400, hex(len(code))
 put_bytes(code_addr, code)
 L = a.labels
 assert L['mono_sync'] == code_addr
@@ -608,6 +833,7 @@ print(f"mono: code {code_addr:#x}..{code_addr + len(code):#x}, area to {cur:#x},
 for nm in MC_.GENERATED:
     print(f"  {nm:7s} lift {GEN[nm]['lift']:.2f}, L range " +
           " ".join(f"{k} {GEN[nm]['ratio'][k]:.0%}" for k, n, _ in MC_.TABLES) + f", {GEN[nm]['moved']} nudged")
+print("beat colours (DISCO / VERIDIS QUO) in this order: " + " ".join(SEQ_NAMES) + f", state {BEAT:#x}, code {len(code):#x} B")
 print("sets sha256", got_sha)
 print("sha256", hashlib.sha256(img).hexdigest())
 json.dump({'stage': 'build_mono.py', 'AREA': AREA, 'AREA_END': AREA_END, 'AREA_USED': cur, 'MC': MC, 'APPLIED': APPLIED,
@@ -621,4 +847,51 @@ json.dump({'stage': 'build_mono.py', 'AREA': AREA, 'AREA_END': AREA_END, 'AREA_U
            'POOLS': {f'{p:#x}': [WRAP[p], MEMSET] for p in POOLS}, 'POOL_USERS': {f'{p:#x}': u for p, u in POOLS.items()},
            'BLUE1': BLUE1, 'BLUE2': BLUE2, 'GRAD14': GRAD14, 'PAL_D': PAL_D, 'PAL_P': PAL_P, 'PAL_FB': PAL_FB,
            'TRK': TRKCOLP, 'DEVREC': DEVREC, 'OWNREC': OWNREC, 'COLORID': COLORID,
-           'chain': {'pack': pack_next, 'unpack': unpack_next}}, open(sys.argv[2] + '.syms.json', 'w'), indent=1)
+           'chain': {'pack': pack_next, 'unpack': unpack_next},
+           'K_DISCO': K_DISCO, 'K_VQ': K_VQ, 'K_MAX': K_MAX, 'VE_RESERVED': list(VE_RESERVED), 'SEQ': SEQ, 'SEQ_NAMES': SEQ_NAMES,
+           'SEQ_A': SEQ_A, 'BEAT': BEAT, 'LASTIDX': LASTIDX, 'STEP': STEP, 'LASTPOS': LASTPOS, 'LASTIDX_INIT': LASTIDX_INIT, 'STEP_INIT': STEP_INIT,
+           'MIDCTX': MIDCTX, 'GRID_PTR': GRID_PTR, 'GRID_OFFS': GRID_OFFS, 'POS_MS': POS_MS, 'GRID_CMAX': GRID_CMAX}, open(sys.argv[2] + '.syms.json', 'w'), indent=1)
+
+
+# ---- T6-17 notes (kept here, not in docs/: both modes are easter eggs). VERIDIS QUO = the same clock per 1/4 beat
+# (q = [4d>=L]+[4d>=2L]+[4d>=3L]; its loop-wrap threshold is L/8, user OK 2026-12-14 to keep the loop rule).
+# ## DISCO (T6-17)
+#
+# The whole MONO look (detail, PERFORM and the overview together: the overview follows the detail, one set) steps to the
+# next color on every beat the playhead crosses (user decisions 2026-12-14: whole waveform at once, "contrast jumps",
+# overview follows the detail).
+#
+# * **No new hook, no new stage**: mono_sync's entry tests K = 10 and branches to its beat clock (`ms_beat`), which
+#   produces a ColorID and joins the existing ColorID -> set path (`ms_k` / SETIDX / copy on change).  Register contract
+#   unchanged (r0..r3 and T visible to the caller; r4..r7 pushed / popped; shifts, adds and signed compares only: no MACL /
+#   MACH, no FPU, no call).  Code reservation 0x200 -> 0x400 (the page still ends at 0x09210000, so s15i and every later
+#   stage keep their addresses).
+# * **Beat source** = the phase meter TYPE 2 own row's (`build_phasemeter.py` draw_own, hardware-tested since 1.0.1): the
+#   MidManager beat grid `*(0x09d24340 + 0x3a8)` (count @+4, 16-byte entries @+0x10, ms @+4), the GRID offset
+#   `*(0x09d24340 + 0x3b4)` (a GRID edit is followed live), the GUI frame copy of the playhead in ms `0x0c0e6b84` (one
+#   snapshot per GUI pass, so the three wrappers of a frame see the same position: no mixed frame, no double step).
+#   pos = playhead - offset; i = the last entry with ms <= pos (binary search, as draw_own); 0 before the first beat.
+# * **Guards**: grid object and entries pointer in 0x0c000000..0x0fffffff **and 4-byte aligned** (`tst #3`; draw_own's
+#   is_ram has no alignment test - an unaligned mov.l is an address error = the fatal handler), count 1..0x4000.  Failing
+#   any: ColorID 0 = the **BLUE (DEFAULT)** look, state kept (no track, unanalysed track, bad pointer).
+# * **Colour order** (one fixed table SEQ, ColorIDs): **PINK, GREEN, PURPLE, ORANGE, BLUE, YELLOW, RED, AQUA**, cycling.
+#   The cycle whose smallest step (OKLab distance of the stock bar pictures' main colors, the wrap included) is the largest
+#   of all 5040 cycles (0.241), ties broken by the largest sum; `build_mono.py` asserts it.  BLUE = set 0 (the stock look).
+# * **Step per crossing**: state LASTIDX (u32, init 0xffffffff), STEP (u8, init 7: the first beat shows PINK), LASTPOS
+#   (s32).  When the beat index differs from LASTIDX: LASTIDX = index, STEP = (STEP + 1) & 7.  A loop that starts on a beat
+#   line wraps back to the same beat and never shows the next index, so a backward move of **more than half a beat** inside
+#   the beat (LASTPOS - pos > L / 2, L = the beat's length; LASTPOS stored only when it changes) is a step too: a 1-beat
+#   loop keeps stepping, reverse play (about 33 ms per frame) adds no steps, loops shorter than half a beat hold their
+#   color.  Hot cue jumps step once, scratching across a beat line steps per crossing, a paused deck stays still, a track
+#   load is one step.  The color is a function of the position only, so a GUI pass without a flip misses nothing.
+# * **Cost**: about 150..250 instructions per call (14 search steps at most), 3 calls per frame; the 58-halfword copy only
+#   on a change, in the first wrapper of the frame.
+# * Unchanged: RGB / 3BAND tracks with color data; RGB / 3BAND tracks **without** color data fall back to the MONO tables
+#   and so step too (consistent with the fixed colors); USB BACKGROUND; hot cue / loop overlays; LINK peers (local only;
+#   the stick keeps WAVEFORM COLOR = BLUE).  A LINK track's grid is in this deck's MidManager (to confirm in a 2-deck smoke
+#   test; the fallback is BLUE (DEFAULT), not a crash).
+# * Storage: (v, e) = (6, 1), proven with the stock loader (Combined docs/SETTINGS_RECORD.md section 9); 1.0.2 boots it as
+#   BLUE (DEFAULT).
+# * Tests: `verify_mono.py` beat clock section (a Python model `beat_model` against mono_sync on synthetic memory: random
+#   grids 60..200 BPM, constant / variable tempo, offsets, positions around every edge, count / pointer / alignment guards,
+#   broken grids, frame sequences: play, loop, jump, scratch, pause, reverse; mutants that must fail).

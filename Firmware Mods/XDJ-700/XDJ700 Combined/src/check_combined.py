@@ -46,7 +46,9 @@
      tile's WS / wp_set are the Tweaks stages' own (s10 PMS, s01 AUTOLD, s11 QV, s12 WS / labels.wp_set)
   10 MONO: the 3 memset pool words -> s15h wrappers that tail-jump to the stock memset, nothing
      else points at the words; the two GRAD14 lookups (s04 / s07) and their literal = GRAD14 = pack(0, 4j, 8j); the blue
-     look's tables stock in the final app = s15h's set 0; the record chain head = s15h's; the UTILITY row, its 9 values
+     look's tables stock in the final app = s15h's set 0; the beat state (T6-17) at its power-on values (LASTIDX
+     0xffffffff, STEP 7, LASTPOS 0), the colour order table = s15h's SEQ; the record chain head = s15h's; the UTILITY row,
+     its 11 values
 
 usage: check_combined.py <stock app> <stages dir> <final app> <MK2 app> <8 hot cues app, or - without it> <beat jump app>
                          <shortcut screen app (its standalone build)> <beat jump range app (its standalone build)>
@@ -860,7 +862,8 @@ if _GR:
           "on s03b's GATE words")
 _mr = arr + 0x34 * labs.index('MONO WAVEFORM COLOR')
 _mv = [ustr(u32(FINAL, u32(FINAL, _mr + 4) + 4 * i)) for i in range(u32(FINAL, _mr + 8))]
-check(_mv == ['PINK', 'RED', 'ORANGE', 'YELLOW', 'GREEN', 'AQUA', 'BLUE (DEFAULT)', 'PURPLE', 'USB BACKGROUND']
+check(_mv == ['PINK', 'RED', 'ORANGE', 'YELLOW', 'GREEN', 'AQUA', 'BLUE (DEFAULT)', 'PURPLE', 'USB BACKGROUND', 'DISCO',
+              'VERIDIS QUO'] and [t for t, k in SY['s15h']['CODES']] == _mv and u32(FINAL, _mr + 8) == 11
       and u32(FINAL, _mr + 4) == SY['s15h']['VALS'] and u32(FINAL, _mr + 0x1c) == SY['s15h']['DISP']
       and u32(FINAL, _mr + 0x28) == SY['s15h']['COMMIT'],
       f"MONO WAVEFORM COLOR values (all caps, the user's list) {_mv}, s15h's display / commit clones")
@@ -947,6 +950,12 @@ check(_s0 == _im and FINAL[MO['APPLIED'] - B] == 0 and FINAL[MO['MC'] - B] == 7 
       MO['BLUE1'] == SY['s06']['BLUE1'] and MO['BLUE2'] == SY['s06']['BLUE2'],
       "the blue look's tables in the final app (palettes stock, BLUE1 / BLUE2 = s06's, GRAD14) = s15h's set 0, APPLIED 0, "
       "MC = BLUE (DEFAULT)")
+check(u32(FINAL, MO['LASTIDX']) == 0xffffffff and FINAL[MO['STEP'] - B] == 7 and u32(FINAL, MO['LASTPOS']) == 0 and
+      list(FINAL[MO['SEQ_A'] - B:MO['SEQ_A'] + 8 - B]) == MO['SEQ'] and sorted(MO['SEQ']) == list(range(1, 9)) and
+      MO['AREA'] <= MO['LASTIDX'] < MO['SEQ_A'] < MO['AREA_END'] and MO['AREA_USED'] <= MO['AREA_END'] and
+      (MO['K_DISCO'], MO['K_VQ']) == (10, 11) and [MO['VE'][str(k)] for k in (10, 11)] == [[6, 1], [7, 1]],
+      f"T6-17 DISCO / VERIDIS QUO: beat state at power-on (LASTIDX 0xffffffff, STEP 7, LASTPOS 0), the colour order "
+      f"{MO['SEQ_NAMES']} = s15h's, codes 10 / 11 = (6, 1) / (7, 1), inside s15h's page")
 check(hashlib.sha256(bytes(FINAL[MO['SETS'] - B:MO['SETS'] + MO['SETLEN'] * 8 - B])).hexdigest() == MO['SETS_SHA'] ==
       'ae6f8893164e570b19a4ac78f6d264e9e62c641fa53593a09519acc0af54cb79', "the 8 colour sets (sha256 pinned here too)")
 _GT = SY.get('s15i')                               # GATE CUE's gt_* in front of mn_*

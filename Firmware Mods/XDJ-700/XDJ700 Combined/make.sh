@@ -95,8 +95,10 @@
 #                                              the stock fade scales (99 / 206, 49 / 206; pixels only, in place)
 #   15h Tweaks           build_mono.py         MONO WAVEFORM COLOR (Combined only - it recolours the Colored Waveforms' blue
 #                                              look): a UTILITY row under QUANTIZE BEAT VALUE, PINK .. AQUA, BLUE (DEFAULT),
-#                                              PURPLE, USB BACKGROUND (the loaded track's source medium's BACKGROUND COLOR);
-#                                              settings record byte 6 bits 0 / 4 / 5 / 6; the blue look's five tables
+#                                              PURPLE, USB BACKGROUND (the loaded track's source medium's BACKGROUND COLOR),
+#                                              DISCO / VERIDIS QUO (T6-17: the colour steps per beat / per 1/4 beat, beat
+#                                              clock in mono_sync); settings record byte 6 bits 0 / 4..6 + byte 7 bit 3
+#                                              (the field is full); the blue look's five tables
 #                                              (palettes, BLUE1 / BLUE2, s04's GRAD14) overwritten in place by mono_sync
 #                                              from the three blue renderers' memset pool words (BLUE (DEFAULT) writes
 #                                              nothing: the stock look byte for byte)

@@ -128,7 +128,7 @@ If you like what you see and if you want to support further development of this 
    | `XDJ1KMK2.UPD` | XDJ-1000MK2 1.45 | `6fd2a5002b297b86fb8a5931d3debf1b607ff6abaf9d49cd737d3a530002dbcd` |
 
 3. Press Build. The page runs entirely in your browser: the files you pick are never uploaded, and it works offline. It offers `XDJ700M.UPD` only when the result has
-   the expected checksum, sha256 `4fec765636823d83ed7c35464c7494fe47ca3e9dc7455acc62929b97288e387b`.
+   the expected checksum, sha256 `a9190a4567f99df64a3104daa749946fe8332b0ca3bb732d39669d0e5333b1ff`.
 
 You can also build the same file from this source (see [Building from source](#building-from-source)).
 
@@ -179,9 +179,9 @@ compares its hashes with `EXPECTED.sha256`. A whole build takes about two hours 
 The result:
 
 - `out/XDJ700M.UPD`
-  sha256 `4fec765636823d83ed7c35464c7494fe47ca3e9dc7455acc62929b97288e387b`
+  sha256 `a9190a4567f99df64a3104daa749946fe8332b0ca3bb732d39669d0e5333b1ff`
 - the app inside it: `out/xdj700_app.bin`
-  sha256 `45091b4fad11ac5ee07d45ebc49f10483b3549c50d0044b871b1ea2153c2ee3e`
+  sha256 `3a6b0582ab15d30aee5e6d953067221b39ec894f6687915a1c40c903aeb4c5a4`
 
 If your hashes differ, do not install the file.
 

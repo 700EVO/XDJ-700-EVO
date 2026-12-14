@@ -39,8 +39,8 @@ checks
   8  boot loader: a power cycle through the STOCK settings task. The packed record goes into a
      fake 8 KB settings sector (flash 0x7F0000: the ROM default record, then the record, the "FBOK" signature) and the
      stock loader FUN_08c5be40 runs on it (flash erase / program / the lock stubbed), then the boot record load
-     FUN_08d69ab0 (shadow -> REC_BUF -> the whole unpack chain, r5 = 1) on scrambled states. For MONO 1..9 x VINYL
-     BRAKE LENGTH 0..7 x HOT CUE COLOR 0 / 1 (the other states random) plus random states: no erase, no program, the
+     FUN_08d69ab0 (shadow -> REC_BUF -> the whole unpack chain, r5 = 1) on scrambled states. For MONO 1..11 x VINYL
+     BRAKE LENGTH 0..7 x HOT CUE COLOR 0 / 1 (176 cycles, the other states random) plus random states: no erase, no program, the
      shadow = the record, every state back (the brake's K too), the stock settings = the stock app's unpacker's. Also:
      the loader code / sector tables / signature / FUN_08d69ab0 are stock; every packed record of [5] / [8] has byte 6
      bit 0 = 0 and bits 4..6 >= 2 (the loader's rule: bit 0 = 1 -> erase + the ROM default record, every setting lost;
@@ -214,11 +214,13 @@ class Owner:
 # MONO code K -> (v, e): v = record byte 6 bits 4..6 (2..7 only: the stock boot loader
 # FUN_08c5be40 migrates v 0 / 1), e = byte 7 bit 3 (the PLAYHEAD player copy's bit); byte 6 bit 0 always 0 (the loader's
 # erase flag).  An independent copy of build_mono.py's VE.
-MONO_VE = {7: (2, 0), 1: (4, 0), 9: (5, 0), 3: (6, 0), 2: (7, 0), 4: (2, 1), 5: (3, 1), 6: (4, 1), 8: (5, 1)}
+MONO_VE = {7: (2, 0), 1: (4, 0), 9: (5, 0), 3: (6, 0), 2: (7, 0), 4: (2, 1), 5: (3, 1), 6: (4, 1), 8: (5, 1),
+           10: (6, 1), 11: (7, 1)}       # DISCO, VERIDIS QUO (T6-17); (3, 0) = 0x32 stays unassigned (-> 7)
+MONO_MAX = 11
 
 
 def _mono_enc(k):
-    v, e = MONO_VE.get(k if 1 <= k <= 9 else 7, MONO_VE[7])
+    v, e = MONO_VE.get(k if 1 <= k <= MONO_MAX else 7, MONO_VE[7])
     return {6: v << 4, 7: e << 3}
 
 
@@ -227,15 +229,17 @@ def _mono_dec(r):
     return next((k for k, x in MONO_VE.items() if x == ve), 7)
 
 
-# an earlier MONO encoding (x = K ^ 7 in byte 6 bits 0 / 4 / 5 / 6): only for the mutant that shows section 8 catches it
+# an earlier MONO encoding (x = K ^ 7 in byte 6 bits 0 / 4 / 5 / 6): only for the mutant that shows section 8 catches it.
+# Its 4 bits hold every code of today's range 1..MONO_MAX (it shipped with 1..9): the test of [8] needs it to round-trip
+# all of them without the loader (T6-17 added codes 10 / 11)
 def _old_mono_enc6(k):
-    x = (k if 1 <= k <= 9 else 7) ^ 7
+    x = (k if 1 <= k <= MONO_MAX else 7) ^ 7
     return (x & 1) | ((((x >> 1) & 1) ^ 1) << 5) | (((x >> 2) & 1) << 6) | (((x >> 3) & 1) << 4)
 
 
 def _old_mono_dec6(b6):
     k = ((b6 & 1) | ((((b6 >> 5) & 1) ^ 1) << 1) | (((b6 >> 6) & 1) << 2) | (((b6 >> 4) & 1) << 3)) ^ 7
-    return k if 1 <= k <= 9 else 7
+    return k if 1 <= k <= MONO_MAX else 7
 
 
 def build_owners(sy):
@@ -327,13 +331,13 @@ def build_owners(sy):
         Owner('VINYL BRAKE LENGTH', 's13 Tweaks build_brake.py bk_pack / bk_unpack (word BV + constant K)',
               {7: 0x70}, range(8), W(BV), bk_get, lambda v: {7: v << 4}, 0, 'bk_pack', 'bk_unpack',
               decode=lambda r: (r[7] >> 4) & 7, addrs=((BV, 4), (K_LIT, 4))),
-        # MONO WAVEFORM COLOR: code K 1..9 (1 PINK .. 6 AQUA, 7 BLUE (DEFAULT), 8 PURPLE, 9 USB
-        # BACKGROUND); byte 6 bits 4..6 = v (2..7), bit 0 = 0, byte 7 bit 3 = e (MONO_VE); the
+        # MONO WAVEFORM COLOR: code K 1..11 (1 PINK .. 6 AQUA, 7 BLUE (DEFAULT), 8 PURPLE, 9 USB
+        # BACKGROUND, 10 DISCO, 11 VERIDIS QUO); byte 6 bits 4..6 = v (2..7), bit 0 = 0, byte 7 bit 3 = e (MONO_VE); the
         # ROM default 0x22, the stale 0x32 and every unused (v, e) -> 7; the packer takes K & 15 (an invalid K packs as 7).
         # Byte 6 bit 0 is declared (always written 0), so the encoder covers it as "owned, value 0" ([3]: the declared bits
         # are checked by the measured ones, [4] / [5] / [8])
         Owner('MONO WAVEFORM COLOR', 's15h Tweaks build_mono.py mn_pack / mn_unpack (byte MC)', {6: 0x71, 7: 0x08},
-              range(1, 10), lambda c, v: c.wb(MC, v), lambda c: c.rb(MC), _mono_enc, 7, 'mn_pack', 'mn_unpack',
+              range(1, MONO_MAX + 1), lambda c, v: c.wb(MC, v), lambda c: c.rb(MC), _mono_enc, 7, 'mn_pack', 'mn_unpack',
               decode=_mono_dec, mvalues=range(16), addrs=((MC, 1),), zero={6: 0x01}),
     ]
     by = {o.name: o for o in owners}
@@ -1184,7 +1188,7 @@ def mono_mutations(img, env):
     ENC, DEC, L = my['ENC'], my['DEC'], my['labels']
     enc = list(img[ENC - B:ENC + 16 - B])
     dec = list(img[DEC - B:DEC + 16 - B])
-    assert enc == [(v << 4) | (e << 3) for v, e in (MONO_VE.get(k if 1 <= k <= 9 else 7) for k in range(16))], \
+    assert enc == [(v << 4) | (e << 3) for v, e in (MONO_VE.get(k if 1 <= k <= MONO_MAX else 7) for k in range(16))], \
         "mono_mutations: the image's ENC table is not the MONO_VE model (run the checks first)"
     out = [('T6-0B back: the shipped 2026-11-30 encoding (x = K ^ 7 in byte 6 bits 0 / 4 / 5 / 6; old mn_pack / mn_unpack '
             'assembled in place, old tables)', shipped_mono(img, env))]
@@ -1198,6 +1202,12 @@ def mono_mutations(img, env):
     e3 = list(enc); e3[5] = (1 << 4) | (enc[5] & 0x08)
     out.append(('ENC: GREEN with v = 1 (0x38 -> 0x18: the loader migrates the record, bytes 4..5 rewritten)', tab(ENC, e3)))
     out.append(('DEC: the decode table rotated by one', tab(DEC, dec[1:] + dec[:1])))
+    # T6-17: DISCO (6, 1) = DEC index 6 | 8 = 14, VERIDIS QUO (7, 1) = 15
+    assert dec[14] == 10 and dec[15] == 11 and enc[10] == 0x68 and enc[11] == 0x78, "mono_mutations: DISCO / VERIDIS QUO"
+    d4 = list(dec); d4[14] = 7
+    out.append(('DEC: entry 14 -> 7 (DISCO lost at boot: back as BLUE (DEFAULT))', tab(DEC, d4)))
+    e4 = list(enc); e4[11] = 0x30
+    out.append(('ENC: VERIDIS QUO packed as the reserved (3, 0) = 0x30 (back as BLUE (DEFAULT))', tab(ENC, e4)))
     return out
 
 
@@ -1327,8 +1337,9 @@ def main():
                      else "NOT caught"))
         # the test of section 8: on the earlier MONO encoding, section 8 must fail WITH the
         # stock loader and pass WITHOUT it - the loader is what the check depends on, not the encoding model
-        name, m = mutations(img, env)[-4]
-        assert name.startswith('T6-0B back'), name
+        _tb = [(n_, m_) for n_, m_ in mutations(img, env) if n_.startswith('T6-0B back')]   # (by name: T6-17 added
+        assert len(_tb) == 1, [n_ for n_, m_ in _tb]                                        # mutants after it)
+        name, m = _tb[0]
         with8 = run_checks(m, stock, owners, env, ms, o['known'], quiet=True, only8=True)
         no8 = run_checks(m, stock, owners, env, ms, o['known'], quiet=True, loader=False, only8=True)
         ok = with8.fails > 0 and no8.fails == 0

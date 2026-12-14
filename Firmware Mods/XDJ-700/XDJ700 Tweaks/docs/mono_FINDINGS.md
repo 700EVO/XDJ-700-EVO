@@ -8,7 +8,7 @@ have.
 
 * **UTILITY > MONO WAVEFORM COLOR**, directly under QUANTIZE BEAT VALUE. The order is VINYL BRAKE LENGTH, PLAY MODE, LOAD
   LOCK, QUANTIZE BEAT VALUE, MONO WAVEFORM COLOR, HOT CUE AUTO LOAD, ... (21 rows).
-* Values, all caps: **PINK, RED, ORANGE, YELLOW, GREEN, AQUA, BLUE (DEFAULT), PURPLE, USB BACKGROUND**. The default is BLUE (DEFAULT): the blue look of the builds before, byte for byte.
+* Values, all caps: **PINK, RED, ORANGE, YELLOW, GREEN, AQUA, BLUE (DEFAULT), PURPLE, USB BACKGROUND**. Codes 10 and 11 are assigned in `build_mono.py` (T6-17). The default is BLUE (DEFAULT): the blue look of the builds before, byte for byte.
 * PINK .. AQUA and PURPLE are the stock BACKGROUND COLOR strings (pointer table data ROM `0x08e3c24c`, entries 1..8, read
   and asserted at build time: entry 0 must be DEFAULT COLOR, entry 7 BLUE). "BLUE (DEFAULT)" and "USB BACKGROUND" are
   the stage's own UTF-16 strings.
@@ -58,12 +58,15 @@ clear the bit - 3 nops; `build_mono.py` refuses to build when PLAYER_COPY is not
 | 5 | GREEN | 3 | 1 | 0x30 | 0x08 | |
 | 6 | AQUA | 4 | 1 | 0x40 | 0x08 | |
 | 8 | PURPLE | 5 | 1 | 0x50 | 0x08 | |
-| - | (v 3, e 0) = 0x32; (v 6..7, e 1); v 0..1 | | | | | BLUE (DEFAULT); v 0..1 never reach the hook (the loader migrates them to 2) |
+| 10 | (assigned, `build_mono.py`) | 6 | 1 | 0x60 | 0x08 | T6-17 |
+| 11 | (assigned, `build_mono.py`) | 7 | 1 | 0x70 | 0x08 | T6-17 |
+| - | (v 3, e 0) = 0x32 (**reserved**); v 0..1 | | | | | BLUE (DEFAULT); v 0..1 never reach the hook (the loader migrates them to 2) |
 | (r5 = 0) | | | | | | BLUE (DEFAULT): the settings reset |
 
 Code: `ENC` (16 bytes, K & 15 -> v << 4 | e << 3; an invalid K = BLUE (DEFAULT)), `DEC` (16 bytes, index v | (byte 7 &
 8)); mn_pack: byte 6 = (old & 0x8e) | (t & 0x71), byte 7 = (old & 0xf7) | (t & 0x08); mn_unpack: K = DEC[((b6 >> 4) & 7)
-| (b7 & 8)]. Build asserts: every ENC byte has bit 0 = 0 and v >= 2, 9 distinct (v, e), 0x22 / 0x32 -> BLUE (DEFAULT).
+| (b7 & 8)]. Build asserts: every ENC byte has bit 0 = 0 and v >= 2, 11 distinct (v, e), 0x22 / 0x32 -> BLUE (DEFAULT), (3, 0) the
+only unassigned (v, e) with v >= 2 (**the field is full**: a further value needs another record bit).
 
 Checks: `verify_mono.py` (ENC / DEC / VE = the model, the loader rule on every ENC byte, pack writes bytes 6 + 7 only,
 unpack over 256 byte-6 values x byte 7 bit 3 x r5, and the stock loader FUN_08c5be40 on each code's record: kept, no erase
@@ -156,8 +159,8 @@ BLUE (DEFAULT) and ColorID 7 (BLUE) both use set 0 = the stock tables.
 
 * `verify_mono.py` (make.sh: on s15h and on the full / dspcpu final): see its docstring.
 * Colored Waveforms `verify_blue.py` (now also in Combined make.sh with `--mono`): the lookup = the packer path, each set.
-* `check_combined.py` [6b] (MONO / RGB / 3BAND), [7] (the row order, 21 rows, the 9 values), [10] (pool words, lookups,
-  tables = set 0, SETS_SHA, chain head).
+* `check_combined.py` [6b] (MONO / RGB / 3BAND), [7] (the row order, 21 rows, the value list), [10] (pool words, lookups,
+  tables = set 0, SETS_SHA, the T6-17 state's power-on values and table, chain head).
 * `check_settings.py`: the MONO owner (byte 6 mask 0x71 + byte 7 mask 0x08, byte 6 bit 0 owned-always-0), its
   mutations, and section 8: the stock boot loader on every packed record.
 * `verify_hotcue.py` drives MC from the record (TW_MC) like the other Tweaks states (bytes 6 and 7).

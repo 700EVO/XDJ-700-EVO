@@ -873,8 +873,10 @@ SERVER_OK = {
                          'untouched; GUI only, see the comment below)',
     # s15h's memset pool word 0x08dc2808 (loaded at 0x08dc2768 / 0x08dc277a in FUN_08dc2754's
     # prologue and at 0x08dc25ae in FUN_08dc217e, the PERFORM refresh table 0x08e63804 entry, GUI): mw_perform = push pr, bsr
-    # mono_sync (r0..r3 / T only, no call, no OS call; writes only its own APPLIED byte and the blue look's tables, both
-    # read only by these GUI renderers), pop, jmp the stock memset with r4..r7 untouched (verify_mono)
+    # mono_sync (r0..r3 / T only, no call, no OS call; writes only its own APPLIED byte, its T6-17 beat state LASTIDX /
+    # STEP / LASTPOS and the blue look's tables, all read only by these GUI renderers; DISCO / VERIDIS QUO read the
+    # MidManager beat grid + GRID offset and the GUI position copy 0x0c0e6b84 as s10 draw_own does, both pointers RAM- and
+    # alignment-checked), pop, jmp the stock memset with r4..r7 untouched (verify_mono)
     'FUN_08dc2754:code': _GUI + 'PERFORM waveform rasterizer (s07 / s12 / s14 / wd19: the wide geometry, its copy -> wd19 p_blit, '
                          'the grid line loops\' tails rewritten in place, the grid window scan -> wd19 gsp_scan: register-only '
                          'code, no call, no write; s14 skips the per-column cue call block, its post-pass walks the cues), '
@@ -891,7 +893,7 @@ SERVER_OK = {
                          'marker strips\' memsets 0 bytes), called by the main refresh',
     'FUN_08dc39b6:pool': _GUI + 'main detail rasterizer literal -> s04 rgb_detail; its memset pool '
                          'word 0x08dc3b44 (loaded only at 0x08dc39ca) -> s15h mw_detail (push pr, bsr mono_sync: r0..r3 / T, '
-                         'no call, writes only APPLIED and the blue look\'s tables; pop, jmp the stock memset)',
+                         'no call, writes only APPLIED, its beat state and the blue look\'s tables; pop, jmp the stock memset)',
     'FUN_08dc4136:code': _GUI + 's01 detail marker pre-hook',
     'FUN_08dc4830:pool': _GUI + 'main screen refresh entry (table 0x08e63814) -> s10 phase meter AREA1',
     # the wide detail waveform (wd19, Tweaks build_wide.py): immediates / pool words / a jump into

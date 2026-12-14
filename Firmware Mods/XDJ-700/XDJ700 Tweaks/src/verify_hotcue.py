@@ -595,7 +595,8 @@ BP_VAR = int(os.environ.get('TW_BP', '0'), 0)
 # (DEFAULT).  its bits are byte 6 bits 4..6 = v (bit 0 kept 0: the stock boot loader's erase
 # flag) and byte 7 bit 3 = e (build_mono.py VE / enc / dec; the PLAYHEAD player copy's bit, PLAYER_COPY = False)
 MC6 = int(os.environ.get('TW_MC', '0'), 0)
-_VE = {7: (2, 0), 1: (4, 0), 9: (5, 0), 3: (6, 0), 2: (7, 0), 4: (2, 1), 5: (3, 1), 6: (4, 1), 8: (5, 1)}
+_VE = {7: (2, 0), 1: (4, 0), 9: (5, 0), 3: (6, 0), 2: (7, 0), 4: (2, 1), 5: (3, 1), 6: (4, 1), 8: (5, 1),
+       10: (6, 1), 11: (7, 1)}         # DISCO, VERIDIS QUO (T6-17); (3, 0) unassigned -> 7
 
 
 def _mono_dec(b6, b7):
