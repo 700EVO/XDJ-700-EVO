@@ -2,7 +2,7 @@ XDJ-700 2.0 EVO - firmware mods
 
 This folder holds the sources of the XDJ-700 2.0 EVO firmware: one project per mod (waveform colors, Beat Jump, 8 hot
 cues, Tweaks, SHORTCUT screen + MATCHING, TRACK FILTER, Key Shift, the DSP mod) and "XDJ700 Combined", which chains them
-into one firmware. The feature list is in "XDJ-700 Modding scope.txt". The build, its stages and its checks are
+into one firmware. The feature list is in the README.md at the top of the source. The build, its stages and its checks are
 described in "XDJ700 Combined/README.md".
 
 The mods change the main CPU's firmware. In the 8 Hot Cue Preload builds the DSP program is the 700's own, enlarged to
